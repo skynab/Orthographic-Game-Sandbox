@@ -459,7 +459,33 @@ Known gaps:
 - **Done when:** someone who's never seen it plays 30 minutes start to finish without you
   explaining anything, and wants to keep going.
 
-### Phase 7: Production
+### Phase 7: Production (in progress)
+*Done so far, each checked with a scripted test:*
+- **Settings and accessibility** (24 checks):
+  - Master, music and effects volume (separate audio buses), screen shake
+    (off/low/full), hitstop on/off, reduced flashing, text speed (slow, normal, fast,
+    instant), fullscreen.
+  - Rebinding for 14 actions, one keyboard/mouse and one gamepad binding each.
+  - Everything is saved to `user://settings.cfg`. The Options menu opens from the
+    title screen and the pause menu.
+  - Prompts and hints name your actual bindings.
+- **Export builds:**
+  - `export_presets.cfg` has Windows and Linux x86_64 (the Steam Deck target)
+    presets, with the PCK embedded and `.dlg` files included.
+  - `--self-check` loads every data file, dialogue and level and exits 0 or 1;
+    `--new-game` skips the title screen.
+  - The exported Windows build passes the self-check and plays. The Linux build
+    exports, but hasn't been run on a Deck.
+- **Enemy variety** (16 checks):
+  - **The Brute:** shielded front arc, turns slowly, combo finishers break its
+    guard, a telegraphed hammer smash, then a guard-down recovery.
+  - **Swarmers:** packs of four fast one-hit scrap rats.
+  - Both are worked into Rust Pit, ambushes and the Pump Station.
+
+Still to do: more regions and zones, a bigger Crawler upgrade tree, crew side quests,
+multiple endings driven by flags and affinity, a check on a real Steam Deck, and more
+enemy types (the plan's ranged turret and mortar ideas).
+
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
   multiple endings driven by flags and affinity, settings/accessibility (remapping,
   screen shake toggle, text speed), and export builds (Windows first, Steam Deck check).

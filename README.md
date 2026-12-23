@@ -64,7 +64,7 @@ in `user://audio_cache`.
 | Get out at a stop / investigate | E (when slow) | B |
 | Next level (debug) | F2 | |
 | Debug readout | F3 | |
-| Pause menu (status, items, journal, crew, save/load) | Esc | Start |
+| Pause menu (status, items, journal, crew, options, save/load) | Esc | Start |
 | Toggle pixel snap (debug) | F1 | |
 
 **How the fight works:**
@@ -76,6 +76,33 @@ in `user://audio_cache`.
   along it. Dash through it or step aside, then hit it while it recovers.
 - **Gunner** (yellow): keeps its distance, glows pink and draws a sight line, then
   fires one slow shot.
+- **Brute** (big, grey, shield and hammer): blocks everything from the front,
+  bullets included, and turns slowly. Get behind it, or break its guard with the
+  third hit of a combo. After its hammer smash it's open while it recovers.
+- **Swarmers** (small, orange): packs of four. Fast, but one hit each.
+
+## Options and accessibility
+
+Options are on the title screen and in the pause menu:
+- volume (master, music and effects)
+- screen shake (off / low / full), hitstop on/off, and reduced flashing
+- text speed (up to instant) and fullscreen
+- **Controls**, to rebind every action for keyboard/mouse and gamepad
+
+Settings are saved to `user://settings.cfg`. Prompts and hints always show your
+current bindings.
+
+## Builds
+
+```powershell
+& "C:\Users\Candace\Documents\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64_console.exe" --headless --path . --export-release "Windows Desktop" build/windows/Ashway.exe
+```
+
+Presets: **Windows Desktop** (`build/windows/Ashway.exe`) and **Linux (Steam Deck)**
+(`build/linux/Ashway.x86_64`). `build/` is ignored by git. To smoke-test a build,
+run it with `--headless -- --self-check`. It loads every data file, dialogue and level,
+prints a report, and exits 0 if everything is fine. Run it with `-- --new-game` to
+skip the title screen.
 
 ## Adding content
 
