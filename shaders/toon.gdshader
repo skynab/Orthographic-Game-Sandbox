@@ -13,9 +13,28 @@ uniform float band_floor : hint_range(0.0, 1.0) = 0.0;
 // Per-mesh override colour for hit flashes and attack telegraphs
 // (GeometryInstance3D.set_instance_shader_parameter). Alpha = strength.
 instance uniform vec4 tint : source_color = vec4(0.0);
+// World-space detail for big surfaces (ground): a noise texture sampled by
+// world XZ and stepped into a few levels, so patches read as pixel art.
+uniform bool world_detail = false;
+uniform sampler2D detail_texture : filter_nearest, repeat_enable, hint_default_white;
+uniform float detail_scale = 0.08;
+uniform float detail_strength = 0.12;
+uniform int detail_levels : hint_range(2, 6) = 3;
+
+varying vec3 world_position;
+
+void vertex() {
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 
 void fragment() {
 	vec3 base = albedo.rgb * texture(albedo_texture, UV * uv_scale).rgb;
+	if (world_detail) {
+		float d = texture(detail_texture, world_position.xz * detail_scale).r;
+		float steps = float(detail_levels - 1);
+		d = floor(d * steps + 0.5) / steps;
+		base *= 1.0 + detail_strength * (d * 2.0 - 1.0);
+	}
 	ALBEDO = mix(base, tint.rgb, tint.a);
 	EMISSION = tint.rgb * tint.a;
 	ROUGHNESS = 1.0;

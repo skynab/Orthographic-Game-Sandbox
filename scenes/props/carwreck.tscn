@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e1"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+render_priority = 0
+shader = ExtResource("e1")
+shader_parameter/albedo = Color(0.45, 0.24, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = SubResource("ShaderMaterial_1")
+size = Vector3(1.8, 0.8, 3.6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3"]
+render_priority = 0
+shader = ExtResource("e1")
+shader_parameter/albedo = Color(0.66, 0.36, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = SubResource("ShaderMaterial_3")
+size = Vector3(1.6, 0.6, 1.6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5"]
+render_priority = 0
+shader = ExtResource("e1")
+shader_parameter/albedo = Color(0.14, 0.13, 0.14, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6"]
+material = SubResource("ShaderMaterial_5")
+bottom_radius = 0.35
+top_radius = 0.35
+height = 0.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_7"]
+material = SubResource("ShaderMaterial_5")
+bottom_radius = 0.35
+top_radius = 0.35
+height = 0.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
+size = Vector3(1.9, 1.4, 3.7)
+
+[node name="CarWreck" type="StaticBody3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.55, 0)
+rotation_degrees = Vector3(0, 0, 6)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.15, 0.3)
+rotation_degrees = Vector3(0, 0, 6)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Part2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.95, 0.3, -1.2)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CylinderMesh_6")
+
+[node name="Part3" type="MeshInstance3D" parent="."]
+position = Vector3(0.95, 0.2, 1.1)
+rotation_degrees = Vector3(20, 0, 90)
+mesh = SubResource("CylinderMesh_7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("BoxShape3D_8")

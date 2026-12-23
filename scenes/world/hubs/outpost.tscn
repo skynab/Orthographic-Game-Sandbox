@@ -1,4 +1,16 @@
 [gd_scene format=3]
+[ext_resource type="Texture2D" path="res://assets/textures/ground_noise.tres" id="ground_noise"]
+[ext_resource type="PackedScene" path="res://scenes/props/barrel.tscn" id="prop_barrel"]
+[ext_resource type="PackedScene" path="res://scenes/props/barrelblue.tscn" id="prop_barrelblue"]
+[ext_resource type="PackedScene" path="res://scenes/props/carwreck.tscn" id="prop_carwreck"]
+[ext_resource type="PackedScene" path="res://scenes/props/fence.tscn" id="prop_fence"]
+[ext_resource type="PackedScene" path="res://scenes/props/grasstuft.tscn" id="prop_grasstuft"]
+[ext_resource type="PackedScene" path="res://scenes/props/lamppost.tscn" id="prop_lamppost"]
+[ext_resource type="PackedScene" path="res://scenes/props/pebbles.tscn" id="prop_pebbles"]
+[ext_resource type="PackedScene" path="res://scenes/props/pipes.tscn" id="prop_pipes"]
+[ext_resource type="PackedScene" path="res://scenes/props/sandbags.tscn" id="prop_sandbags"]
+[ext_resource type="PackedScene" path="res://scenes/props/signpost.tscn" id="prop_signpost"]
+[ext_resource type="PackedScene" path="res://scenes/props/tent.tscn" id="prop_tent"]
 
 [ext_resource type="Script" path="res://scripts/world/outpost.gd" id="1_outpost"]
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_toon"]
@@ -16,7 +28,7 @@ background_mode = 1
 background_color = Color(0.13, 0.09, 0.12, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.42, 0.33, 0.5, 1)
-ambient_light_energy = 0.6
+ambient_light_energy = 0.7
 reflected_light_source = 1
 tonemap_mode = 0
 
@@ -27,6 +39,9 @@ size = Vector3(3.9, 2.8, 0.5)
 render_priority = 0
 shader = ExtResource("2_toon")
 shader_parameter/albedo = Color(0.55, 0.47, 0.38, 1)
+shader_parameter/world_detail = true
+shader_parameter/detail_texture = ExtResource("ground_noise")
+shader_parameter/detail_strength = 0.12
 
 [sub_resource type="ShaderMaterial" id="Mat_wall"]
 render_priority = 0
@@ -62,6 +77,9 @@ shader_parameter/albedo = Color(0.5, 0.56, 0.52, 1)
 render_priority = 0
 shader = ExtResource("2_toon")
 shader_parameter/albedo = Color(0.45, 0.42, 0.4, 1)
+shader_parameter/world_detail = true
+shader_parameter/detail_texture = ExtResource("ground_noise")
+shader_parameter/detail_strength = 0.12
 
 [sub_resource type="ShaderMaterial" id="Mat_crate"]
 render_priority = 0
@@ -276,3 +294,214 @@ position = Vector3(0, 0, -12.8)
 rotation_degrees = Vector3(0, 180, 0)
 script = ExtResource("21_spawn")
 id = "north_road"
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="LampPost1" parent="Decor" instance=ExtResource("prop_lamppost")]
+position = Vector3(-3.6, 0, -4.5)
+
+[node name="LampPost2" parent="Decor" instance=ExtResource("prop_lamppost")]
+position = Vector3(9.6, 0, 1.6)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="LampPost3" parent="Decor" instance=ExtResource("prop_lamppost")]
+position = Vector3(-11.2, 0, 0.8)
+
+[node name="LampPost4" parent="Decor" instance=ExtResource("prop_lamppost")]
+position = Vector3(2.2, 0, 6.8)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Barrel1" parent="Decor" instance=ExtResource("prop_barrel")]
+position = Vector3(10.4, 0, -3.2)
+
+[node name="BarrelBlue1" parent="Decor" instance=ExtResource("prop_barrelblue")]
+position = Vector3(11.1, 0, -2.6)
+
+[node name="Barrel2" parent="Decor" instance=ExtResource("prop_barrel")]
+position = Vector3(5.2, 0, -8.4)
+
+[node name="BarrelBlue2" parent="Decor" instance=ExtResource("prop_barrelblue")]
+position = Vector3(-11.4, 0, -7.8)
+
+[node name="Sandbags1" parent="Decor" instance=ExtResource("prop_sandbags")]
+position = Vector3(-3.4, 0, -8.3)
+
+[node name="Sandbags2" parent="Decor" instance=ExtResource("prop_sandbags")]
+position = Vector3(5.8, 0, -7)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Fence1" parent="Decor" instance=ExtResource("prop_fence")]
+position = Vector3(-7.5, 0, 8.4)
+
+[node name="Fence2" parent="Decor" instance=ExtResource("prop_fence")]
+position = Vector3(7.5, 0, 8.4)
+
+[node name="Tent1" parent="Decor" instance=ExtResource("prop_tent")]
+position = Vector3(-9.5, 0, 4.2)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="Pipes1" parent="Decor" instance=ExtResource("prop_pipes")]
+position = Vector3(8.5, 0, -3.2)
+
+[node name="CarWreck1" parent="Decor" instance=ExtResource("prop_carwreck")]
+position = Vector3(9, 0, 5)
+rotation_degrees = Vector3(0, 70, 0)
+
+[node name="Signpost1" parent="Decor" instance=ExtResource("prop_signpost")]
+position = Vector3(1.6, 0, -8.4)
+
+[node name="GrassTuft1" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(2.83, 0, 4.33)
+rotation_degrees = Vector3(0, 353, 0)
+
+[node name="GrassTuft2" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(10.18, 0, 4.3)
+rotation_degrees = Vector3(0, 271, 0)
+
+[node name="GrassTuft3" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(-10.83, 0, -0.44)
+rotation_degrees = Vector3(0, 127, 0)
+
+[node name="GrassTuft4" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(3.43, 0, 7.09)
+rotation_degrees = Vector3(0, 57, 0)
+
+[node name="GrassTuft5" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(-2.95, 0, 6.52)
+rotation_degrees = Vector3(0, 194, 0)
+
+[node name="GrassTuft6" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(1.01, 0, 1.43)
+rotation_degrees = Vector3(0, 6, 0)
+
+[node name="GrassTuft7" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(5.32, 0, -1.44)
+rotation_degrees = Vector3(0, 93, 0)
+
+[node name="GrassTuft8" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(9.58, 0, 4.75)
+rotation_degrees = Vector3(0, 81, 0)
+
+[node name="GrassTuft9" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(6.02, 0, -7.26)
+rotation_degrees = Vector3(0, 316, 0)
+
+[node name="GrassTuft10" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(-11.46, 0, 6.58)
+rotation_degrees = Vector3(0, 107, 0)
+
+[node name="GrassTuft11" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(6.29, 0, 8.11)
+rotation_degrees = Vector3(0, 84, 0)
+
+[node name="GrassTuft12" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(8.57, 0, -3.5)
+rotation_degrees = Vector3(0, 101, 0)
+
+[node name="GrassTuft13" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(0.9, 0, 3.23)
+rotation_degrees = Vector3(0, 104, 0)
+
+[node name="GrassTuft14" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(-7.32, 0, 8.26)
+rotation_degrees = Vector3(0, 100, 0)
+
+[node name="GrassTuft15" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(10.73, 0, 6.96)
+rotation_degrees = Vector3(0, 152, 0)
+
+[node name="GrassTuft16" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(-11, 0, -1.32)
+rotation_degrees = Vector3(0, 74, 0)
+
+[node name="GrassTuft17" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(-5.43, 0, -2.76)
+rotation_degrees = Vector3(0, 308, 0)
+
+[node name="GrassTuft18" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(1.98, 0, 1.81)
+rotation_degrees = Vector3(0, 173, 0)
+
+[node name="GrassTuft19" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(-9.98, 0, -2.35)
+rotation_degrees = Vector3(0, 156, 0)
+
+[node name="GrassTuft20" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(-0.44, 0, -3.04)
+rotation_degrees = Vector3(0, 246, 0)
+
+[node name="GrassTuft21" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(-0.63, 0, -5.45)
+rotation_degrees = Vector3(0, 131, 0)
+
+[node name="GrassTuft22" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(10.93, 0, -8.1)
+rotation_degrees = Vector3(0, 183, 0)
+
+[node name="GrassTuft23" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(7.93, 0, -8.19)
+rotation_degrees = Vector3(0, 214, 0)
+
+[node name="GrassTuft24" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(-3.08, 0, 1.51)
+rotation_degrees = Vector3(0, 4, 0)
+
+[node name="GrassTuft25" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(-1.09, 0, 3.74)
+rotation_degrees = Vector3(0, 319, 0)
+
+[node name="GrassTuft26" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(10.47, 0, -5.1)
+rotation_degrees = Vector3(0, 125, 0)
+
+[node name="GrassTuft27" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(9.88, 0, 7.8)
+rotation_degrees = Vector3(0, 176, 0)
+
+[node name="GrassTuft28" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(0.29, 0, 6.94)
+rotation_degrees = Vector3(0, 128, 0)
+
+[node name="GrassTuft29" parent="Decor" instance=ExtResource("prop_grasstuft")]
+position = Vector3(6.34, 0, -6.63)
+rotation_degrees = Vector3(0, 188, 0)
+
+[node name="Pebbles1" parent="Decor" instance=ExtResource("prop_pebbles")]
+position = Vector3(8.27, 0, -7.87)
+rotation_degrees = Vector3(0, 46, 0)
+
+[node name="Pebbles2" parent="Decor" instance=ExtResource("prop_pebbles")]
+position = Vector3(-6.7, 0, 0.37)
+rotation_degrees = Vector3(0, 185, 0)
+
+[node name="Pebbles3" parent="Decor" instance=ExtResource("prop_pebbles")]
+position = Vector3(9.62, 0, -2.62)
+rotation_degrees = Vector3(0, 359, 0)
+
+[node name="Pebbles4" parent="Decor" instance=ExtResource("prop_pebbles")]
+position = Vector3(1.04, 0, -3.09)
+rotation_degrees = Vector3(0, 162, 0)
+
+[node name="Pebbles5" parent="Decor" instance=ExtResource("prop_pebbles")]
+position = Vector3(-4.46, 0, 5.32)
+rotation_degrees = Vector3(0, 320, 0)
+
+[node name="Pebbles6" parent="Decor" instance=ExtResource("prop_pebbles")]
+position = Vector3(-8.08, 0, 3.42)
+rotation_degrees = Vector3(0, 247, 0)
+
+[node name="Pebbles7" parent="Decor" instance=ExtResource("prop_pebbles")]
+position = Vector3(-7.78, 0, -7.66)
+rotation_degrees = Vector3(0, 307, 0)
+
+[node name="Pebbles8" parent="Decor" instance=ExtResource("prop_pebbles")]
+position = Vector3(0.77, 0, -1.48)
+rotation_degrees = Vector3(0, 121, 0)
+
+[node name="Pebbles9" parent="Decor" instance=ExtResource("prop_pebbles")]
+position = Vector3(5.53, 0, -2.55)
+rotation_degrees = Vector3(0, 128, 0)
+
+[node name="Pebbles10" parent="Decor" instance=ExtResource("prop_pebbles")]
+position = Vector3(-1.02, 0, -1.2)
+rotation_degrees = Vector3(0, 28, 0)

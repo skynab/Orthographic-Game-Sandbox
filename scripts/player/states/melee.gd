@@ -31,6 +31,7 @@ func enter(_msg: Dictionary) -> void:
 
 func exit() -> void:
 	player.slash.visible = false
+	player.model.attack_pose = 0.0
 
 
 func physics_update(delta: float) -> void:
@@ -44,6 +45,7 @@ func physics_update(delta: float) -> void:
 		player.apply_movement(Vector3.ZERO, 0.0, delta)
 
 	player.slash.visible = live
+	player.model.attack_pose = 1.0 if _t < windup + active + 0.05 else maxf(0.0, player.model.attack_pose - delta * 6.0)
 	if live:
 		var is_final := combo_index == damage.size() - 1
 		var push := _direction * (final_knockback if is_final else knockback)

@@ -7,11 +7,13 @@ extends PlayerState
 
 func enter(_msg: Dictionary) -> void:
 	player.aim_line.visible = true
+	player.model.aiming = true
 	_point_line()
 
 
 func exit() -> void:
 	player.aim_line.visible = false
+	player.model.aiming = false
 
 
 func physics_update(delta: float) -> void:

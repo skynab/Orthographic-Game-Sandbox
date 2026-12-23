@@ -143,6 +143,17 @@ func show_telegraph(direction: Vector3, length: float, width: float) -> void:
 
 func hide_telegraph() -> void:
 	telegraph.visible = false
+	set_windup(0.0)
+
+
+## Pose the model for an attack wind-up (0..1): the hound opens its jaw, the
+## gunner raises its rifle.
+func set_windup(amount: float) -> void:
+	var model := visual.get_node_or_null("Model")
+	if model is ScrapHound:
+		model.jaw_open = amount
+	elif model is Humanoid:
+		model.aiming = amount > 0.0
 
 
 func _on_hit(info: DamageInfo) -> void:

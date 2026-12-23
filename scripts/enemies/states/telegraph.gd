@@ -34,6 +34,7 @@ func physics_update(delta: float) -> void:
 		_direction = enemy.direction_to_target()
 		enemy.face(_direction, 0.0, true)
 		enemy.show_telegraph(_direction, marker_length, marker_width)
+	enemy.set_windup(clampf(_t / duration, 0.0, 1.0))
 	var pulse := 0.35 + 0.3 * absf(sin(_t * 18.0))
 	GameFeel.set_tint(enemy.visual, Color(glow.r, glow.g, glow.b, pulse))
 	if _t >= duration:

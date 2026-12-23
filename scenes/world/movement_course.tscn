@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="Texture2D" path="res://assets/textures/ground_noise.tres" id="ground_noise"]
 
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="1_toon"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -18,6 +19,9 @@ tonemap_mode = 0
 render_priority = 0
 shader = ExtResource("1_toon")
 shader_parameter/albedo = Color(0.52, 0.48, 0.42, 1)
+shader_parameter/world_detail = true
+shader_parameter/detail_texture = ExtResource("ground_noise")
+shader_parameter/detail_strength = 0.12
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 render_priority = 0

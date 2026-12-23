@@ -17,6 +17,13 @@ enum PortraitStyle { FACE, RADIO }
 @export var portrait: Texture2D
 @export var portrait_style := PortraitStyle.FACE
 
+@export_group("Model")
+## Humanoid.Hat: 0 none, 1 brim, 2 cap, 3 hood, 4 goggles, 5 headset, 6 beanie.
+@export var hat := 0
+@export var hat_color := Color(0.3, 0.25, 0.22)
+@export var scarf := false
+@export var backpack := false
+
 @export_group("Voice")
 ## Pitch of the typewriter blips (1.0 = default).
 @export var blip_pitch := 1.0

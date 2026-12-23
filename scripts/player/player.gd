@@ -38,7 +38,7 @@ extends CharacterBody3D
 @export var interact_reach := 1.0
 
 @onready var visual: Node3D = $Visual
-@onready var body_mesh: MeshInstance3D = $Visual/Body
+@onready var model: Humanoid = $Visual/Model
 @onready var aim_line: Node3D = $AimLine
 @onready var attack_pivot: Node3D = $AttackPivot
 @onready var melee_hitbox: Hitbox = $AttackPivot/MeleeHitbox

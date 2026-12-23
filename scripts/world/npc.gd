@@ -31,8 +31,15 @@ func _ready() -> void:
 	visual.rotation.y = _home_yaw
 	_bark_timer = randf_range(1.0, 2.5)
 	if character:
-		_tint($Visual/Body, character.color)
-		_tint($Visual/Head, character.skin)
+		var model := $Visual/Model as Humanoid
+		model.coat_color = character.color
+		model.skin_color = character.skin
+		model.accent_color = character.accent.lightened(0.4)
+		model.hat = character.hat
+		model.hat_color = character.hat_color
+		model.scarf = character.scarf
+		model.backpack = character.backpack
+		model.rebuild()
 
 
 func _physics_process(delta: float) -> void:
@@ -62,11 +69,3 @@ func bark(text: String, duration: float = 2.6) -> void:
 func _on_interacted(_by: Node) -> void:
 	Dialogue.start(dialogue_file, start_title, self)
 
-
-## Give this mesh its own copy of its material with a new albedo colour.
-func _tint(mesh: MeshInstance3D, color: Color) -> void:
-	var source := mesh.get_active_material(0)
-	if source is ShaderMaterial:
-		var copy := source.duplicate() as ShaderMaterial
-		copy.set_shader_parameter(&"albedo", color)
-		mesh.material_override = copy

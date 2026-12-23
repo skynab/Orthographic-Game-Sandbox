@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e1"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+render_priority = 0
+shader = ExtResource("e1")
+shader_parameter/albedo = Color(0.48, 0.56, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = SubResource("ShaderMaterial_1")
+size = Vector3(0.05, 0.36, 0.05)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3"]
+render_priority = 0
+shader = ExtResource("e1")
+shader_parameter/albedo = Color(0.36, 0.44, 0.24, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = SubResource("ShaderMaterial_3")
+size = Vector3(0.05, 0.28, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+material = SubResource("ShaderMaterial_1")
+size = Vector3(0.05, 0.32, 0.05)
+
+[node name="GrassTuft" type="Node3D"]
+
+[node name="Part0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.16, 0)
+rotation_degrees = Vector3(0, 0, 12)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Part1" type="MeshInstance3D" parent="."]
+position = Vector3(0.08, 0.12, 0.03)
+rotation_degrees = Vector3(0, 0, -18)
+mesh = SubResource("BoxMesh_4")
+
+[node name="Part2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.07, 0.14, -0.03)
+rotation_degrees = Vector3(10, 0, -6)
+mesh = SubResource("BoxMesh_5")

@@ -10,3 +10,6 @@ color = Color(0.62, 0.45, 0.25, 1)
 skin = Color(0.78, 0.58, 0.45, 1)
 accent = Color(0.33, 0.24, 0.15, 1)
 blip_pitch = 1.15
+hat = 1
+hat_color = Color(0.4, 0.28, 0.16, 1)
+backpack = true

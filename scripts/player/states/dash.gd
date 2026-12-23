@@ -37,6 +37,7 @@ var _last_end := -INF
 var _cooldown_until := 0.0
 var _chain_broken := false
 var _ghost_timer := 0.0
+var _ghost_mesh := CapsuleMesh.new()
 
 
 ## Called by other states each tick. Starts a dash (or chains one) if a press
@@ -128,13 +129,15 @@ func _spawn_ghost() -> void:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.albedo_color = ghost_color
 
+	_ghost_mesh.radius = 0.3
+	_ghost_mesh.height = 1.7
 	var ghost := MeshInstance3D.new()
-	ghost.mesh = player.body_mesh.mesh
+	ghost.mesh = _ghost_mesh
 	ghost.material_override = material
 	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ghost.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	level.add_child(ghost)
-	ghost.global_transform = player.body_mesh.global_transform
+	ghost.global_position = player.global_position + Vector3.UP * 0.85
 
 	var tween := ghost.create_tween()
 	tween.tween_property(material, "albedo_color:a", 0.0, ghost_lifetime)
