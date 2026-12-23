@@ -1,0 +1,71 @@
+# Marrow Gate outpost. Syntax reference: docs/DIALOGUE.md
+#
+# Getting through the gate: earn scrap from Tobin and bribe Ilse, or learn about
+# her brother from Tobin and promise to look for him. Threatening her closes off
+# the bribe.
+
+~ radio_intro
+Dispatch: Courier, this is the Depot. You're running late.
+Dispatch: Your package goes north, through Marrow Gate. The warden there doesn't like couriers.
+Dispatch: Be polite, or be quick. Depot out.
+
+~ tobin
+if has_flag("tobin_paid")
+	Tobin: Back again? Pleasure doing business. Mostly the business part.
+else
+	Tobin: Courier! Just the back I needed. Strong back, I hope.
+=> tobin_menu
+
+~ tobin_menu
+- Got any work? [if not has_flag("tobin_paid")]
+	Tobin: Crate of valves needs to go to the pump house. Ten steps, tops.
+	Tobin: ...Done already? Lovely. Twenty-five scrap, as promised.
+	do give_scrap(25)
+	do set_flag("tobin_paid")
+	Tobin: That makes {scrap} scrap in your pocket. Don't spend it all on the warden.
+	=> tobin_menu
+- What's the deal with the warden?
+	Tobin: Ilse? Tough as an old bolt. Soft spot for her brother, though.
+	Tobin: Marten drives the north road. Hasn't been back in a month.
+	do set_flag("knows_marten")
+	=> tobin_menu
+- See you around.
+	Tobin: Mind the rust.
+
+~ ilse
+if has_flag("gate_open")
+	Ilse: Gate's open. Go on, before I change my mind.
+	=> END
+if has_flag("ilse_threatened")
+	Ilse: You again. Say something useful or keep walking.
+else
+	Ilse: Marrow Gate's shut. No pass, no passage.
+=> ilse_menu
+
+~ ilse_menu
+- Twenty scrap says it opens. [if scrap >= 20 and not has_flag("ilse_threatened")]
+	Ilse: ...Fine. Call it a road maintenance fee.
+	do take_scrap(20)
+	do add_affinity("ilse", -1)
+	=> open_gate
+- Your brother's out on the north road. I'll look for him. [if has_flag("knows_marten")]
+	Ilse: Tobin's been talking. Of course he has.
+	Ilse: Marten. Green truck, bad brakes. If you find him, tell him to come home.
+	do add_affinity("ilse", 2)
+	do set_flag("promised_marten")
+	=> open_gate
+- Open it, or I'll open it myself. [if not has_flag("ilse_threatened")]
+	Ilse: Try it.
+	do set_flag("ilse_threatened")
+	do add_affinity("ilse", -2)
+	Ilse: Thought not.
+	=> ilse_menu
+- What's past the gate?
+	Ilse: Road, dust, and things that bite. Keep your gun charged.
+	=> ilse_menu
+- Never mind.
+
+~ open_gate
+do set_flag("gate_open")
+Ilse: Stand back. It sticks.
+Ilse: Stay on the road out there. The shoulders aren't safe.

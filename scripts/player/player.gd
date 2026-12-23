@@ -33,6 +33,10 @@ extends CharacterBody3D
 @export var max_medkits := 3
 @export var medkit_heal := 3
 
+@export_group("Interaction")
+## Radius around the player in which Interactables can be used.
+@export var interact_reach := 1.0
+
 @onready var visual: Node3D = $Visual
 @onready var body_mesh: MeshInstance3D = $Visual/Body
 @onready var aim_line: Node3D = $AimLine
@@ -57,9 +61,12 @@ var ammo := 0.0
 var medkits := 0
 ## input_buffer.time of the last empty-gun trigger pull (the HUD flashes on it).
 var last_dry_fire := -INF
+## The nearest usable Interactable in reach (only while in Move), else null.
+var focused_interactable: Interactable
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _next_shot_time := 0.0
+var _reach_shape := SphereShape3D.new()
 
 
 func _ready() -> void:
@@ -71,10 +78,12 @@ func _ready() -> void:
 	medkits = max_medkits
 	hurtbox.hit.connect(_on_hit)
 	health.died.connect(_on_died)
+	EventBus.dialog_started.connect(_on_dialog_started)
 
 
 func _physics_process(delta: float) -> void:
 	input_buffer.poll(delta)
+	_update_focus()
 	state_machine.physics_update(delta)
 	if is_on_floor():
 		velocity.y = 0.0
@@ -202,6 +211,32 @@ func _on_hit(info: DamageInfo) -> void:
 	GameFeel.hitstop(0.08)
 	GameFeel.shake(4.0)
 	GameFeel.flash(visual, Color(1.0, 0.3, 0.3, 0.9), 0.08)
+
+
+func _on_dialog_started(_id: StringName) -> void:
+	if not health.is_dead():
+		state_machine.transition_to(&"Talk")
+
+
+func _update_focus() -> void:
+	focused_interactable = null
+	if state_machine.current_name() != &"Move":
+		return
+	_reach_shape.radius = interact_reach
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = _reach_shape
+	params.transform = Transform3D(Basis(), global_position + Vector3.UP * 0.8)
+	params.collision_mask = Layers.INTERACTABLE
+	params.collide_with_areas = true
+	params.collide_with_bodies = false
+	var best := INF
+	for result in get_world_3d().direct_space_state.intersect_shape(params, 8):
+		var interactable := result.collider as Interactable
+		if interactable and interactable.enabled:
+			var distance := global_position.distance_squared_to(interactable.global_position)
+			if distance < best:
+				best = distance
+				focused_interactable = interactable
 
 
 func _on_died() -> void:

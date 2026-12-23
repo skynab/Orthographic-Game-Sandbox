@@ -1,0 +1,82 @@
+# Writing dialogue
+
+Conversations live in plain-text `.dlg` files under `data/dialogue/`. One file can
+hold many conversations; each starts at a `~ section`. An NPC names the file and
+the section it starts from (`dialogue_file`, `start_title` on the `Npc` node).
+
+To edit `.dlg` files inside Godot, add `dlg` to **Editor Settings → Docks →
+FileSystem → TextFile Extensions**. Any text editor works too.
+
+## Example
+
+```
+~ ilse
+if has_flag("gate_open")
+	Ilse: Gate's open. Go on, before I change my mind.
+	=> END
+Ilse: Marrow Gate's shut. No pass, no passage.
+- Twenty scrap says it opens. [if scrap >= 20]
+	do take_scrap(20)
+	Ilse: ...Fine.
+	=> open_gate
+- What's past the gate?
+	Ilse: Road, dust, and things that bite.
+	=> ilse
+- Never mind.
+
+~ open_gate
+do set_flag("gate_open")
+Ilse: Stand back. It sticks.
+```
+
+## Syntax
+
+| Write | Meaning |
+|---|---|
+| `~ name` | Starts a section. Not indented. |
+| `Speaker: text` | A line. `Speaker` is a character id (one word, any case): `Ilse` uses `data/characters/ilse.tres` for the name, colours, portrait and voice. |
+| `text` | A line with no speaker (narration). |
+| `- choice text` | A choice. Consecutive `-` lines at the same indent form one menu. The lines indented under a choice run when it's picked, then the conversation carries on after the menu. |
+| `if cond` / `elif cond` / `else` | Run the indented lines under the first true branch. |
+| `... [if cond]` | At the end of a line or choice: only show it when `cond` is true. A menu whose choices are all hidden is skipped. |
+| `do expression` | Run something, e.g. `do set_flag("met_ilse")`. |
+| `=> name` | Jump to another section (it doesn't come back). `=> END` ends the conversation. |
+| `{expression}` | Inside text: replaced with its value, e.g. `You have {scrap} scrap.` |
+| `# comment` | A whole-line comment. |
+
+Indent with tabs (or 4 spaces). Reaching the end of a section ends the conversation.
+
+## What conditions and `do` can use
+
+Expressions are Godot expressions (`and`, `or`, `not`, `==`, `>=`, ...).
+
+| Name | |
+|---|---|
+| `scrap` | How much scrap the player has. |
+| `has_flag("x")` / `flag("x")` | Is flag `x` set (true / non-zero)? / its value. |
+| `set_flag("x")`, `set_flag("x", 3)`, `clear_flag("x")` | Set or clear story flags. |
+| `has_item("valve")`, `has_item("valve", 3)`, `item_count("valve")` | Inventory checks. |
+| `give_item("valve", 2)`, `take_item("valve")` | Change the inventory. |
+| `give_scrap(25)`, `take_scrap(20)` | Change scrap. |
+| `affinity("ilse")`, `add_affinity("ilse", 2)` | How a character feels about the player. |
+
+Everything is stored in the `GameState` autoload and saved with the game. To add
+more functions, add methods to `scripts/dialogue/dialogue_context.gd`.
+
+## Ambient conversations
+
+`Dialogue.play_ambient(file, section)` plays a section in the corner panel. Each line
+stays up for its reading time. Nothing pauses, and any menu takes its first available
+choice. It's used for the Depot's radio call now, and will be for crew chatter on the
+road.
+
+## Errors
+
+Mistakes such as bad indentation, a stray `else`, or `=>` to a section that doesn't
+exist are reported in Godot's output with the file and line number when the file
+first loads. A condition that fails to run counts as false and logs an error.
+
+## Exporting
+
+`.dlg` files aren't Godot resources. When setting up export presets, add `*.dlg` to
+**Resources → Filters to export non-resource files**.

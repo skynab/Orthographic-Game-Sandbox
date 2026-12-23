@@ -125,11 +125,12 @@ This is the riskiest visual system, so it is part of Phase 0.
 
 ### 3.3 Dialog system
 
-**Recommendation:** use the **Dialogue Manager** addon (Godot Asset Library). Writers
-work in plain-text `.dialogue` files with conditions, variables and branching, which
-keeps writing fast and diff-friendly in git. Check that the addon's release supports
-Godot 4.6 before installing. Alternatives: **Dialogic 2** (visual editor, heavier) or
-a custom JSON/Resource system (full control, more work).
+**Built in-house** (Phase 3), as a small plain-text format: `.dlg` files with
+sections, choices, conditions, `do` effects and `{interpolation}`, run against
+`GameState`. Writers get plain text that diffs well in git, with no third-party
+add-on to keep in step with Godot updates. The syntax is in
+[DIALOGUE.md](DIALOGUE.md). If it ever outgrows this, the **Dialogue Manager** add-on
+uses a similar text format, and **Dialogic 2** offers a visual editor.
 
 Features to build on top:
 
@@ -284,9 +285,34 @@ Notes:
 - Two enemy types with telegraphs; NavMesh pathing.
 - **Done when:** a 3-wave arena fight is fun to replay.
 
-### Phase 3: Dialog
-- Install and configure Dialogue Manager; custom dialog box (portrait, typewriter,
-  blips, choices); `GameState` flags wired into conditions and mutations; barks.
+### Phase 3: Dialog (built, needs a play-test)
+*Built and checked with a scripted test (44 checks): the parser's error reporting;
+the runner's branches, hidden choices, jumps, effects and interpolation; and a full
+play-through of the outpost with real key presses and mouse clicks. The play-through
+covered the radio call, barks, the interaction prompt, the dialog box, typewriter and
+skip, voice blips, keyboard and mouse choices, no re-trigger on the closing press,
+both ways through the gate (bribe or promise; threatening Ilse closes off the bribe),
+the gate sinking, walking out to the road, persistence on return, and save/load.*
+
+What's in:
+- **Dialogue system:** a plain-text `.dlg` format ([DIALOGUE.md](DIALOGUE.md)) and a
+  `Dialogue` autoload for modal conversations (the player is held in a `Talk` state)
+  and ambient ones (corner panel, nothing pauses: ready for road chatter).
+- **Characters:** `CharacterData` resources with placeholder portraits drawn from
+  their colours, and per-character voice-blip pitch.
+- **Barks and prompts:** floating barks and the "[E] Talk" prompt.
+- **GameState:** now also tracks scrap, items and affinity.
+- **The outpost hub (start level):** Tobin the trader, Ilse the gate warden, Juno
+  (barks only), and Marrow Gate. The road north leads to the arena.
+
+Notes:
+- Quitting while a voice blip is still sounding (and any headless run after one has
+  played) prints "ObjectDB instances leaked" at exit. The audio server releases a
+  sound on its next mix pass, which never comes during shutdown. It's harmless.
+- Exports need `*.dlg` in the non-resource export filter.
+
+- Custom dialog box (portrait, typewriter, blips, choices); `GameState` flags wired
+  into conditions and mutations; barks.
 - **Done when:** one NPC has a branching conversation whose choice changes something
   visible in the room (a door opens, a price changes).
 

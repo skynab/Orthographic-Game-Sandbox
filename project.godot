@@ -24,6 +24,7 @@ SceneLoader="*res://scripts/autoload/scene_loader.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 InputMode="*res://scripts/autoload/input_mode.gd"
 GameFeel="*res://scripts/autoload/game_feel.gd"
+Dialogue="*res://scripts/autoload/dialogue.gd"
 
 [display]
 
@@ -140,6 +141,7 @@ debug_next_level={
 3d_physics/layer_3="enemy"
 3d_physics/layer_4="player_hurtbox"
 3d_physics/layer_5="enemy_hurtbox"
+3d_physics/layer_6="interactable"
 
 [navigation]
 

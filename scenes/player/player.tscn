@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="13_hurtbox"]
 [ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="14_hitbox"]
 [ext_resource type="PackedScene" path="res://scenes/combat/player_bullet.tscn" id="15_bullet"]
+[ext_resource type="Script" path="res://scripts/player/states/talk.gd" id="16_talk"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -169,3 +170,6 @@ script = ExtResource("10_hurt")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("11_dead")
+
+[node name="Talk" type="Node" parent="StateMachine"]
+script = ExtResource("16_talk")

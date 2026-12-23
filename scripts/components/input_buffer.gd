@@ -36,3 +36,7 @@ func consume(action: StringName, window: float = -1.0) -> bool:
 
 func clear(action: StringName) -> void:
 	_pressed_at.erase(action)
+
+
+func clear_all() -> void:
+	_pressed_at.clear()

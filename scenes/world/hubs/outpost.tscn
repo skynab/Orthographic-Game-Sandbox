@@ -1,0 +1,276 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/outpost.gd" id="1_outpost"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_toon"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc.tscn" id="4_npc"]
+[ext_resource type="Script" path="res://scripts/world/gate.gd" id="5_gate"]
+[ext_resource type="Resource" path="res://data/characters/ilse.tres" id="6_ilse"]
+[ext_resource type="Resource" path="res://data/characters/tobin.tres" id="7_tobin"]
+[ext_resource type="Resource" path="res://data/characters/juno.tres" id="8_juno"]
+[ext_resource type="PackedScene" path="res://scenes/world/combat_arena.tscn" id="9_arena"]
+
+[sub_resource type="Environment" id="Environment_outpost"]
+background_mode = 1
+background_color = Color(0.13, 0.09, 0.12, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.33, 0.5, 1)
+ambient_light_energy = 0.6
+reflected_light_source = 1
+tonemap_mode = 0
+
+[sub_resource type="BoxShape3D" id="Shape_gate"]
+size = Vector3(3.9, 2.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_exit"]
+size = Vector3(5, 2, 2)
+
+[sub_resource type="ShaderMaterial" id="Mat_ground"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.55, 0.47, 0.38, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.42, 0.37, 0.36, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_post"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.3, 0.27, 0.28, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_wood"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.55, 0.38, 0.24, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_cloth"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.72, 0.32, 0.26, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_pump"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.36, 0.45, 0.5, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_tank"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.5, 0.56, 0.52, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_road"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.45, 0.42, 0.4, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_crate"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.68, 0.48, 0.28, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_gate"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.58, 0.32, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_gate"]
+material = SubResource("Mat_gate")
+size = Vector3(3.9, 2.8, 0.5)
+
+[node name="Outpost" type="Node3D"]
+script = ExtResource("1_outpost")
+road_scene = ExtResource("9_arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_outpost")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-38, -55, 0)
+light_color = Color(1, 0.8, 0.58, 1)
+light_energy = 1.1
+shadow_enabled = true
+shadow_bias = 0.05
+directional_shadow_mode = 0
+directional_shadow_max_distance = 60.0
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Ground" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -0.5, 0)
+use_collision = true
+size = Vector3(24, 1, 18)
+material = SubResource("Mat_ground")
+
+[node name="WallNorthWest" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-7.25, 1.5, -9.5)
+use_collision = true
+size = Vector3(10.5, 3, 1)
+material = SubResource("Mat_wall")
+
+[node name="WallNorthEast" type="CSGBox3D" parent="Geometry"]
+position = Vector3(7.25, 1.5, -9.5)
+use_collision = true
+size = Vector3(10.5, 3, 1)
+material = SubResource("Mat_wall")
+
+[node name="GatePostWest" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-2.3, 1.75, -9.5)
+use_collision = true
+size = Vector3(0.6, 3.5, 1.3)
+material = SubResource("Mat_post")
+
+[node name="GatePostEast" type="CSGBox3D" parent="Geometry"]
+position = Vector3(2.3, 1.75, -9.5)
+use_collision = true
+size = Vector3(0.6, 3.5, 1.3)
+material = SubResource("Mat_post")
+
+[node name="WallSouth" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, 0.5, 9.5)
+use_collision = true
+size = Vector3(26, 1, 1)
+material = SubResource("Mat_wall")
+
+[node name="WallWest" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-12.5, 1.5, 0)
+use_collision = true
+size = Vector3(1, 3, 18)
+material = SubResource("Mat_wall")
+
+[node name="WallEast" type="CSGBox3D" parent="Geometry"]
+position = Vector3(12.5, 1.5, 0)
+use_collision = true
+size = Vector3(1, 3, 18)
+material = SubResource("Mat_wall")
+
+[node name="StallCounter" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-8, 0.5, -1.0)
+use_collision = true
+size = Vector3(3, 1, 0.8)
+material = SubResource("Mat_wood")
+
+[node name="StallPostWest" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-9.6, 1.5, -3.2)
+use_collision = true
+size = Vector3(0.15, 3.0, 0.15)
+material = SubResource("Mat_wood")
+
+[node name="StallPostEast" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-6.4, 1.5, -3.2)
+use_collision = true
+size = Vector3(0.15, 3.0, 0.15)
+material = SubResource("Mat_wood")
+
+[node name="StallAwning" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-8, 3.0, -2.7)
+use_collision = true
+size = Vector3(3.6, 0.12, 1.4)
+material = SubResource("Mat_cloth")
+
+[node name="StallCrate1" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-10.4, 0.4, -0.6)
+use_collision = true
+size = Vector3(0.8, 0.8, 0.8)
+material = SubResource("Mat_crate")
+
+[node name="StallCrate2" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-10.5, 0.35, 0.4)
+rotation_degrees = Vector3(0, 25, 0)
+use_collision = true
+size = Vector3(0.7, 0.7, 0.7)
+material = SubResource("Mat_crate")
+
+[node name="ValveCrate" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-5.6, 0.35, 0.8)
+use_collision = true
+size = Vector3(0.9, 0.7, 0.7)
+material = SubResource("Mat_crate")
+
+[node name="PumpHouse" type="CSGBox3D" parent="Geometry"]
+position = Vector3(8.5, 1.5, -5.5)
+use_collision = true
+size = Vector3(5, 3, 4)
+material = SubResource("Mat_pump")
+
+[node name="Tank" type="CSGCylinder3D" parent="Geometry"]
+position = Vector3(10.4, 1.2, -1.6)
+use_collision = true
+radius = 0.9
+height = 2.4
+sides = 16
+material = SubResource("Mat_tank")
+
+[node name="Workbench" type="CSGBox3D" parent="Geometry"]
+position = Vector3(6.6, 0.45, -2.6)
+use_collision = true
+size = Vector3(2.2, 0.9, 0.8)
+material = SubResource("Mat_wood")
+
+[node name="Road" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -0.5, -15)
+use_collision = true
+size = Vector3(6, 1, 12)
+material = SubResource("Mat_road")
+
+[node name="RoadWallWest" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-3.5, 1.5, -15.5)
+use_collision = true
+size = Vector3(1, 3, 11)
+material = SubResource("Mat_wall")
+
+[node name="RoadWallEast" type="CSGBox3D" parent="Geometry"]
+position = Vector3(3.5, 1.5, -15.5)
+use_collision = true
+size = Vector3(1, 3, 11)
+material = SubResource("Mat_wall")
+
+[node name="RoadEnd" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, 1.5, -21.5)
+use_collision = true
+size = Vector3(8, 3, 1)
+material = SubResource("Mat_wall")
+
+[node name="Gate" type="AnimatableBody3D" parent="."]
+position = Vector3(0, 1.4, -9.5)
+script = ExtResource("5_gate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Gate"]
+shape = SubResource("Shape_gate")
+
+[node name="Mesh" type="MeshInstance3D" parent="Gate"]
+mesh = SubResource("Mesh_gate")
+
+[node name="RoadExit" type="Area3D" parent="."]
+position = Vector3(0, 1, -18)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoadExit"]
+shape = SubResource("Shape_exit")
+
+[node name="Tobin" parent="." instance=ExtResource("4_npc")]
+position = Vector3(-8, 0, -1.9)
+character = ExtResource("7_tobin")
+facing_degrees = 180.0
+dialogue_file = "res://data/dialogue/outpost.dlg"
+start_title = "tobin"
+barks = PackedStringArray("Psst. Courier. Got work.", "Scrap for sale! Mostly scrap.")
+
+[node name="Ilse" parent="." instance=ExtResource("4_npc")]
+position = Vector3(3.6, 0, -7.6)
+character = ExtResource("6_ilse")
+facing_degrees = 180.0
+dialogue_file = "res://data/dialogue/outpost.dlg"
+start_title = "ilse"
+barks = PackedStringArray("Keep moving.", "Gate's shut.")
+
+[node name="Juno" parent="." instance=ExtResource("4_npc")]
+position = Vector3(6.6, 0, -1.7)
+character = ExtResource("8_juno")
+facing_degrees = 0.0
+barks = PackedStringArray("This valve's older than me.", "Tobin owes me lunch.", "Don't touch the red wire.")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector3(0, 0, 5)

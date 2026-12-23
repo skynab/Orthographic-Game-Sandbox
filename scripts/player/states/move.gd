@@ -9,6 +9,9 @@ func physics_update(delta: float) -> void:
 	var flat := Vector3(player.velocity.x, 0.0, player.velocity.z)
 	player.camera_look_ahead = flat / player.move_speed * player.look_ahead_move
 
+	if player.focused_interactable and player.input_buffer.consume(&"interact"):
+		player.focused_interactable.interact(player)
+		return
 	if player.try_dash():
 		return
 	if player.input_buffer.consume(&"attack"):

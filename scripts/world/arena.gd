@@ -21,6 +21,8 @@ func _ready() -> void:
 func _bake_navigation() -> void:
 	# CSG shapes build their geometry deferred; give them a frame first.
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return  # The level was swapped out during that frame.
 	var source := NavigationMeshSourceGeometryData3D.new()
 	_collect_csg_faces(nav_region, source)
 	var baked := nav_region.navigation_mesh.duplicate() as NavigationMesh
