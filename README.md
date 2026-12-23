@@ -9,25 +9,44 @@ in Godot 4.6. The full plan is in [docs/GAME_PLAN.md](docs/GAME_PLAN.md).
 Open `project.godot` in Godot 4.6 (Forward+ renderer) and press **F5**. On the
 title screen, pick **New game** (or **Continue** once there's a save).
 
+The HUD always shows your current job's next step, and control hints appear the
+first time you need them.
+
 1. **The outpost.** You start in the **Marrow Gate outpost**. The Depot radios in,
    and your Crawler is parked on the road beyond a locked gate. Talk to Tobin the
    trader (at his stall) and Ilse the warden (by the gate); how you handle them
-   decides how it opens. Juno at the pump house refuels, repairs and upgrades the
-   Crawler for scrap, and once the gate is open she'll join your crew.
-2. **The overworld.** Walk through the gate and press E at the Crawler to drive out.
-   Drive up slowly to a stop and press E to get out:
-   - **Rust Pit:** the combat arena. Three waves; clear them and press E / B to go
-     again, die and it restarts.
-   - **Old Test Track:** the movement course.
-   - **Marrow Gate:** back to the outpost.
-3. **On the road.** Watch fuel and hull; sand drinks fuel, and rubble and rocks dent
-   the hull. There's a wrecked green truck by the road worth stopping for.
-4. **Saving.** The game saves on its own whenever you arrive somewhere and when you
+   decides how it opens.
+   - **Tobin** sells med-kits and a spare gun cell.
+   - **Juno**, at the pump house, refuels, repairs and upgrades the Crawler for
+     scrap, and once the gate is open she'll join your crew.
+   - **Wen**, at the radio booth, hands out the Depot's jobs.
+2. **Job one: The North Road.** Drive out and deliver the Depot's package to
+   **Rust Pit** (three waves of scrappers).
+3. **Job two: Pressure Drop.** Pick up a medical crate from Wen and take it to the
+   **Pump Station** in the north-west.
+   - Fight through the yard and the pump hall.
+   - Route the pipes in the valve room to restore pressure.
+   - Beat the **Sump Engine** in the sump.
+   - Find who's waiting in the control room.
+4. **On the road.**
+   - **Fuel and hull:** watch both. Sand drinks fuel, and rubble and rocks dent the
+     hull.
+   - **Road events:** things happen every few hundred metres: a hitchhiker, ambushes
+     (ram through, or get out and fight), a stranded trader, and dust storms.
+   - **The wreck:** a wrecked green truck by the road is worth stopping for.
+   - **Getting out:** drive up slowly to a stop and press E.
+   - **Old Test Track:** still there if you want the movement course.
+5. **Saving.** The game saves on its own whenever you arrive somewhere and when you
    close the window, and you can save from the pause menu. Continue puts you back
    exactly where you were.
 
-**F2** cycles levels: the outpost, the overworld, the arena, the movement course,
-and the original render test room. **F3** shows a debug readout.
+**F2** cycles levels: the outpost, the overworld, the Pump Station, the arena, the
+movement course, and the original render test room. **F3** shows a debug readout.
+
+Everything you see and hear is generated in code: low-poly models built at
+runtime, chiptune music and sound effects synthesized at startup. There are no
+art or audio files. The music is rendered once on a background thread and cached
+in `user://audio_cache`.
 
 | Action | Keyboard + mouse | Gamepad |
 |---|---|---|
@@ -122,6 +141,20 @@ Everything is an exported value in the inspector:
   - The `Dialogue` autoload runs modal and ambient conversations, and the UI listens
     to it (`DialogBox`, `AmbientPanel`, `BarkLayer`).
   - NPCs (`scripts/world/npc.gd`) start conversations through an `Interactable`.
+- **Art** (`scripts/art/`): `Humanoid` (people, with hats, scarf, backpack and rifle
+  options, and procedural animation), `ScrapHound`, `SumpEngine`, and
+  `ToonMaterials` (shared materials and box/cylinder helpers). Props are small
+  scenes in `scenes/props/`.
+- **Audio** (`scripts/audio/`): `ChipSynth` renders tones; `SfxBank` (effect
+  recipes) and `MusicComposer` (chord progressions and styles) build on it. Levels
+  pick music with a `music_track` property on their root.
+- **The Pump Station** (`scenes/world/zones/`, `scripts/world/`, `scripts/enemies/boss/`):
+  - `PipePuzzle` is the valve puzzle.
+  - `FlagDoor` is a door driven by story flags.
+  - `Pickup` is a searchable stash.
+  - The boss's states live in `scripts/enemies/boss/`.
+- **Road events:** `RoadEvents` on the overworld, with the conversations in
+  `data/dialogue/road.dlg`.
 - **State and saving:**
   - `GameState` holds everything that persists.
   - `SaveManager` writes it, plus where you are, to JSON, and autosaves on
