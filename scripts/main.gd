@@ -2,6 +2,11 @@ extends Node
 ## Root of the game: owns the pixel viewport (world + camera) and the UI layer.
 ## Starts on the title screen; levels are swapped inside the viewport by
 ## SceneLoader. Closing the window saves first. F2 cycles test levels.
+##
+## Command-line flags (after `--`):
+##   --new-game     skip the title screen
+##   --self-check   load every data file, dialogue and level, report, and quit
+##                  (a smoke test for exported builds)
 
 ## Where a new game starts.
 @export var start_level: PackedScene
@@ -26,10 +31,13 @@ func _ready() -> void:
 	pause_menu.quit_requested.connect(quit_game)
 	title_menu.options_requested.connect(_open_options.bind(title_menu))
 	pause_menu.options_requested.connect(_open_options.bind(pause_menu))
-	if show_title:
-		_show_title()
-	else:
+	var args := OS.get_cmdline_user_args()
+	if "--self-check" in args:
+		_self_check.call_deferred()
+	elif "--new-game" in args or not show_title:
 		new_game()
+	else:
+		_show_title()
 
 
 func new_game() -> void:
@@ -68,6 +76,35 @@ func _process(_delta: float) -> void:
 			GameState.new_game()
 		_level_index = (_level_index + 1) % debug_levels.size()
 		SceneLoader.change_level.call_deferred(debug_levels[_level_index])
+
+
+func _self_check() -> void:
+	var problems := PackedStringArray()
+	if Database.items.is_empty() or Database.quests.is_empty() or Database.upgrades.is_empty():
+		problems.append("data resources missing")
+	if Dialogue.character("ilse") == null:
+		problems.append("characters missing")
+	var dialogue_files := 0
+	var dir := DirAccess.open("res://data/dialogue")
+	for file in (dir.get_files() if dir else PackedStringArray()):
+		if file.ends_with(".dlg"):
+			dialogue_files += 1
+			var dlg := DialogueScript.load_file("res://data/dialogue/" + file)
+			problems.append_array(dlg.errors)
+	if dialogue_files == 0:
+		problems.append("no .dlg files (check the export filter)")
+	for level in debug_levels:
+		var instance := level.instantiate() if level else null
+		if instance == null:
+			problems.append("a level failed to load")
+		else:
+			instance.free()
+	print("SELF-CHECK items=%d quests=%d upgrades=%d dialogue_files=%d levels=%d" % [
+		Database.items.size(), Database.quests.size(), Database.upgrades.size(), dialogue_files, debug_levels.size()])
+	for problem in problems:
+		print("SELF-CHECK problem: ", problem)
+	print("SELF-CHECK ", "OK" if problems.is_empty() else "FAILED")
+	get_tree().quit(0 if problems.is_empty() else 1)
 
 
 func _open_options(from: Control) -> void:
