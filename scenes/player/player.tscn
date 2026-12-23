@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_toon"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.35
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_body"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.85, 0.36, 0.3, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+material = SubResource("ShaderMaterial_body")
+radius = 0.35
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_visor"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.98, 0.86, 0.45, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+material = SubResource("ShaderMaterial_visor")
+size = Vector3(0.5, 0.18, 0.3)
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.8, 0)
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="Visor" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.25, -0.27)
+mesh = SubResource("BoxMesh_visor")

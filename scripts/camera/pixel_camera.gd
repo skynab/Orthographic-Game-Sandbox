@@ -1,0 +1,81 @@
+class_name PixelCamera
+extends Camera3D
+## Orthographic follow camera for the low-res pixel look.
+##
+## Moving an orthographic camera by fractions of a pixel makes edges "crawl".
+## So the camera only ever moves in whole-pixel steps along its own screen axes,
+## and the leftover fraction is reported in `pixel_offset` so PixelView can shift
+## the upscaled image by that much. The world stays rock-steady while scrolling
+## stays smooth. Keep the camera's rotation fixed: snapping relies on it.
+
+## World units per low-res pixel is 1 / pixels_per_unit.
+@export var pixels_per_unit := 24.0
+## How quickly the camera catches up with its target (higher = tighter).
+@export var follow_speed := 8.0
+## How far back along its view axis the camera sits. Only affects clipping.
+@export var distance := 40.0
+## Toggle with the debug_toggle_snap action (F1) to compare shimmer.
+@export var snap_enabled := true
+## Followed node. If empty, the first node in group "camera_target" is used.
+@export var target: Node3D
+
+## Sub-pixel remainder in low-res pixels (screen space, +y down).
+var pixel_offset := Vector2.ZERO
+
+var _focus := Vector3.ZERO
+var _has_focus := false
+
+
+func _ready() -> void:
+	add_to_group("pixel_camera")
+	projection = PROJECTION_ORTHOGONAL
+	# Positioned every rendered frame in _process, so it must not be interpolated.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	get_viewport().size_changed.connect(_update_size)
+	_update_size()
+
+
+func _update_size() -> void:
+	size = get_viewport().get_visible_rect().size.y / pixels_per_unit
+
+
+func texel_size() -> float:
+	return 1.0 / pixels_per_unit
+
+
+func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("debug_toggle_snap"):
+		snap_enabled = not snap_enabled
+
+	if not is_instance_valid(target):
+		target = get_tree().get_first_node_in_group("camera_target") as Node3D
+	if is_instance_valid(target):
+		var goal := target.get_global_transform_interpolated().origin
+		if _has_focus:
+			_focus = _focus.lerp(goal, 1.0 - exp(-follow_speed * delta))
+		else:
+			_focus = goal
+			_has_focus = true
+
+	var cam_basis := global_transform.basis
+	var ideal := _focus + cam_basis.z * distance
+
+	if not snap_enabled:
+		global_position = ideal
+		pixel_offset = Vector2.ZERO
+		return
+
+	# Snap in camera space, where x/y are the screen axes.
+	var texel := texel_size()
+	var local := cam_basis.inverse() * ideal
+	var snapped_local := Vector3(
+		roundf(local.x / texel) * texel,
+		roundf(local.y / texel) * texel,
+		local.z
+	)
+	global_position = cam_basis * snapped_local
+
+	# The camera lags the ideal spot by `remainder` pixels, so the image must be
+	# shifted the opposite way on screen (camera +y is screen up, hence the flip).
+	var remainder := (local - snapped_local) / texel
+	pixel_offset = Vector2(-remainder.x, remainder.y)

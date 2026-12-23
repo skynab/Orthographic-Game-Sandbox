@@ -1,0 +1,318 @@
+# Game Plan: Top-Down Action RPG with Dialog and Vehicle Travel (Godot 4.6)
+
+*Working title: **Ashway** (a placeholder, change it freely)*
+
+The goal is a fast, stylish top-down action game in the vein of the "pixel-art action
+drifter" genre (dash-heavy melee, ranged weapons, moody ruins, light exploration
+puzzles), with two additions that set it apart:
+
+1. **Talking to people:** branching conversations, a crew of companions, and choices
+   that change the world.
+2. **The road between places:** you drive a salvaged land vehicle across an overworld,
+   managing fuel and damage, with events and crew chatter along the way.
+
+All names, characters, setting and art direction below are original to this project.
+
+---
+
+## 1. Concept
+
+**Premise.** Old highways still connect the drowned cities of a collapsed world. You
+are a courier who inherited a half-dead land-crawler (the **Crawler**) and the debt
+that came with it. Each job sends you down the road to a ruined zone where old
+machines still guard what's left. The people you pick up along the way ride with you,
+and each has their own reasons for being there.
+
+**Design pillars**
+
+| Pillar | What it means in practice |
+|---|---|
+| **Tight, readable combat** | Instant response, a dash that can be chained, clear enemy tells, hitstop and screen shake on every hit. |
+| **People worth talking to** | Short, punchy conversations. Every choice sets a flag the game uses later. The crew react to where you are and what you did. |
+| **The journey matters** | Driving is short, eventful and optional once mastered (fast travel). The Crawler is your home base and your progression tree. |
+
+**Core loop**
+
+```
+Hub outpost ──► Take a job / talk / upgrade the Crawler
+     ▲                          │
+     │                          ▼
+Deliver, get paid,       Drive the overworld (fuel, road events, crew chatter)
+story advances                  │
+     ▲                          ▼
+     └──── Explore a zone on foot (combat, puzzles, loot, story NPCs)
+```
+
+---
+
+## 2. Key technical decision: 3D with an orthographic camera
+
+Given this repo's name, the recommendation is **low-poly 3D rendered at low resolution
+through an orthographic camera**, made to look like pixel art, rather than pure 2D.
+
+| | 3D orthographic (recommended) | Pure 2D (TileMapLayer + sprites) |
+|---|---|---|
+| Vehicle | Rotates smoothly in any direction for free | Needs 8–16 directional sprites per vehicle |
+| Characters | 8-direction animation for free from one model | Every animation drawn per direction |
+| Lighting | Real lights, shadows, fog, day/night | Faked with shaders and layers |
+| Art skill needed | Blender (low-poly) + small textures | Pixel animation (Aseprite) |
+| Main risk | Pixel "shimmer" when the camera moves (solvable, see 2.2) | Art volume |
+
+If you'd rather draw everything by hand, the systems in this plan still apply: swap
+`CharacterBody3D` → `CharacterBody2D`, `Area3D` → `Area2D`, etc.
+
+### 2.1 Rendering setup
+
+- **Renderer:** Forward+ (needed for the depth/normal post-process outlines). Use
+  Compatibility only if you target the web.
+- **Low internal resolution:** the 3D world renders into a `642×362` `SubViewport`
+  (640×360 plus a 1-pixel margin for the sub-pixel shift), upscaled with nearest
+  filtering. The window uses base size `640×360`, stretch mode `canvas_items`, scale mode
+  `integer`, and a default size of `1280×720` (2×); fullscreen at 1080p gives 3×. A
+  1920×1080 window doesn't fit a 1080p desktop's work area, which drops it to a blurry
+  non-integer scale. UI draws at window resolution, so dialog text stays crisp.
+- **Camera:** `Camera3D` with `projection = Orthogonal`, fixed rotation (yaw 0°, pitch about
+  −50°), so screen axes line up with world X/Z and 8-way movement feels natural.
+- **Look:** a toon spatial shader (2–3 light bands), a full-screen outline pass using the
+  depth and normal buffers, hard (unfiltered) shadows, nearest-filtered textures, a
+  limited palette, colored fog.
+
+### 2.2 Shimmer fix (prototype this first)
+
+Moving an orthographic camera by sub-pixel amounts makes edges crawl. The standard fix:
+
+1. Snap the camera's position to the size of one screen pixel in world units, in
+   camera space.
+2. Offset the final upscaled image by the leftover sub-pixel amount so scrolling still
+   looks smooth.
+
+This is the riskiest visual system, so it is part of Phase 0.
+
+---
+
+## 3. Systems design
+
+### 3.1 Player on foot
+
+- `CharacterBody3D` + a small state machine: `Idle`, `Run`, `Dash`, `Melee`, `Aim/Shoot`,
+  `Heal`, `Interact`, `Hurt`, `Dead`.
+- **Movement:** acceleration and friction tuned for snappy stops; input is converted from
+  screen space to the XZ plane.
+- **Dash:** short burst with invulnerability frames; can be chained with good timing
+  (upgradable). Input buffering (~100 ms) on dash and attack.
+- **Melee:** 3-hit combo in the facing direction, small forward lunge, and each hit
+  **recharges ranged ammo**, which rewards staying aggressive.
+- **Ranged:** aim with the right stick or the mouse (raycast from the camera to the ground
+  plane). Weapons are data resources.
+- **Healing:** a limited number of carried med-kits with a short, interruptible use
+  animation.
+- **Controls:** keyboard + mouse and gamepad from day one.
+
+### 3.2 Combat framework (reusable components)
+
+| Component | Role |
+|---|---|
+| `HealthComponent` | HP, damage, death signal, i-frames |
+| `Hitbox` (`Area3D`) | Deals a `DamageInfo` (amount, knockback, source) |
+| `Hurtbox` (`Area3D`) | Receives hits, forwards to Health |
+| `HitFeedback` | Hitstop (brief `Engine.time_scale` dip with an unscaled timer), flash, shake, particles, SFX |
+| `EnemyBrain` | State machine: `Idle → Notice → Approach → Telegraph → Attack → Recover` |
+
+- Enemies path with `NavigationRegion3D` + `NavigationAgent3D`.
+- Every attack has a visible **telegraph** (flash, wind-up pose, ground marker).
+- Starting roster: a melee rusher, a ranged turret, a shielded brute, a swarmer,
+  and one boss per zone.
+
+### 3.3 Dialog system
+
+**Recommendation:** use the **Dialogue Manager** addon (Godot Asset Library). Writers
+work in plain-text `.dialogue` files with conditions, variables and branching, which
+keeps writing fast and diff-friendly in git. Check that the addon's release supports
+Godot 4.6 before installing. Alternatives: **Dialogic 2** (visual editor, heavier) or
+a custom JSON/Resource system (full control, more work).
+
+Features to build on top:
+
+- **Dialog box UI:** portrait, name plate, typewriter text, and a skip/advance button.
+  Each character gets **voice blips** (a short pitched sound per letter), which adds
+  personality with no voice acting.
+- **Choices** with conditions (`if has_item("fuse")`) and effects (`set_flag`,
+  `give_item`, `add_affinity("mara", 1)`).
+- **Barks:** one-line floating text over NPCs and the crew, for ambient life and combat
+  callouts.
+- **Road chatter:** crew conversations that play in a small corner panel *while you
+  drive*, triggered by distance traveled, location, or story flags. They never pause
+  gameplay.
+- **Crew affinity:** a hidden per-companion relationship value that unlocks personal
+  side quests and changes endings.
+- **Character data:** `CharacterData` resource (name, portrait set, blip pitch, color).
+
+### 3.4 Vehicle travel
+
+**Structure:** the overworld is a **separate scene** at "map scale" (a miniature world
+with landmark models), not a seamless continuation of the on-foot zones. That avoids
+world streaming and lets each mode be tuned on its own.
+
+**Driving model:** an arcade controller on `CharacterBody3D` (or a `RigidBody3D` with
+raycast "wheels" if you want bounce). `VehicleBody3D` tends to feel too much like a
+simulation from a top-down view.
+
+- Steering rate scales with speed. Lateral grip is reduced on the handbrake for a drift.
+- Terrain types: **road** (fast), **sand** (slow, burns fuel), **rubble** (damages hull),
+  **water** (impassable until an upgrade).
+- Resources: **fuel** (range limit), **hull** (repairs cost scrap), **cargo** slots (jobs).
+- **Points of interest** are trigger areas. Drive in and the "Stop here?" prompt loads
+  the zone scene with you standing next to the parked Crawler.
+- **Road events**, triggered by `Area3D`s or random rolls per distance:
+  - Ambush: get out and fight in a small arena, or floor it and take hull damage.
+  - Hitchhiker or stranded trader: a dialog scene, possibly a new crew member.
+  - Wreck: scavenge scrap or fuel.
+  - Storm: visibility drops and fuel drains faster.
+- **Upgrades** (the main progression track): engine (speed), tank (range), tires
+  (terrain), plating (hull), cargo racks, headlights (night driving), winch (shortcuts).
+  A mounted turret for vehicle combat is a **stretch goal**.
+- **Fast travel** between discovered outposts, so driving never becomes a chore.
+
+### 3.5 World and game state
+
+Autoload singletons:
+
+| Autoload | Responsibility |
+|---|---|
+| `EventBus` | Global signals (`player_died`, `dialog_started`, `flag_changed`, …) |
+| `GameState` | Flags, inventory, money/scrap, crew roster + affinity, Crawler stats, quest stages |
+| `SceneLoader` | Async scene loads (`ResourceLoader.load_threaded_request`), fade transitions, spawn-point IDs |
+| `SaveManager` | Serializes `GameState` to JSON in `user://saves/` (safer than loading `.tres` save files) |
+| `AudioManager` | Music crossfades, SFX pools, voice blips |
+
+Quests are simple stage machines (`not_started → active(stage n) → done/failed`) driven
+by flags. That is enough for a courier-job structure.
+
+---
+
+## 4. Project layout
+
+```
+res://
+├── addons/                    # dialogue_manager, etc.
+├── assets/
+│   ├── models/                # .glb from Blender
+│   ├── textures/  palettes/
+│   ├── audio/ (music, sfx, blips)
+│   └── fonts/
+├── data/                      # .tres resources + dialogue scripts
+│   ├── weapons/  enemies/  items/  vehicle_parts/  characters/
+│   └── dialogue/              # *.dialogue files
+├── scenes/
+│   ├── player/  enemies/  vehicle/  npcs/
+│   ├── ui/                    # HUD, dialog box, menus, map
+│   └── world/
+│       ├── overworld/
+│       ├── hubs/
+│       └── zones/
+├── scripts/
+│   ├── autoload/
+│   ├── components/            # Health, Hitbox, Hurtbox, StateMachine...
+│   └── resources/             # WeaponData, EnemyData, CharacterData class scripts
+└── shaders/                   # toon, outline, palette, pixel-snap
+```
+
+Repo hygiene: a Godot `.gitignore` (`.godot/`, `/android/`), and Git LFS for large binaries
+(`.blend`, `.wav`, `.png`) once assets grow.
+
+**Input map:** `move_*`, `aim_*`, `dash`, `attack`, `shoot`, `heal`, `interact`,
+`advance_dialog`, `pause`, `map`, plus driving actions `accelerate`, `brake`, `steer_*`,
+`handbrake`, `exit_vehicle`.
+
+---
+
+## 5. Milestones
+
+Each phase ends with something playable. Don't move on until the "done when" is true.
+
+### Phase 0: Foundation ✅
+*Done. Measured over 120 frames of walking: with pixel snap on, an average of 2 of
+216,000 pixels changed shape between frames (single pixels on shadow edges), against
+about 500 with snap off. Not done yet: colored fog and palette quantization.*
+
+- Create the Godot 4.6 project, folder layout, `.gitignore`, input map, autoload stubs.
+- Low-res render pipeline, orthographic camera, **pixel-snap shimmer fix**, toon and
+  outline shaders on a greybox test room.
+- **Done when:** a capsule walks around a lit, outlined greybox room and the camera follows
+  with no visible shimmer.
+
+### Phase 1: Movement feel
+- Player state machine, run, dash (chaining, i-frames), input buffer, camera smoothing
+  and look-ahead, gamepad + mouse aim.
+- **Done when:** moving and dashing around an obstacle course feels good on both input types.
+
+### Phase 2: Combat core
+- Health/Hitbox/Hurtbox components, melee combo, ranged weapon + ammo recharge,
+  med-kits, hit feedback (hitstop, shake, flash), death/respawn.
+- Two enemy types with telegraphs; NavMesh pathing.
+- **Done when:** a 3-wave arena fight is fun to replay.
+
+### Phase 3: Dialog
+- Install and configure Dialogue Manager; custom dialog box (portrait, typewriter,
+  blips, choices); `GameState` flags wired into conditions and mutations; barks.
+- **Done when:** one NPC has a branching conversation whose choice changes something
+  visible in the room (a door opens, a price changes).
+
+### Phase 4: Vehicle and overworld
+- Arcade driving controller, terrain types, fuel and hull, overworld greybox with 3
+  points of interest, `SceneLoader` transitions between overworld and zones (park, get
+  out, get back in).
+- Road chatter panel; one scripted road event.
+- **Done when:** you can drive from a hub to a zone, get out, explore, and drive back.
+
+### Phase 5: State and saving
+- Inventory, scrap/money, quest stages, crew roster and affinity, Crawler upgrades,
+  JSON save/load, pause menu.
+- **Done when:** quitting and reloading mid-journey restores everything exactly.
+
+### Phase 6: Vertical slice (the real test)
+- 1 hub outpost (4–5 NPCs, shop, Crawler garage).
+- 1 overworld region (2 random road events, 1 hitchhiker who joins the crew).
+- 1 zone: ~15 minutes of exploration, a puzzle, a boss.
+- 1 full courier job from start to payout, with 3 crew road conversations.
+- First-pass art in the final style, music for each mode, full SFX.
+- **Done when:** someone who's never seen it plays 30 minutes start to finish without you
+  explaining anything, and wants to keep going.
+
+### Phase 7: Production
+- More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
+  multiple endings driven by flags and affinity, settings/accessibility (remapping,
+  screen shake toggle, text speed), and export builds (Windows first, Steam Deck check).
+
+---
+
+## 6. Risks and how to handle them
+
+| Risk | Mitigation |
+|---|---|
+| **Scope: three games in one** (action, dialog, driving) | Each mode stays minimal until the vertical slice proves the loop. Vehicle combat is a stretch goal. |
+| **Pixel shimmer / 3D-to-pixel look** | Prototype it in Phase 0 before building content on it. |
+| **Driving feels like dead time** | Trips under ~2 minutes, frequent events, crew chatter while driving, fast travel. |
+| **Writing volume** | Plain-text dialogue files, short scenes, reusable barks. Write the slice's script before building its levels. |
+| **Art cost** | Low-poly + limited palette + strong lighting does most of the work. Reuse modular kit pieces. |
+| **Combat feel** | Expose all tuning values (`@export`) and tweak in the running game. Get Phase 1–2 right before anything else. |
+
+---
+
+## 7. Tools
+
+- **Engine:** Godot 4.6, GDScript.
+- **3D:** Blender → `.glb` export.
+- **2D (textures, portraits, UI):** Aseprite or LibreSprite.
+- **Audio:** jsfxr/ChipTone for SFX, any DAW for music; Audacity for editing.
+- **Optional testing:** GUT or GdUnit4 for unit tests on non-visual logic (dialog
+  conditions, save/load round-trips, inventory).
+
+---
+
+## 8. Open questions
+
+1. 3D orthographic (recommended) or hand-drawn 2D?
+2. Is vehicle combat (a turret on the Crawler) in scope for v1?
+3. Tone: grim and quiet, or warmer with humor in the crew dialog?
+4. Target platforms: PC only, or also Steam Deck and console-style controller-first UI?
