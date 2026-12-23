@@ -1,0 +1,115 @@
+class_name WaveDirector
+extends Node
+## Runs a fixed list of enemy waves: announce, spawn at the spawn points
+## farthest from the player, wait until all are dead, pause, repeat.
+
+signal wave_started(number: int, total: int)
+signal wave_cleared(number: int)
+signal all_cleared
+
+enum Phase { WAITING, FIGHTING, FINISHED, STOPPED }
+
+@export var rusher_scene: PackedScene
+@export var gunner_scene: PackedScene
+## One entry per wave: x = rushers, y = gunners.
+@export var waves: Array[Vector2i] = [Vector2i(3, 0), Vector2i(2, 2), Vector2i(4, 3)]
+@export var start_delay := 1.5
+@export var between_waves := 2.0
+## Where enemies are added (outside the NavigationRegion, so re-bakes ignore them).
+@export var enemy_parent: Node3D
+## Children (e.g. Marker3D) mark the spawn points.
+@export var spawn_points: Node3D
+
+## 1-based number of the current (or last) wave.
+var wave := 0
+var alive := 0
+var phase := Phase.WAITING
+## Latest announcement for the HUD, and a counter that bumps on each new one.
+var banner := ""
+var banner_serial := 0
+
+var _timer := 0.0
+
+
+func _ready() -> void:
+	add_to_group("wave_director")
+	_timer = start_delay
+
+
+func _process(delta: float) -> void:
+	match phase:
+		Phase.WAITING:
+			_timer -= delta
+			if _timer <= 0.0:
+				_begin_wave()
+		Phase.FIGHTING:
+			if alive <= 0:
+				_finish_wave()
+
+
+func stop() -> void:
+	phase = Phase.STOPPED
+
+
+func is_finished() -> bool:
+	return phase == Phase.FINISHED
+
+
+func _begin_wave() -> void:
+	wave += 1
+	phase = Phase.FIGHTING
+	_announce("WAVE %d / %d" % [wave, waves.size()])
+	var counts := waves[wave - 1]
+	var points := _spawn_points_by_distance()
+	var index := 0
+	for i in counts.x:
+		_spawn(rusher_scene, points[index % points.size()], index)
+		index += 1
+	for i in counts.y:
+		_spawn(gunner_scene, points[index % points.size()], index)
+		index += 1
+	wave_started.emit(wave, waves.size())
+
+
+func _finish_wave() -> void:
+	wave_cleared.emit(wave)
+	if wave >= waves.size():
+		phase = Phase.FINISHED
+		_announce("ARENA CLEARED")
+		all_cleared.emit()
+	else:
+		phase = Phase.WAITING
+		_timer = between_waves
+		_announce("WAVE %d CLEARED" % wave)
+
+
+func _spawn(scene: PackedScene, point: Node3D, index: int) -> void:
+	var enemy := scene.instantiate() as Enemy
+	enemy_parent.add_child(enemy)
+	# Spread enemies that share a point.
+	var ring := Vector3(cos(index * 2.4), 0.0, sin(index * 2.4)) * (0.0 if index < 1 else 1.2)
+	enemy.global_position = point.global_position + ring
+	enemy.reset_physics_interpolation()
+	enemy.defeated.connect(_on_enemy_defeated)
+	alive += 1
+
+
+func _on_enemy_defeated(_enemy: Enemy) -> void:
+	alive -= 1
+
+
+func _spawn_points_by_distance() -> Array[Node3D]:
+	var points: Array[Node3D] = []
+	for child in spawn_points.get_children():
+		if child is Node3D:
+			points.append(child)
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player:
+		points.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+			return a.global_position.distance_to(player.global_position) > b.global_position.distance_to(player.global_position))
+	return points
+
+
+func _announce(text: String) -> void:
+	banner = text
+	banner_serial += 1

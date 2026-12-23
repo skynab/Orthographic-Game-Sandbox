@@ -7,10 +7,25 @@
 [ext_resource type="Script" path="res://scripts/player/states/move.gd" id="5_move"]
 [ext_resource type="Script" path="res://scripts/player/states/dash.gd" id="6_dash"]
 [ext_resource type="Script" path="res://scripts/player/states/aim.gd" id="7_aim"]
+[ext_resource type="Script" path="res://scripts/player/states/melee.gd" id="8_melee"]
+[ext_resource type="Script" path="res://scripts/player/states/heal.gd" id="9_heal"]
+[ext_resource type="Script" path="res://scripts/player/states/hurt.gd" id="10_hurt"]
+[ext_resource type="Script" path="res://scripts/player/states/dead.gd" id="11_dead"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="12_health"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="13_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="14_hitbox"]
+[ext_resource type="PackedScene" path="res://scenes/combat/player_bullet.tscn" id="15_bullet"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
 height = 1.6
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurtbox"]
+radius = 0.32
+height = 1.4
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_melee"]
+size = Vector3(1.8, 1.4, 1.5)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_body"]
 render_priority = 0
@@ -39,9 +54,20 @@ albedo_color = Color(1, 0.86, 0.4, 1)
 material = SubResource("StandardMaterial3D_aim")
 size = Vector3(0.09, 0.02, 0.35)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_slash"]
+shading_mode = 0
+albedo_color = Color(1, 0.97, 0.85, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slash"]
+material = SubResource("StandardMaterial3D_slash")
+size = Vector3(1.7, 0.06, 0.18)
+
 [node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
 floor_snap_length = 0.3
 script = ExtResource("1_player")
+projectile_scene = ExtResource("15_bullet")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.8, 0)
@@ -85,6 +111,37 @@ position = Vector3(0, 0, -3.2)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_aim_dash")
 
+[node name="AttackPivot" type="Node3D" parent="."]
+
+[node name="MeleeHitbox" type="Area3D" parent="AttackPivot"]
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("14_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AttackPivot/MeleeHitbox"]
+position = Vector3(0, 0.8, -0.95)
+shape = SubResource("BoxShape3D_melee")
+
+[node name="Slash" type="MeshInstance3D" parent="AttackPivot"]
+position = Vector3(0, 0.75, -1.05)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_slash")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("12_health")
+max_health = 5
+hit_invulnerability = 0.8
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("13_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_hurtbox")
+
 [node name="InputBuffer" type="Node" parent="."]
 script = ExtResource("3_buffer")
 
@@ -100,3 +157,15 @@ script = ExtResource("6_dash")
 
 [node name="Aim" type="Node" parent="StateMachine"]
 script = ExtResource("7_aim")
+
+[node name="Melee" type="Node" parent="StateMachine"]
+script = ExtResource("8_melee")
+
+[node name="Heal" type="Node" parent="StateMachine"]
+script = ExtResource("9_heal")
+
+[node name="Hurt" type="Node" parent="StateMachine"]
+script = ExtResource("10_hurt")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("11_dead")

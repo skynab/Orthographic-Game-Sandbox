@@ -1,5 +1,5 @@
 extends PlayerState
-## Standing and running.
+## Standing and running. The hub state: every action starts from here.
 
 
 func physics_update(delta: float) -> void:
@@ -11,5 +11,9 @@ func physics_update(delta: float) -> void:
 
 	if player.try_dash():
 		return
-	if Input.is_action_pressed("shoot"):
+	if player.input_buffer.consume(&"attack"):
+		machine.transition_to(&"Melee")
+	elif Input.is_action_pressed("shoot") or player.input_buffer.consume(&"shoot"):
 		machine.transition_to(&"Aim")
+	elif player.can_heal() and player.input_buffer.consume(&"heal"):
+		machine.transition_to(&"Heal")

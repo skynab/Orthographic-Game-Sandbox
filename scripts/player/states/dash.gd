@@ -69,6 +69,8 @@ func enter(msg: Dictionary) -> void:
 	player.velocity.z = _direction.z * dash_speed
 	player.camera_look_ahead = _direction * player.look_ahead_move
 	player.is_invulnerable = true
+	# Pass through enemies' bodies, not just their attacks.
+	player.collision_mask = Layers.WORLD
 	player.visual.scale = stretch
 
 	_ghost_timer = ghost_interval
@@ -77,6 +79,7 @@ func enter(msg: Dictionary) -> void:
 
 func exit() -> void:
 	player.is_invulnerable = false
+	player.collision_mask = Layers.WORLD | Layers.ENEMY
 	_last_end = player.input_buffer.time
 	_cooldown_until = _last_end + cooldown
 

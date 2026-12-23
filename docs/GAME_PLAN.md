@@ -257,7 +257,28 @@ the camera 3 m.
   and look-ahead, gamepad + mouse aim.
 - **Done when:** moving and dashing around an obstacle course feels good on both input types.
 
-### Phase 2: Combat core
+### Phase 2: Combat core (built, needs a play-test)
+*Built and checked with a scripted test (39 checks: melee damage, ammo refill,
+hitstop, stagger, 3-hit combo, firing and dry fire, both enemies' telegraph timing
+and hits, dashing through a lunge, healing, pathing around cover, death and restart,
+all three waves, restart after clearing). Runs at a steady 60 fps on an Intel HD 630.
+Whether the fight is **fun to replay** needs a human.*
+
+What's in: melee combo (1/1/2 damage, the last hit knocks back hard), hold-to-aim /
+release-to-fire gun (2 damage, 4 shots, each melee hit refills half a shot), 3
+med-kits (+3 HP, one back per cleared wave), 5 HP with 0.8 s mercy frames.
+**Rusher** (4 HP): 0.5 s glowing wind-up with a red strip showing the lunge, then an
+unstoppable 3.5 m lunge and a 0.7 s opening. **Gunner** (3 HP): keeps its distance,
+0.7 s wind-up with a sight line, one slow dodgeable shot. Waves: 3 Rushers;
+2 + 2 Gunners; 4 + 3.
+
+Notes:
+- Navigation runs with async iterations off (`navigation/world/*_use_async_iterations`);
+  with them on, Godot 4.6 never applied the baked navmesh under `--fixed-fps`, which
+  scripted tests rely on. Fine for levels this size.
+- The arena bakes its navmesh at load from CSG collision faces. Hand-built zones
+  should bake in the editor instead.
+
 - Health/Hitbox/Hurtbox components, melee combo, ranged weapon + ammo recharge,
   med-kits, hit feedback (hitstop, shake, flash), death/respawn.
 - Two enemy types with telegraphs; NavMesh pathing.

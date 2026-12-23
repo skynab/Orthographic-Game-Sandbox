@@ -1,7 +1,7 @@
 class_name Player
 extends CharacterBody3D
-## The on-foot player. Shared movement helpers live here; behaviour lives in
-## the states under StateMachine (Move, Dash, Aim).
+## The on-foot player. Shared movement and combat helpers live here; behaviour
+## lives in the states under StateMachine (Move, Dash, Aim, Melee, Heal, Hurt, Dead).
 ##
 ## Tick order each physics frame: poll the input buffer -> run the current
 ## state (sets horizontal velocity) -> gravity -> move_and_slide.
@@ -19,28 +19,58 @@ extends CharacterBody3D
 @export var look_ahead_move := 1.2
 @export var look_ahead_aim := 3.0
 
+@export_group("Gun")
+@export var projectile_scene: PackedScene
+## Ammo is measured in shots; melee hits refill it.
+@export var max_ammo := 4.0
+@export var ammo_per_hit := 0.5
+@export var shot_damage := 2
+@export var shot_speed := 28.0
+@export var shot_knockback := 5.0
+@export var fire_cooldown := 0.25
+
+@export_group("Healing")
+@export var max_medkits := 3
+@export var medkit_heal := 3
+
 @onready var visual: Node3D = $Visual
 @onready var body_mesh: MeshInstance3D = $Visual/Body
 @onready var aim_line: Node3D = $AimLine
+@onready var attack_pivot: Node3D = $AttackPivot
+@onready var melee_hitbox: Hitbox = $AttackPivot/MeleeHitbox
+@onready var slash: Node3D = $AttackPivot/Slash
+@onready var health: HealthComponent = $HealthComponent
+@onready var hurtbox: Hurtbox = $Hurtbox
 @onready var input_buffer: InputBuffer = $InputBuffer
 @onready var state_machine: StateMachine = $StateMachine
 @onready var dash_state: PlayerDashState = $StateMachine/Dash
 
 ## Read by PixelCamera to lead the view.
 var camera_look_ahead := Vector3.ZERO
-## True while dashing. Damage checks this from Phase 2.
+## True while dashing: hurtboxes ignore every hit.
 var is_invulnerable := false
 ## Flat unit vectors on the ground plane.
 var facing := Vector3.FORWARD
 var aim_direction := Vector3.FORWARD
 
+var ammo := 0.0
+var medkits := 0
+## input_buffer.time of the last empty-gun trigger pull (the HUD flashes on it).
+var last_dry_fire := -INF
+
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _next_shot_time := 0.0
 
 
 func _ready() -> void:
 	add_to_group("player")
 	add_to_group("camera_target")
 	aim_line.visible = false
+	slash.visible = false
+	ammo = max_ammo
+	medkits = max_medkits
+	hurtbox.hit.connect(_on_hit)
+	health.died.connect(_on_died)
 
 
 func _physics_process(delta: float) -> void:
@@ -52,6 +82,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 	move_and_slide()
 	visual.scale = visual.scale.lerp(Vector3.ONE, 1.0 - exp(-12.0 * delta))
+	# Blink during mercy invulnerability.
+	var blinking := health.is_invulnerable() and not health.is_dead()
+	visual.visible = not blinking or fmod(input_buffer.time, 0.12) < 0.07
 
 
 func try_dash() -> bool:
@@ -109,8 +142,72 @@ func update_aim_direction() -> Vector3:
 	return aim_direction
 
 
+## Where a melee swing goes: toward the mouse on keyboard, else the stick or facing.
+func attack_direction() -> Vector3:
+	if not InputMode.using_gamepad:
+		return update_aim_direction()
+	var move := get_move_input()
+	return move.normalized() if move.length() > 0.2 else facing
+
+
 func horizontal_speed() -> float:
 	return Vector2(velocity.x, velocity.z).length()
+
+
+# --- Combat -------------------------------------------------------------------
+
+func add_ammo(amount: float) -> void:
+	ammo = minf(ammo + amount, max_ammo)
+
+
+## Fire one shot if there's ammo and the gun is ready. Returns true if it fired.
+func try_fire(direction: Vector3) -> bool:
+	if input_buffer.time < _next_shot_time:
+		return false
+	if ammo < 1.0:
+		last_dry_fire = input_buffer.time
+		return false
+	ammo -= 1.0
+	_next_shot_time = input_buffer.time + fire_cooldown
+	face(direction, 0.0, true)
+	var shot := projectile_scene.instantiate() as Projectile
+	get_parent().add_child(shot)
+	var origin := global_position + Vector3.UP * 0.9 + direction * 0.5
+	var info := DamageInfo.create(shot_damage, direction * shot_knockback, self)
+	shot.launch(origin, direction * shot_speed, info, Layers.WORLD | Layers.ENEMY_HURTBOX)
+	visual.scale = Vector3(1.1, 0.95, 0.85)
+	GameFeel.shake(1.0)
+	return true
+
+
+func can_heal() -> bool:
+	return medkits > 0 and health.health < health.max_health and not health.is_dead()
+
+
+func use_medkit() -> void:
+	medkits -= 1
+	health.heal(medkit_heal)
+	GameFeel.flash(visual, Color(0.5, 1.0, 0.6, 0.7), 0.12)
+
+
+func add_medkit(count: int = 1) -> void:
+	medkits = mini(medkits + count, max_medkits)
+
+
+func _on_hit(info: DamageInfo) -> void:
+	if health.is_dead():
+		return
+	# Transition first: leaving Heal clears the tint, which would eat the flash.
+	state_machine.transition_to(&"Hurt", {"info": info})
+	GameFeel.hitstop(0.08)
+	GameFeel.shake(4.0)
+	GameFeel.flash(visual, Color(1.0, 0.3, 0.3, 0.9), 0.08)
+
+
+func _on_died() -> void:
+	GameFeel.hitstop(0.15)
+	GameFeel.shake(6.0)
+	state_machine.transition_to(&"Dead")
 
 
 ## Screen-space stick/keys -> world direction on the ground plane.

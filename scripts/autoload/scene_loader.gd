@@ -10,8 +10,11 @@ func change_level(scene: PackedScene) -> Node:
 	if root == null:
 		push_error("SceneLoader: no node in group 'level_root'.")
 		return null
+	# Detach right away so the old level's nodes leave their groups this frame.
 	for child in root.get_children():
+		root.remove_child(child)
 		child.queue_free()
+	GameFeel.reset()
 	current_level = scene.instantiate()
 	root.add_child(current_level)
 	EventBus.level_changed.emit(current_level)

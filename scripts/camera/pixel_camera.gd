@@ -21,6 +21,8 @@ extends Camera3D
 @export var target: Node3D
 ## How quickly the look-ahead offset eases in and out (lower = lazier).
 @export var look_ahead_speed := 3.5
+## How fast screen shake dies away (higher = shorter).
+@export var shake_decay := 14.0
 
 ## Sub-pixel remainder in low-res pixels (screen space, +y down).
 var pixel_offset := Vector2.ZERO
@@ -28,6 +30,7 @@ var pixel_offset := Vector2.ZERO
 var _focus := Vector3.ZERO
 var _look_ahead := Vector3.ZERO
 var _has_focus := false
+var _shake := 0.0
 
 
 func _ready() -> void:
@@ -36,6 +39,7 @@ func _ready() -> void:
 	# Positioned every rendered frame in _process, so it must not be interpolated.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	get_viewport().size_changed.connect(_update_size)
+	EventBus.level_changed.connect(_on_level_changed)
 	_update_size()
 
 
@@ -45,6 +49,17 @@ func _update_size() -> void:
 
 func texel_size() -> float:
 	return 1.0 / pixels_per_unit
+
+
+## Kick the view by up to `pixels` low-res pixels (see GameFeel.shake).
+func add_shake(pixels: float) -> void:
+	_shake = maxf(_shake, pixels)
+
+
+func _on_level_changed(_level: Node) -> void:
+	target = null
+	_has_focus = false
+	_shake = 0.0
 
 
 ## Root-viewport position (e.g. InputMode.mouse_position) -> the point on the
@@ -76,6 +91,14 @@ func _process(delta: float) -> void:
 
 	var cam_basis := global_transform.basis
 	var ideal := _focus + _look_ahead + cam_basis.z * distance
+
+	# Shake in whole pixels along the screen axes, so it stays crisp.
+	if _shake > 0.05:
+		var kick := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake
+		ideal += (cam_basis.x * roundf(kick.x) + cam_basis.y * roundf(kick.y)) * texel_size()
+		_shake *= exp(-shake_decay * delta)
+	else:
+		_shake = 0.0
 
 	if not snap_enabled:
 		global_position = ideal

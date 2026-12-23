@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectile.gd" id="1_projectile"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bullet"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.45, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bullet"]
+material = SubResource("StandardMaterial3D_bullet")
+size = Vector3(0.12, 0.12, 0.5)
+
+[node name="Projectile" type="Node3D"]
+script = ExtResource("1_projectile")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bullet")

@@ -10,9 +10,14 @@ uniform vec2 uv_scale = vec2(1.0);
 uniform int bands : hint_range(2, 6) = 3;
 // Lift for the darkest lit band, so terminator lines aren't pure ambient.
 uniform float band_floor : hint_range(0.0, 1.0) = 0.0;
+// Per-mesh override colour for hit flashes and attack telegraphs
+// (GeometryInstance3D.set_instance_shader_parameter). Alpha = strength.
+instance uniform vec4 tint : source_color = vec4(0.0);
 
 void fragment() {
-	ALBEDO = albedo.rgb * texture(albedo_texture, UV * uv_scale).rgb;
+	vec3 base = albedo.rgb * texture(albedo_texture, UV * uv_scale).rgb;
+	ALBEDO = mix(base, tint.rgb, tint.a);
+	EMISSION = tint.rgb * tint.a;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	METALLIC = 0.0;

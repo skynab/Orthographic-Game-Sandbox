@@ -1,6 +1,6 @@
 extends PlayerState
-## Hold shoot to aim: slower movement, face the aim direction, show the aim line,
-## and push the camera out toward the target. Firing comes in Phase 2.
+## Hold shoot to aim (slower movement, aim line, camera leans toward the target);
+## release to fire. Dashing cancels the shot.
 
 @export var move_speed_scale := 0.45
 
@@ -24,6 +24,7 @@ func physics_update(delta: float) -> void:
 	if player.try_dash():
 		return
 	if not Input.is_action_pressed("shoot"):
+		player.try_fire(player.aim_direction)
 		machine.transition_to(&"Move")
 
 

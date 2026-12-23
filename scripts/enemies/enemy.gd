@@ -1,0 +1,157 @@
+class_name Enemy
+extends CharacterBody3D
+## Shared body for enemies: navigation, facing, line of sight, hit reactions and
+## death. Behaviour lives in the StateMachine's states:
+##   Spawn -> Chase -> Telegraph -> Attack -> Recover -> Chase ...
+## with Stagger on hits and Dead at zero health. Each enemy type supplies its
+## own Attack state and tunes the others in its scene.
+
+signal defeated(enemy: Enemy)
+
+@export_group("Movement")
+@export var move_speed := 4.0
+@export var acceleration := 30.0
+@export var turn_speed := 10.0
+
+@export_group("Senses")
+## Start an attack when the target is this close and visible.
+@export var attack_range := 3.0
+## Back away if the target is closer than this (0 = never).
+@export var retreat_range := 0.0
+## Height of the eyes for line-of-sight checks.
+@export var eye_height := 0.9
+
+@export_group("Reactions")
+## Scales knockback from hits (heavier enemies: lower).
+@export var knockback_scale := 1.0
+
+@onready var visual: Node3D = $Visual
+@onready var health: HealthComponent = $HealthComponent
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
+@onready var state_machine: StateMachine = $StateMachine
+@onready var telegraph: Node3D = $Telegraph
+
+## The player, found by group.
+var target: Node3D
+## Hits still hurt but don't stagger (set by attack states).
+var super_armor := false
+## Hurtboxes ignore hits entirely while true (set while spawning).
+var is_invulnerable := false
+var facing := Vector3.FORWARD
+
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _repath_timer := 0.0
+
+
+func _ready() -> void:
+	add_to_group("enemy")
+	telegraph.visible = false
+	hurtbox.hit.connect(_on_hit)
+	health.died.connect(_on_died)
+
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(target):
+		target = get_tree().get_first_node_in_group("player") as Node3D
+	state_machine.physics_update(delta)
+	if is_on_floor():
+		velocity.y = 0.0
+	else:
+		velocity.y -= _gravity * delta
+	move_and_slide()
+
+
+func has_target() -> bool:
+	if not is_instance_valid(target):
+		return false
+	var player := target as Player
+	return player == null or not player.health.is_dead()
+
+
+func flat_to_target() -> Vector3:
+	var offset := target.global_position - global_position
+	offset.y = 0.0
+	return offset
+
+
+func distance_to_target() -> float:
+	return flat_to_target().length()
+
+
+func direction_to_target() -> Vector3:
+	return flat_to_target().normalized()
+
+
+func has_line_of_sight() -> bool:
+	var eye := global_position + Vector3.UP * eye_height
+	var goal := target.global_position + Vector3.UP * eye_height
+	var query := PhysicsRayQueryParameters3D.create(eye, goal, Layers.WORLD)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## Path toward `point` on the navmesh (re-pathing a few times a second).
+func navigate_toward(point: Vector3, speed: float, delta: float) -> void:
+	_repath_timer -= delta
+	if _repath_timer <= 0.0:
+		nav_agent.target_position = point
+		_repath_timer = 0.2
+	var next := nav_agent.get_next_path_position()
+	var direction := next - global_position
+	direction.y = 0.0
+	if direction.length() < 0.05:
+		direction = point - global_position
+		direction.y = 0.0
+	steer(direction.normalized(), speed, delta)
+
+
+func steer(direction: Vector3, speed: float, delta: float) -> void:
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	horizontal = horizontal.move_toward(direction * speed, acceleration * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+	face(direction, delta)
+
+
+func brake(delta: float, rate: float = -1.0) -> void:
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	horizontal = horizontal.move_toward(Vector3.ZERO, (acceleration if rate < 0.0 else rate) * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+
+
+func face(direction: Vector3, delta: float, instant := false) -> void:
+	direction.y = 0.0
+	if direction.length_squared() < 0.0001:
+		return
+	facing = direction.normalized()
+	var yaw := Player.yaw_of(facing)
+	if instant:
+		visual.rotation.y = yaw
+	else:
+		visual.rotation.y = lerp_angle(visual.rotation.y, yaw, 1.0 - exp(-turn_speed * delta))
+
+
+## Show the ground marker for an attack in `direction`.
+func show_telegraph(direction: Vector3, length: float, width: float) -> void:
+	telegraph.visible = true
+	telegraph.rotation.y = Player.yaw_of(direction)
+	var strip := telegraph.get_child(0) as Node3D
+	strip.scale = Vector3(width, 1.0, length)
+	strip.position = Vector3(0.0, 0.0, -length / 2.0 - 0.3)
+
+
+func hide_telegraph() -> void:
+	telegraph.visible = false
+
+
+func _on_hit(info: DamageInfo) -> void:
+	# Transition first: leaving Telegraph/Recover clears the tint, which would eat the flash.
+	if not health.is_dead() and not super_armor:
+		state_machine.transition_to(&"Stagger", {"info": info})
+	GameFeel.flash(visual, Color(1, 1, 1, 1), 0.07)
+
+
+func _on_died() -> void:
+	state_machine.transition_to(&"Dead")
+	defeated.emit(self)

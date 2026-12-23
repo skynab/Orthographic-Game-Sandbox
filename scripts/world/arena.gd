@@ -1,0 +1,58 @@
+extends Node3D
+## Combat test arena: bakes its navmesh at load, runs the WaveDirector, gives a
+## med-kit per cleared wave, and restarts after death or (once every wave is
+## cleared) when the player presses interact.
+
+@export var restart_delay := 1.5
+
+@onready var nav_region: NavigationRegion3D = $NavigationRegion3D
+@onready var director: WaveDirector = $WaveDirector
+
+
+func _ready() -> void:
+	EventBus.player_died.connect(_on_player_died)
+	director.wave_cleared.connect(_on_wave_cleared)
+	_bake_navigation.call_deferred()
+
+
+## Bake from the CSG shapes' collision faces (CPU-side data). The built-in
+## parser reads their render meshes back from the GPU, which is slow and warns.
+## Hand-built levels should bake their navmesh in the editor instead.
+func _bake_navigation() -> void:
+	# CSG shapes build their geometry deferred; give them a frame first.
+	await get_tree().process_frame
+	var source := NavigationMeshSourceGeometryData3D.new()
+	_collect_csg_faces(nav_region, source)
+	var baked := nav_region.navigation_mesh.duplicate() as NavigationMesh
+	NavigationServer3D.bake_from_source_geometry_data(baked, source)
+	nav_region.navigation_mesh = baked
+
+
+func _collect_csg_faces(node: Node, source: NavigationMeshSourceGeometryData3D) -> void:
+	for child in node.get_children():
+		var csg := child as CSGShape3D
+		if csg and csg.is_root_shape() and csg.use_collision:
+			var shape := csg.bake_collision_shape()
+			if shape:
+				source.add_faces(shape.get_faces(), csg.global_transform)
+		_collect_csg_faces(child, source)
+
+
+func _process(_delta: float) -> void:
+	if director.is_finished() and Input.is_action_just_pressed("interact"):
+		restart()
+
+
+func restart() -> void:
+	SceneLoader.change_level_to_file.call_deferred(scene_file_path)
+
+
+func _on_wave_cleared(_number: int) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player:
+		player.add_medkit(1)
+
+
+func _on_player_died() -> void:
+	director.stop()
+	get_tree().create_timer(restart_delay).timeout.connect(restart)
