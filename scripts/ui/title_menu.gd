@@ -4,6 +4,7 @@ extends Control
 
 signal continue_requested
 signal new_game_requested
+signal options_requested
 signal quit_requested
 
 var _menu: MenuList
@@ -27,6 +28,8 @@ func open() -> void:
 		_actions.append(&"continue")
 	labels.append("New game")
 	_actions.append(&"new")
+	labels.append("Options")
+	_actions.append(&"options")
 	labels.append("Quit")
 	_actions.append(&"quit")
 	_menu.selected = 0
@@ -38,12 +41,20 @@ func close() -> void:
 	visible = false
 
 
+## Hide or show the menu while a screen on top (Options) takes input.
+func set_active(on: bool) -> void:
+	_menu.active = on
+	_menu.lock()
+
+
 func _on_chosen(index: int) -> void:
 	match _actions[index]:
 		&"continue":
 			continue_requested.emit()
 		&"new":
 			new_game_requested.emit()
+		&"options":
+			options_requested.emit()
 		&"quit":
 			quit_requested.emit()
 

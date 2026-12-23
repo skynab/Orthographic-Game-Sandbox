@@ -6,7 +6,7 @@ var _hitstop_token := 0
 
 ## Slow the whole game to `time_scale` for `duration` real seconds.
 func hitstop(duration: float, time_scale: float = 0.05) -> void:
-	if duration <= 0.0:
+	if duration <= 0.0 or not Settings.hitstop:
 		return
 	_hitstop_token += 1
 	var token := _hitstop_token
@@ -20,8 +20,8 @@ func hitstop(duration: float, time_scale: float = 0.05) -> void:
 ## Kick the camera by up to `pixels` low-res pixels; it settles on its own.
 func shake(pixels: float) -> void:
 	var cam := get_tree().get_first_node_in_group("pixel_camera") as PixelCamera
-	if cam:
-		cam.add_shake(pixels)
+	if cam and Settings.screen_shake > 0.0:
+		cam.add_shake(pixels * Settings.screen_shake)
 
 
 func reset() -> void:
@@ -39,6 +39,8 @@ static func set_tint(root: Node, color: Color) -> void:
 
 ## Hard flash (no fade, which reads better at low resolution).
 func flash(root: Node, color: Color, duration: float) -> void:
+	if Settings.reduce_flashing:
+		color.a *= 0.35
 	set_tint(root, color)
 	var tween := root.create_tween()
 	tween.tween_interval(duration)

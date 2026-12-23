@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 			_panel.visible = false
 	if not _panel.visible or _text.visible_characters < 0:
 		return
-	_typed += CHARS_PER_SECOND * delta
+	_typed += CHARS_PER_SECOND * minf(Settings.text_speed(), 4.0) * delta
 	var total := _text.text.length()
 	while _text.visible_characters < mini(int(_typed), total):
 		_text.visible_characters += 1

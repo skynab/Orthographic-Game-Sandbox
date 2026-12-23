@@ -6,17 +6,17 @@ extends Control
 
 const SHOW_TIME := 8.0
 
-## id -> [keyboard text, gamepad text]
+## id -> text; {action} names are replaced with that action's current binding
+## (keyboard or gamepad, whichever the player is using).
 const TEXT := {
-	&"move": ["Move with WASD", "Move with the left stick"],
-	&"fight": ["Left click: attack   Space: dash   Hold right click: aim, release to fire",
-			"X: attack   A: dash   Hold RT: aim, release to fire"],
-	&"heal": ["Q: use a med-kit", "Y: use a med-kit"],
-	&"drive": ["W / S: throttle and brake   A / D: steer   Space: handbrake",
-			"RT / LT: throttle and brake   Left stick: steer   A: handbrake"],
-	&"stop": ["Slow down near a stop and press E to get out", "Slow down near a stop and press B to get out"],
-	&"pause": ["Esc: pause menu, journal and saving", "Start: pause menu, journal and saving"],
+	&"move": "Move: {move_up} {move_left} {move_down} {move_right}",
+	&"fight": "{attack}: attack   {dash}: dash   Hold {shoot}: aim, release to fire",
+	&"heal": "{heal}: use a med-kit",
+	&"drive": "{accelerate} / {brake}: throttle and brake   {steer_left} / {steer_right}: steer   {handbrake}: handbrake",
+	&"stop": "Slow down near a stop and press {interact} to get out",
+	&"pause": "{pause}: pause menu, journal, options and saving",
 }
+const NAME_RE := "\\{([a-z_]+)\\}"
 
 var current := &""
 
@@ -97,7 +97,7 @@ func _done(id: StringName) -> bool:
 func _draw() -> void:
 	if current == &"" or Dialogue.is_active:
 		return
-	var text: String = TEXT[current][1 if InputMode.using_gamepad else 0]
+	var text := fill(TEXT[current])
 	var alpha := clampf(_time_left / 0.6, 0.0, 1.0) * clampf((SHOW_TIME - _time_left) / 0.3, 0.0, 1.0)
 	var text_size := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
 	var box := Rect2(Vector2((size.x - text_size.x) / 2.0 - 8.0, 300.0), Vector2(text_size.x + 16.0, 20.0)).abs()
@@ -105,6 +105,14 @@ func _draw() -> void:
 	draw_rect(box, Color(DialogStyle.BG, 0.85 * alpha))
 	draw_rect(box, Color(DialogStyle.BORDER, alpha), false, 1.0)
 	draw_string(_font, box.position + Vector2(8, 14), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(DialogStyle.HIGHLIGHT, alpha))
+
+
+## Replace {action} with that action's binding for the current device.
+static func fill(template: String) -> String:
+	var out := template
+	for found in RegEx.create_from_string(NAME_RE).search_all(template):
+		out = out.replace(found.get_string(0), Settings.label(StringName(found.get_string(1)), InputMode.using_gamepad))
+	return out.replace("Left stick up Left stick left Left stick down Left stick right", "Left stick")
 
 
 func _flag(id: StringName) -> StringName:

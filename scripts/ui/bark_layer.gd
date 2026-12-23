@@ -61,7 +61,7 @@ func _draw() -> void:
 		_draw_bubble(anchor, bark.text, BARK_FONT_SIZE, DialogStyle.TEXT)
 
 	if focused:
-		var key := "B" if InputMode.using_gamepad else "E"
+		var key := Settings.label(&"interact", InputMode.using_gamepad)
 		var anchor := cam.unproject_position(focused.prompt_position()) + offset
 		_draw_bubble(anchor, "[%s] %s" % [key, focused.prompt], PROMPT_FONT_SIZE, DialogStyle.HIGHLIGHT)
 

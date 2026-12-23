@@ -5,11 +5,14 @@ extends Control
 
 signal title_requested
 signal quit_requested
+signal options_requested
 
-const PAGES := ["Resume", "Status", "Items", "Journal", "Crew", "Save", "Load", "Quit to title", "Quit game"]
+const PAGES := ["Resume", "Status", "Items", "Journal", "Crew", "Options", "Save", "Load", "Quit to title", "Quit game"]
 
 ## Main turns this off on the title screen.
 var enabled := true
+var _suspended := false
+var _resumed_frame := -1
 
 var _menu: MenuList
 var _page: Label
@@ -40,7 +43,18 @@ func close() -> void:
 	get_tree().paused = false
 
 
+## Hand input to a screen on top (Options) and back.
+func set_active(on: bool) -> void:
+	_menu.active = on
+	_menu.lock()
+	_suspended = not on
+	# The Esc that closed Options mustn't also close this menu.
+	_resumed_frame = Engine.get_process_frames()
+
+
 func _process(_delta: float) -> void:
+	if _suspended or Engine.get_process_frames() == _resumed_frame:
+		return
 	if Input.is_action_just_pressed("pause") or (visible and Input.is_action_just_pressed("ui_cancel")):
 		if visible:
 			close()
@@ -56,6 +70,8 @@ func _on_chosen(index: int) -> void:
 	match PAGES[index]:
 		"Resume":
 			close()
+		"Options":
+			options_requested.emit()
 		"Save":
 			_footer.text = "Game saved." if SaveManager.save_game() == OK else "Couldn't save."
 		"Load":
@@ -81,6 +97,8 @@ func _on_selection_changed(index: int) -> void:
 			_page.text = _journal_page()
 		"Crew":
 			_page.text = _crew_page()
+		"Options":
+			_page.text = "Volume, screen shake, hitstop, flashing, text speed, fullscreen and controls."
 		"Save":
 			_page.text = "Save your game. It also saves on its own whenever you arrive somewhere, and when you quit."
 		"Load":

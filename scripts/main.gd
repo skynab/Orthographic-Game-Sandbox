@@ -12,6 +12,7 @@ extends Node
 
 @onready var title_menu: Control = $UI/TitleMenu
 @onready var pause_menu: Control = $UI/PauseMenu
+@onready var options_menu: Control = $UI/OptionsMenu
 
 var _level_index := 0
 
@@ -23,6 +24,8 @@ func _ready() -> void:
 	title_menu.quit_requested.connect(quit_game)
 	pause_menu.title_requested.connect(return_to_title)
 	pause_menu.quit_requested.connect(quit_game)
+	title_menu.options_requested.connect(_open_options.bind(title_menu))
+	pause_menu.options_requested.connect(_open_options.bind(pause_menu))
 	if show_title:
 		_show_title()
 	else:
@@ -65,6 +68,13 @@ func _process(_delta: float) -> void:
 			GameState.new_game()
 		_level_index = (_level_index + 1) % debug_levels.size()
 		SceneLoader.change_level.call_deferred(debug_levels[_level_index])
+
+
+func _open_options(from: Control) -> void:
+	from.set_active(false)
+	options_menu.open()
+	await options_menu.closed
+	from.set_active(true)
 
 
 func _show_title() -> void:

@@ -84,6 +84,7 @@ func _ready() -> void:
 	_engine = AudioStreamPlayer.new()
 	_engine.stream = AudioManager.engine_stream
 	_engine.volume_db = -18.0
+	_engine.bus = &"SFX"
 	add_child(_engine)
 	_engine.play()
 	# The press that closes a road-event conversation mustn't start it again.

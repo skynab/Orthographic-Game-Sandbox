@@ -36,9 +36,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
+		player.bus = &"SFX"
 		add_child(player)
 		_players.append(player)
 	_blip_player = AudioStreamPlayer.new()
+	_blip_player.bus = &"SFX"
 	_blip_player.stream = _make_blip()
 	_blip_player.volume_db = -10.0
 	add_child(_blip_player)
@@ -46,6 +48,7 @@ func _ready() -> void:
 	_music_b = AudioStreamPlayer.new()
 	for player in [_music_a, _music_b]:
 		player.volume_db = -80.0
+		player.bus = &"Music"
 		add_child(player)
 	sfx = SfxBank.build_all()
 	engine_stream = SfxBank.build_engine()

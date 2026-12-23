@@ -99,6 +99,8 @@ func _on_line_started(line: Dictionary) -> void:
 	_blip_count = 0
 	_typing = true
 	_portrait.talking = true
+	if Settings.text_speed() > 50.0:
+		_finish_typing()
 
 
 func _on_choices_started(options: PackedStringArray) -> void:
@@ -138,7 +140,7 @@ func _type(delta: float) -> void:
 		_pause -= delta
 		return
 	var total := _text.text.length()
-	_typed += CHARS_PER_SECOND * delta
+	_typed += CHARS_PER_SECOND * Settings.text_speed() * delta
 	while _text.visible_characters < mini(int(_typed), total):
 		_text.visible_characters += 1
 		var c := _text.text[_text.visible_characters - 1]

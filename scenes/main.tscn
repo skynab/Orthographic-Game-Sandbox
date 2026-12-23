@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/ui/title_menu.gd" id="16_title"]
 [ext_resource type="Script" path="res://scripts/ui/hints.gd" id="17_hints"]
 [ext_resource type="PackedScene" path="res://scenes/world/zones/pump_station.tscn" id="18_station"]
+[ext_resource type="Script" path="res://scripts/ui/options_menu.gd" id="19_options"]
 [ext_resource type="Script" path="res://scripts/camera/pixel_view.gd" id="3_view"]
 [ext_resource type="Script" path="res://scripts/camera/pixel_camera.gd" id="4_camera"]
 [ext_resource type="Shader" path="res://shaders/outline.gdshader" id="5_outline"]
@@ -141,3 +142,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("16_title")
+
+[node name="OptionsMenu" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("19_options")
