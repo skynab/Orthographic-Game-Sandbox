@@ -4,6 +4,8 @@ extends StaticBody3D
 
 @export_file("*.tscn") var overworld_scene := "res://scenes/world/overworld/overworld.tscn"
 @export var overworld_spawn := ""
+## Go back to SceneLoader.return_point (where a road event pulled you over).
+@export var use_return_point := false
 
 @onready var interactable: Interactable = $Interactable
 
@@ -13,4 +15,9 @@ func _ready() -> void:
 
 
 func _on_interacted(_by: Node) -> void:
-	SceneLoader.travel(overworld_scene, overworld_spawn)
+	if use_return_point and SceneLoader.return_point is Transform3D:
+		var place: Transform3D = SceneLoader.return_point
+		SceneLoader.return_point = null
+		SceneLoader.travel(overworld_scene, "", place)
+	else:
+		SceneLoader.travel(overworld_scene, overworld_spawn)

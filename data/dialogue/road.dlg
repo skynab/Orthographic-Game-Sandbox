@@ -69,3 +69,63 @@ Juno: He's right, you know. [if in_crew("juno")]
 ~ crew_marten_2
 Marten: Ilse used to drive this road with me. Before the gate job.
 Marten: She was better at it. Don't tell her I said that.
+
+# --- Random road events (RoadEvents) -------------------------------------------
+
+~ event_hitchhiker
+A figure in a long coat stands by the road, thumb out, crossbow over one shoulder.
+Sable: Going anywhere that isn't here?
+- Hop in.
+	Sable: Sable. I shoot things that try to rob crawlers. You'll want that.
+	do recruit("sable")
+- Not today.
+	Sable: Your loss. Roads get lonely.
+	if has_flag("sable_passed")
+		do set_flag("sable_gone")
+	do set_flag("sable_passed")
+
+~ event_ambush
+Chains are strung across the road. Scrappers crouch behind a barricade of car doors.
+if in_crew("sable")
+	Sable: I see four. Want me to thin them, or do we do this properly?
+- Floor it.
+	if in_crew("sable")
+		Sable: Bolts away. Keep your foot down.
+		Two crossbow bolts, two yelps, and the chains go slack before you hit them.
+	else
+		The Crawler bucks through the chains with a scream of metal.
+	do ram_through()
+- Get out and fight.
+	You park the Crawler behind a dune and check your gun.
+	do fight_ambush()
+
+~ event_trader
+A trader sits on an upturned crate beside a cart with a broken axle.
+Hollis: Hollis. Fuel merchant, currently a walking one. Buy a can? Twelve scrap for thirty fuel.
+- Buy 30 fuel (12 scrap). [if fuel_percent() < 100]
+	if buy_fuel(30, 12)
+		Hollis: Pleasure. Mind the scrappers past the bridge.
+	else
+		Hollis: No scrap, no fuel. That's the whole business, friend.
+- Need a hand with that axle?
+	You lever the cart up while Hollis wedges a block under the axle. It'll hold, probably.
+	Hollis: Kindness on the road. Here, have a can anyway.
+	do give_fuel(15)
+	do add_affinity("hollis", 2)
+- Drive on.
+
+~ event_storm
+Dispatch: Dust storm rolling over your sector, courier. Lights on, and watch your fuel.
+
+# Sable's road chatter
+~ crew_sable_1
+Sable: I used to ride with scrappers. Before I got picky about who I robbed.
+Sable: Now I'm picky about who I ride with. Don't make me regret it.
+
+~ crew_sable_2
+Sable: Juno talks to the engine. I've heard her. It talks back, I think. [if in_crew("juno")]
+Sable: Ever notice the Depot never says what's in the packages?
+
+~ crew_sable_3
+Sable: Ilse's brother. Marten. He the one who drove a green truck into a ditch? [if has_flag("marten_note")]
+Sable: Out here you look after the people who look after you. That's the only rule I keep.

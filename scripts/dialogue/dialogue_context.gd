@@ -158,6 +158,56 @@ func complete_quest(quest: String) -> void:
 	GameState.complete_quest(StringName(quest))
 
 
+## Ambush: ram the barricade. Plating softens it; with Sable aboard, she clears
+## the way and it costs nothing. Returns the hull lost.
+func ram_through() -> int:
+	var damage := 0 if GameState.in_crew(&"sable") else maxi(8, 25 - GameState.upgrade_level(&"plating") * 7)
+	GameState.crawler_hull = maxf(GameState.crawler_hull - damage, 0.0)
+	if damage > 0:
+		EventBus.toast.emit("-%d hull" % damage)
+	return damage
+
+
+## Ambush: get out and fight (RoadEvents travels once the conversation ends).
+func fight_ambush() -> void:
+	GameState.set_flag(&"ambush_pending")
+
+
+func buy_fuel(amount: float, cost: int) -> bool:
+	if GameState.crawler_fuel >= GameState.crawler_max_fuel or not GameState.take_scrap(cost):
+		return false
+	give_fuel(amount)
+	return true
+
+
+## The player's med-kits (they're "full" until first changed).
+func medkits() -> int:
+	return GameState.player_medkits if GameState.player_medkits >= 0 else 3
+
+
+func buy_medkit(cost: int) -> bool:
+	if medkits() >= 3 or not GameState.take_scrap(cost):
+		return false
+	GameState.player_medkits = medkits() + 1
+	var player := (Engine.get_main_loop() as SceneTree).get_first_node_in_group("player") as Player
+	if player:
+		player.medkits = GameState.player_medkits
+	EventBus.toast.emit("+1 med-kit")
+	return true
+
+
+## A spare power cell: one more gun shot, for good.
+func buy_spare_cell(cost: int) -> bool:
+	if GameState.is_flag_set(&"spare_cell") or not GameState.take_scrap(cost):
+		return false
+	GameState.set_flag(&"spare_cell")
+	var player := (Engine.get_main_loop() as SceneTree).get_first_node_in_group("player") as Player
+	if player:
+		player.max_ammo += 1.0
+	EventBus.toast.emit("Gun: +1 shot")
+	return true
+
+
 func affinity(character: String) -> int:
 	return GameState.get_affinity(StringName(character))
 

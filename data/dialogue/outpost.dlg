@@ -17,6 +17,8 @@ else
 => tobin_menu
 
 ~ tobin_menu
+- What are you selling?
+	=> tobin_shop
 - Got any work? [if not has_flag("tobin_paid")]
 	Tobin: Crate of valves needs to go to the pump house. Ten steps, tops.
 	Tobin: ...Done already? Lovely. Twenty-five scrap, as promised.
@@ -191,3 +193,20 @@ Wen: Rust Pit, done. Not bad. I've got another job, if you want it.
 	Wen: North-west, off the branch road. Bring it back alive. You, I mean. The crate too.
 - Not right now.
 	Wen: It'll keep. Probably.
+
+~ tobin_shop
+Tobin: Finest salvage this side of the river. You've got {scrap} scrap.
+- Med-kit (15 scrap). You have {medkits()}. [if medkits() < 3]
+	if buy_medkit(15)
+		Tobin: Mostly sterile.
+	else
+		Tobin: Fifteen scrap, courier. I'm generous, not charitable.
+	=> tobin_shop
+- Spare gun cell, one more shot (40 scrap). [if not has_flag("spare_cell")]
+	if buy_spare_cell(40)
+		Tobin: Click it in, point it away from me.
+	else
+		Tobin: Forty. Come back with forty.
+	=> tobin_shop
+- Just looking.
+	=> tobin_menu

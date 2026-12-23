@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/overworld/overworld.tscn" id="14_overworld"]
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="15_pause"]
 [ext_resource type="Script" path="res://scripts/ui/title_menu.gd" id="16_title"]
+[ext_resource type="Script" path="res://scripts/ui/hints.gd" id="17_hints"]
+[ext_resource type="PackedScene" path="res://scenes/world/zones/pump_station.tscn" id="18_station"]
 [ext_resource type="Script" path="res://scripts/camera/pixel_view.gd" id="3_view"]
 [ext_resource type="Script" path="res://scripts/camera/pixel_camera.gd" id="4_camera"]
 [ext_resource type="Shader" path="res://shaders/outline.gdshader" id="5_outline"]
@@ -28,7 +30,7 @@ size = Vector2(2, 2)
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
 start_level = ExtResource("10_outpost")
-debug_levels = Array[PackedScene]([ExtResource("10_outpost"), ExtResource("14_overworld"), ExtResource("2_room"), ExtResource("7_course"), ExtResource("8_test")])
+debug_levels = Array[PackedScene]([ExtResource("10_outpost"), ExtResource("14_overworld"), ExtResource("18_station"), ExtResource("2_room"), ExtResource("7_course"), ExtResource("8_test")])
 
 [node name="PixelView" type="SubViewportContainer" parent="."]
 process_priority = 100
@@ -83,6 +85,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("9_hud")
+
+[node name="Hints" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("17_hints")
 
 [node name="AmbientPanel" type="Control" parent="UI"]
 layout_mode = 3

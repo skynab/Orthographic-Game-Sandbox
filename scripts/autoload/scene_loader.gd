@@ -10,6 +10,8 @@ const FADE_TIME := 0.3
 var current_level: Node
 ## True while travel() is fading out, swapping, and fading in.
 var is_traveling := false
+## Where to put the Crawler when coming back from a detour (set by RoadEvents).
+var return_point: Variant = null
 
 var _fade: ColorRect
 
@@ -65,17 +67,18 @@ func unload_level() -> void:
 			root.remove_child(child)
 			child.queue_free()
 	current_level = null
+	EventBus.level_changed.emit(null)
 
 
 ## Fade out, load the level at `path`, arrive at `spawn_id`, fade back in.
-func travel(path: String, spawn_id: String = "") -> void:
+func travel(path: String, spawn_id: String = "", place: Variant = null) -> void:
 	if is_traveling:
 		return
 	is_traveling = true
 	var tween := create_tween()
 	tween.tween_property(_fade, "color:a", 1.0, FADE_TIME)
 	await tween.finished
-	change_level_to_file(path, spawn_id)
+	change_level_to_file(path, spawn_id, place)
 	tween = create_tween()
 	tween.tween_property(_fade, "color:a", 0.0, FADE_TIME)
 	await tween.finished

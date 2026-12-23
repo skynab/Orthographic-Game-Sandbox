@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/grasstuft.tscn" id="prop_grasstuft"]
 [ext_resource type="PackedScene" path="res://scenes/props/pebbles.tscn" id="prop_pebbles"]
 [ext_resource type="PackedScene" path="res://scenes/props/signpost.tscn" id="prop_signpost"]
+[ext_resource type="Script" path="res://scripts/world/road_events.gd" id="road_events"]
 
 [ext_resource type="Script" path="res://scripts/world/overworld.gd" id="e1"]
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e2"]
@@ -3123,3 +3124,7 @@ position = Vector3(-130, 0, -57)
 rotation_degrees = Vector3(0, -153, 0)
 script = ExtResource("e7")
 id = "pump_station"
+
+[node name="RoadEvents" type="Node" parent="." node_paths=PackedStringArray("environment")]
+script = ExtResource("road_events")
+environment = NodePath("../WorldEnvironment")

@@ -85,9 +85,10 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("debug_toggle_snap"):
 		snap_enabled = not snap_enabled
 
-	if not is_instance_valid(target):
+	# A target removed with its level may linger a frame before it's freed.
+	if not is_instance_valid(target) or not target.is_inside_tree():
 		target = get_tree().get_first_node_in_group("camera_target") as Node3D
-	if is_instance_valid(target):
+	if is_instance_valid(target) and target.is_inside_tree():
 		var goal := target.get_global_transform_interpolated().origin
 		var wanted_look: Variant = target.get(&"camera_look_ahead")
 		if not wanted_look is Vector3:

@@ -76,6 +76,8 @@ func _ready() -> void:
 	add_to_group("interactor")
 	aim_line.visible = false
 	slash.visible = false
+	if GameState.is_flag_set(&"spare_cell"):
+		max_ammo += 1.0
 	# Carry stats over from the last level (negative = start full).
 	ammo = GameState.player_ammo if GameState.player_ammo >= 0.0 else max_ammo
 	medkits = GameState.player_medkits if GameState.player_medkits >= 0 else max_medkits

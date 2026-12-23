@@ -71,6 +71,8 @@ func _draw() -> void:
 		_draw_stops()
 	_draw_toasts()
 	_draw_boss()
+	if not Dialogue.is_active and (player or crawler):
+		_draw_objective(Vector2(8, 66))
 
 	var director := get_tree().get_first_node_in_group("wave_director") as WaveDirector
 	if director:
@@ -79,8 +81,52 @@ func _draw() -> void:
 		if _banner_left > 0.0 and _banner_text != "":
 			_draw_centered(_banner_text, 120.0, 20, Color(1, 0.95, 0.85))
 		# Not while E means something else (e.g. "Drive" at the parked Crawler).
-		if director.is_finished() and not (player and player.focused_interactable):
+		if director.is_finished() and director.allow_rematch and not (player and player.focused_interactable):
 			_draw_centered("Press E / B to fight again", 145.0, 10, Color(1, 1, 1, 0.85))
+
+
+## The current job's next step, under the stats: the newest active main job,
+## or else any active job.
+func _draw_objective(at: Vector2) -> void:
+	var step := current_objective()
+	if step.is_empty():
+		return
+	draw_colored_polygon(PackedVector2Array([at + Vector2(0, -6), at + Vector2(4, -3), at + Vector2(0, 0)]), AMMO_COLOR)
+	var lines := _wrap(step, 210.0, 9)
+	for i in mini(lines.size(), 3):
+		var pos := at + Vector2(8, i * 11)
+		draw_string(_font, pos + Vector2(1, 1), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, BORDER_COLOR)
+		draw_string(_font, pos, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 1, 1, 0.85))
+
+
+func current_objective() -> String:
+	var best := ""
+	var best_main := false
+	for id in GameState.quests:
+		if not GameState.is_quest_active(id):
+			continue
+		var data := Database.quest(id)
+		if data == null or GameState.quest_stage(id) >= data.stages.size():
+			continue
+		if best.is_empty() or (data.main and not best_main) or data.main == best_main:
+			best = data.stages[GameState.quest_stage(id)]
+			best_main = data.main
+	return best
+
+
+func _wrap(text: String, width: float, font_size: int) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var line := ""
+	for word in text.split(" "):
+		var candidate := word if line.is_empty() else line + " " + word
+		if _font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width and not line.is_empty():
+			lines.append(line)
+			line = word
+		else:
+			line = candidate
+	if not line.is_empty():
+		lines.append(line)
+	return lines
 
 
 ## A health bar along the bottom for an awake boss (group "boss").

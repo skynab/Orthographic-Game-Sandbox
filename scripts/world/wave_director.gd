@@ -15,6 +15,10 @@ enum Phase { WAITING, FIGHTING, FINISHED, STOPPED }
 @export var waves: Array[Vector2i] = [Vector2i(3, 0), Vector2i(2, 2), Vector2i(4, 3)]
 @export var start_delay := 1.5
 @export var between_waves := 2.0
+## Shown when the last wave falls.
+@export var cleared_text := "ARENA CLEARED"
+## Whether this arena can be fought again (the HUD offers E to restart).
+@export var allow_rematch := true
 ## Where enemies are added (outside the NavigationRegion, so re-bakes ignore them).
 @export var enemy_parent: Node3D
 ## Children (e.g. Marker3D) mark the spawn points.
@@ -77,7 +81,7 @@ func _finish_wave() -> void:
 	AudioManager.play_sfx(&"wave_clear", -3.0, 1.0, 0.0)
 	if wave >= waves.size():
 		phase = Phase.FINISHED
-		_announce("ARENA CLEARED")
+		_announce(cleared_text)
 		all_cleared.emit()
 	else:
 		phase = Phase.WAITING

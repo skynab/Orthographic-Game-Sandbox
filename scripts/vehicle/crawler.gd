@@ -217,7 +217,11 @@ func _check_impacts(pushed: Vector3) -> void:
 
 func _burn_fuel(ground: Dictionary, distance: float, delta: float) -> void:
 	if throttle > 0.01 and GameState.crawler_fuel > 0.0:
-		GameState.crawler_fuel = maxf(GameState.crawler_fuel - distance * fuel_per_meter * float(ground.fuel), 0.0)
+		var weather := 1.0
+		var events := get_tree().get_first_node_in_group("road_events") as RoadEvents
+		if events:
+			weather = events.fuel_multiplier()
+		GameState.crawler_fuel = maxf(GameState.crawler_fuel - distance * fuel_per_meter * float(ground.fuel) * weather, 0.0)
 	if float(ground.damage) > 0.0 and absf(forward_speed) > 3.0:
 		GameState.crawler_hull = maxf(GameState.crawler_hull - float(ground.damage) * delta, 0.0)
 
