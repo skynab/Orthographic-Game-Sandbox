@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"plating"
+display_name = "Hull plating"
+description = "+30 hull per level."
+costs = PackedInt32Array(35, 60)
+stat = &"max_hull"
+per_level = 30.0
+sort_order = 2

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tank"
+display_name = "Bigger tank"
+description = "+30 fuel capacity per level."
+costs = PackedInt32Array(30, 50)
+stat = &"max_fuel"
+per_level = 30.0
+sort_order = 1

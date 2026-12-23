@@ -356,7 +356,42 @@ What's in:
 - Road chatter panel; one scripted road event.
 - **Done when:** you can drive from a hub to a zone, get out, explore, and drive back.
 
-### Phase 5: State and saving
+### Phase 5: State and saving (built, needs a play-test)
+*Built and checked with a scripted test (40 checks):*
+- **Menus:** the title screen (New game / Continue), the pause menu pages (Status,
+  Items, Journal) and pausing really freezing the game.
+- **Quests:** started and advanced through conversations.
+- **Juno:** upgrade prices, buying, not being able to afford one, the effects (+30
+  fuel capacity, 23.8 m/s top speed) and her joining the crew.
+- **Carried state:** health and med-kits carried between levels, Juno's roadside
+  repair, and crew chatter.
+- **Saving:** autosave on arrival; save, quit to title and Continue, which restored
+  the Crawler's exact position and heading and an identical GameState; and Load
+  from the pause menu.
+- **The delivery:** clearing Rust Pit completes the job, takes the package, pays 60
+  scrap and triggers the Depot's radio call.
+- **The rest:** death restarting at full health, and closing the window writing a
+  save.
+
+What's in:
+- **Data as resources** (`data/items`, `data/quests`, `data/vehicle_parts`), loaded
+  by the `Database` autoload.
+- **GameState** now also holds quests (stage per quest), the crew, Crawler upgrades
+  (their bonuses change max fuel, max hull, top speed and off-road handling), the
+  player's health, ammo and med-kits, and play time. Changes worth noticing appear
+  as HUD toasts.
+- **Juno charges for fuel** (1 scrap per 10) **and repairs** (1 per 7 hull), with
+  one free fill-up if you're broke. She sells four upgrades and joins the crew once
+  the gate is open; with her aboard, the hull is patched up to 60% whenever you stop.
+- **Jobs:** "The North Road" (main) and "Ilse's Brother". Rust Pit pays 60 scrap for
+  the delivery.
+- **Saving** (`SaveManager`): JSON in `user://saves/slot_0.json` with the whole
+  GameState plus the level and the player's or Crawler's exact position and
+  facing. Transient things (enemies, a wave in progress) start over. It autosaves on
+  every arrival and when the window closes.
+- **Title screen** (Continue / New game / Quit) and **pause menu** (Esc / Start):
+  Status, Items, Journal, Crew, Save, Load, Quit to title, Quit game.
+
 - Inventory, scrap/money, quest stages, crew roster and affinity, Crawler upgrades,
   JSON save/load, pause menu.
 - **Done when:** quitting and reloading mid-journey restores everything exactly.

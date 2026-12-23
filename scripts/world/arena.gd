@@ -1,7 +1,8 @@
 extends Node3D
-## Combat test arena: bakes its navmesh at load, runs the WaveDirector, gives a
-## med-kit per cleared wave, and restarts after death or (once every wave is
-## cleared) when the player presses interact.
+## Rust Pit (combat arena): bakes its navmesh at load, runs the WaveDirector,
+## gives a med-kit per cleared wave, and restarts after death or (once every wave
+## is cleared) when the player presses interact. Clearing it the first time
+## delivers the Depot's package.
 
 @export var restart_delay := 1.5
 
@@ -12,6 +13,9 @@ extends Node3D
 func _ready() -> void:
 	EventBus.player_died.connect(_on_player_died)
 	director.wave_cleared.connect(_on_wave_cleared)
+	director.all_cleared.connect(_on_all_cleared)
+	if GameState.quest_stage(&"north_road") == 1:
+		GameState.set_quest_stage(&"north_road", 2)
 	_bake_navigation.call_deferred()
 
 
@@ -58,6 +62,17 @@ func _on_wave_cleared(_number: int) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player:
 		player.add_medkit(1)
+
+
+## First clear: the package is delivered and the Depot pays.
+func _on_all_cleared() -> void:
+	if GameState.is_flag_set(&"pit_cleared"):
+		return
+	GameState.set_flag(&"pit_cleared")
+	GameState.take_item(&"depot_package")
+	GameState.give_scrap(60)
+	GameState.complete_quest(&"north_road")
+	Dialogue.play_ambient("res://data/dialogue/road.dlg", "delivered")
 
 
 func _on_player_died() -> void:

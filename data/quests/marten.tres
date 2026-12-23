@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"marten"
+title = "Ilse's Brother"
+stages = PackedStringArray("Look for Marten on the north road. He drives a green truck with bad brakes.", "Marten walked to the pump station. Tell Ilse.")
+done_text = "Ilse knows Marten is alive, and is sending someone after him."

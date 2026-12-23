@@ -33,6 +33,13 @@ extends CharacterBody3D
 @export var impact_threshold := 7.0
 @export var impact_damage := 3.0
 
+@export_group("Crew")
+## With Juno aboard, a stopped Crawler gets patched up to this fraction of its hull...
+@export var field_repair_limit := 0.6
+## ...at this many hull points per second, after standing still this long.
+@export var field_repair_rate := 6.0
+@export var field_repair_delay := 1.5
+
 @export_group("Interaction")
 ## Stops (PointOfInterest) and road events in this radius can be used...
 @export var interact_reach := 4.5
@@ -63,6 +70,8 @@ var _impact_cooldown := 0.0
 var _interact_block_until := 0.0
 var _dust_timer := 0.0
 var _reach_shape := SphereShape3D.new()
+var _stopped_time := 0.0
+var _repair_announced := false
 
 
 func _ready() -> void:
@@ -94,6 +103,19 @@ func speed() -> float:
 	return Vector2(velocity.x, velocity.z).length()
 
 
+## Heading as a yaw (for saving).
+func facing_yaw() -> float:
+	return heading
+
+
+## Top speed on `ground`, with upgrades. Wide tires help everywhere but the road.
+func top_speed(ground: Dictionary) -> float:
+	var ground_speed := float(ground.speed)
+	if ground_speed < 1.0:
+		ground_speed = minf(1.0, ground_speed * (1.0 + GameState.upgrade_bonus(&"offroad")))
+	return max_speed * (1.0 + GameState.upgrade_bonus(&"top_speed")) * ground_speed
+
+
 func _physics_process(delta: float) -> void:
 	_time += delta
 	_impact_cooldown -= delta
@@ -118,7 +140,10 @@ func _physics_process(delta: float) -> void:
 	rotation.y = heading
 	forward_speed = moving.dot(_forward())
 	lateral_speed = moving.dot(_right())
-	var grip_rate := (handbrake_grip if handbrake else grip) * float(ground.grip)
+	var ground_grip := float(ground.grip)
+	if ground_grip < 1.0:
+		ground_grip = minf(1.0, ground_grip * (1.0 + GameState.upgrade_bonus(&"offroad") * 0.5))
+	var grip_rate := (handbrake_grip if handbrake else grip) * ground_grip
 	lateral_speed *= exp(-grip_rate * delta)
 
 	var horizontal := _forward() * forward_speed + _right() * lateral_speed
@@ -131,6 +156,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_check_impacts(pushed)
 	_burn_fuel(ground, global_position.distance_to(before), delta)
+	_field_repair(delta)
 	_animate(ground, delta)
 	_update_focus()
 
@@ -143,7 +169,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _drive(ground: Dictionary, handbrake: bool, parked: bool, delta: float) -> void:
-	var top := max_speed * float(ground.speed)
+	var top := top_speed(ground)
 	if is_limping():
 		top = minf(top, limp_speed)
 	if parked:
@@ -187,6 +213,20 @@ func _burn_fuel(ground: Dictionary, distance: float, delta: float) -> void:
 		GameState.crawler_fuel = maxf(GameState.crawler_fuel - distance * fuel_per_meter * float(ground.fuel), 0.0)
 	if float(ground.damage) > 0.0 and absf(forward_speed) > 3.0:
 		GameState.crawler_hull = maxf(GameState.crawler_hull - float(ground.damage) * delta, 0.0)
+
+
+func _field_repair(delta: float) -> void:
+	if not GameState.in_crew(&"juno") or speed() > 0.3:
+		_stopped_time = 0.0
+		_repair_announced = false
+		return
+	_stopped_time += delta
+	var limit := GameState.crawler_max_hull * field_repair_limit
+	if _stopped_time >= field_repair_delay and GameState.crawler_hull < limit:
+		if not _repair_announced:
+			_repair_announced = true
+			EventBus.toast.emit("Juno is patching the hull")
+		GameState.crawler_hull = minf(GameState.crawler_hull + field_repair_rate * delta, limit)
 
 
 func _sample_terrain() -> StringName:

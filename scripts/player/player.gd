@@ -76,8 +76,11 @@ func _ready() -> void:
 	add_to_group("interactor")
 	aim_line.visible = false
 	slash.visible = false
-	ammo = max_ammo
-	medkits = max_medkits
+	# Carry stats over from the last level (negative = start full).
+	ammo = GameState.player_ammo if GameState.player_ammo >= 0.0 else max_ammo
+	medkits = GameState.player_medkits if GameState.player_medkits >= 0 else max_medkits
+	if GameState.player_health > 0:
+		health.health = mini(GameState.player_health, health.max_health)
 	hurtbox.hit.connect(_on_hit)
 	health.died.connect(_on_died)
 	EventBus.dialog_started.connect(_on_dialog_started)
@@ -96,6 +99,15 @@ func _physics_process(delta: float) -> void:
 	# Blink during mercy invulnerability.
 	var blinking := health.is_invulnerable() and not health.is_dead()
 	visual.visible = not blinking or fmod(input_buffer.time, 0.12) < 0.07
+	if not health.is_dead():
+		GameState.player_health = health.health
+		GameState.player_ammo = ammo
+		GameState.player_medkits = medkits
+
+
+## Which way the player faces, as a yaw (for saving).
+func facing_yaw() -> float:
+	return yaw_of(facing)
 
 
 ## Called by SceneLoader when arriving at a SpawnPoint: stand there facing its -Z.

@@ -5,6 +5,13 @@ extends Node
 
 signal flag_changed(flag: StringName, value: Variant)
 signal level_changed(level: Node)
+## SceneLoader.travel() finished: faded back in at the new level.
+signal arrived(level: Node)
+
+## A short message for the HUD ("+25 scrap", "New job: ...").
+signal toast(text: String)
+signal quest_changed(quest: StringName, stage: int)
+signal crew_changed
 
 signal player_died
 signal player_respawned

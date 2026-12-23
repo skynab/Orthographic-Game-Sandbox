@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tires"
+display_name = "Wide tires"
+description = "Faster and grippier on sand, dirt and rubble."
+costs = PackedInt32Array(45)
+stat = &"offroad"
+per_level = 0.25
+sort_order = 3

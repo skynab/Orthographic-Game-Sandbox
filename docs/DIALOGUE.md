@@ -60,10 +60,23 @@ Expressions are Godot expressions (`and`, `or`, `not`, `==`, `>=`, ...).
 | `give_scrap(25)`, `take_scrap(20)` | Change scrap. |
 | `affinity("ilse")`, `add_affinity("ilse", 2)` | How a character feels about the player. |
 | `fuel_percent()`, `hull_percent()` | The Crawler's gauges, 0-100. |
-| `give_fuel(30)`, `refuel()`, `repair()` | Add fuel, fill the tank, patch the hull to full. |
+| `give_fuel(30)`, `refuel()`, `repair()` | Add fuel, fill the tank, patch the hull to full (free). |
+| `refuel_cost()`, `repair_cost()`, `pay_for_refuel()`, `pay_for_repair()` | Juno's prices; the `pay_for_` versions return false if you can't afford it. |
+| `upgrade_level("tank")`, `upgrade_cost("tank")`, `upgrade_maxed("tank")`, `upgrade_label("tank")`, `buy_upgrade("tank")` | Crawler upgrades (ids from `data/vehicle_parts`). `buy_upgrade` returns false if maxed or unaffordable. |
+| `start_quest("marten")`, `set_quest_stage("marten", 1)`, `complete_quest("marten")`, `quest_stage("marten")` | Jobs (ids from `data/quests`). The stage is -1 if not started. |
+| `in_crew("juno")`, `recruit("juno")` | The crew. |
 
 Everything is stored in the `GameState` autoload and saved with the game. To add
 more functions, add methods to `scripts/dialogue/dialogue_context.gd`.
+
+Functions with side effects can be conditions: `if buy_upgrade("tank")` buys it and
+takes the branch only if that worked.
+
+## Crew chatter
+
+Sections named `crew_<character id>_<n>` in `data/dialogue/road.dlg` play in order,
+once each, as ambient lines every couple of hundred metres of driving while that
+character is in the crew.
 
 ## Ambient conversations
 

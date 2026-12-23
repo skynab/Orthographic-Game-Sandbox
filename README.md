@@ -6,12 +6,14 @@ in Godot 4.6. The full plan is in [docs/GAME_PLAN.md](docs/GAME_PLAN.md).
 
 ## Running it
 
-Open `project.godot` in Godot 4.6 (Forward+ renderer) and press **F5**.
+Open `project.godot` in Godot 4.6 (Forward+ renderer) and press **F5**. On the
+title screen, pick **New game** (or **Continue** once there's a save).
 
 1. **The outpost.** You start in the **Marrow Gate outpost**. The Depot radios in,
    and your Crawler is parked on the road beyond a locked gate. Talk to Tobin the
    trader (at his stall) and Ilse the warden (by the gate); how you handle them
-   decides how it opens. Juno at the pump house refuels and patches the Crawler.
+   decides how it opens. Juno at the pump house refuels, repairs and upgrades the
+   Crawler for scrap, and once the gate is open she'll join your crew.
 2. **The overworld.** Walk through the gate and press E at the Crawler to drive out.
    Drive up slowly to a stop and press E to get out:
    - **Rust Pit:** the combat arena. Three waves; clear them and press E / B to go
@@ -20,6 +22,9 @@ Open `project.godot` in Godot 4.6 (Forward+ renderer) and press **F5**.
    - **Marrow Gate:** back to the outpost.
 3. **On the road.** Watch fuel and hull; sand drinks fuel, and rubble and rocks dent
    the hull. There's a wrecked green truck by the road worth stopping for.
+4. **Saving.** The game saves on its own whenever you arrive somewhere and when you
+   close the window, and you can save from the pause menu. Continue puts you back
+   exactly where you were.
 
 **F2** cycles levels: the outpost, the overworld, the arena, the movement course,
 and the original render test room. **F3** shows a debug readout.
@@ -40,6 +45,7 @@ and the original render test room. **F3** shows a debug readout.
 | Get out at a stop / investigate | E (when slow) | B |
 | Next level (debug) | F2 | |
 | Debug readout | F3 | |
+| Pause menu (status, items, journal, crew, save/load) | Esc | Start |
 | Toggle pixel snap (debug) | F1 | |
 
 **How the fight works:**
@@ -51,6 +57,17 @@ and the original render test room. **F3** shows a debug readout.
   along it. Dash through it or step aside, then hit it while it recovers.
 - **Gunner** (yellow): keeps its distance, glows pink and draws a sight line, then
   fires one slow shot.
+
+## Adding content
+
+- **Items:** `data/items/*.tres` (`ItemData`).
+- **Jobs:** `data/quests/*.tres` (`QuestData`: a title and one line per stage).
+- **Crawler upgrades:** `data/vehicle_parts/*.tres` (`UpgradeData`: costs per level
+  and the stat it raises).
+
+The `Database` autoload picks new files up automatically. Conversations start,
+advance and finish jobs with `do start_quest("id")`, `do set_quest_stage("id", 1)` and
+`do complete_quest("id")`.
 
 ## Writing dialogue
 
@@ -105,6 +122,12 @@ Everything is an exported value in the inspector:
   - The `Dialogue` autoload runs modal and ambient conversations, and the UI listens
     to it (`DialogBox`, `AmbientPanel`, `BarkLayer`).
   - NPCs (`scripts/world/npc.gd`) start conversations through an `Interactable`.
+- **State and saving:**
+  - `GameState` holds everything that persists.
+  - `SaveManager` writes it, plus where you are, to JSON, and autosaves on
+    `EventBus.arrived`.
+  - `Database` holds the data resources.
+  - `scripts/ui/` has the title screen, pause menu and HUD toasts (`EventBus.toast`).
 - **Travel** (`scripts/world/`, `scripts/vehicle/`):
   - `SceneLoader.travel(path, spawn_id)` fades out, swaps the level, and places the
     player or Crawler at the `SpawnPoint` with that id.

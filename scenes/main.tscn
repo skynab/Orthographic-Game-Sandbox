@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://scripts/ui/ambient_panel.gd" id="12_ambient"]
 [ext_resource type="Script" path="res://scripts/ui/dialog_box.gd" id="13_dialog"]
 [ext_resource type="PackedScene" path="res://scenes/world/overworld/overworld.tscn" id="14_overworld"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="15_pause"]
+[ext_resource type="Script" path="res://scripts/ui/title_menu.gd" id="16_title"]
 [ext_resource type="Script" path="res://scripts/camera/pixel_view.gd" id="3_view"]
 [ext_resource type="Script" path="res://scripts/camera/pixel_camera.gd" id="4_camera"]
 [ext_resource type="Shader" path="res://shaders/outline.gdshader" id="5_outline"]
@@ -109,3 +111,21 @@ offset_right = 636.0
 offset_bottom = 156.0
 theme_override_font_sizes/font_size = 10
 script = ExtResource("6_debug")
+
+[node name="PauseMenu" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("15_pause")
+
+[node name="TitleMenu" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("16_title")

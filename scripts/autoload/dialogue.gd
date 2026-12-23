@@ -64,6 +64,13 @@ func choose(index: int) -> void:
 		_step()
 
 
+## Drop any conversation at once (the level is being swapped out under it).
+func abort() -> void:
+	_ambient = null
+	if is_active:
+		_finish()
+
+
 func play_ambient(path: String, title: String) -> bool:
 	var runner := DialogueRunner.new(get_dialogue(path), _context)
 	if not runner.start(title):

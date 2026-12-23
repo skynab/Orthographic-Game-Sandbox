@@ -38,5 +38,26 @@ if has_flag("promised_marten") and not has_flag("marten_note")
 	Nobody inside. Boot prints lead off toward the hills.
 	A note is wedged behind the visor: "Brakes gone. Walking to the pump station. Tell Ilse I'm fine. M."
 	do set_flag("marten_note")
+	do give_item("marten_note")
+	do set_quest_stage("marten", 1)
 	=> wreck_menu
 - Drive on.
+
+
+~ delivered
+Dispatch: Package received at Rust Pit. Sixty scrap is in your account, courier.
+Dispatch: Take a breather. The Depot will have more work soon.
+
+# Crew chatter while driving: crew_<character id>_<n>, played in order, once each.
+~ crew_juno_1
+Juno: She pulls left. Did you know she pulls left?
+Juno: I'll fix it next stop. Remind me. Don't remind me.
+
+~ crew_juno_2
+Juno: My mum drove a crawler like this. Hauled water to the dry towns.
+Juno: She said the trick is to listen to the engine, not the road.
+
+~ crew_juno_3
+Juno: Tobin really does owe me lunch, by the way. Three lunches.
+if has_flag("told_ilse")
+	Juno: And Ilse's been smiling since you brought that note. It's unsettling.

@@ -15,17 +15,29 @@ const HULL_COLOR := Color(0.66, 0.74, 0.82)
 const STOP_COLOR := Color(1.0, 0.95, 0.8)
 ## Keep stop markers this far inside the screen edge.
 const EDGE_MARGIN := 18.0
+const TOAST_TIME := 3.0
+const MAX_TOASTS := 5
 
 var _font: Font
 var _banner_text := ""
 var _banner_left := 0.0
 var _seen_serial := -1
+## Each: {text, time_left}
+var _toasts: Array[Dictionary] = []
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_font = ThemeDB.fallback_font
+	EventBus.toast.connect(_on_toast)
+	EventBus.level_changed.connect(func(_level: Node) -> void: _banner_left = 0.0)
+
+
+func _on_toast(text: String) -> void:
+	_toasts.append({"text": text, "time_left": TOAST_TIME})
+	while _toasts.size() > MAX_TOASTS:
+		_toasts.pop_front()
 
 
 func _process(delta: float) -> void:
@@ -35,6 +47,9 @@ func _process(delta: float) -> void:
 		_banner_text = director.banner
 		_banner_left = BANNER_TIME
 	_banner_left -= delta
+	for toast in _toasts:
+		toast.time_left -= delta
+	_toasts = _toasts.filter(func(toast: Dictionary) -> bool: return toast.time_left > 0.0)
 	queue_redraw()
 
 
@@ -44,13 +59,16 @@ func _draw() -> void:
 		_draw_health(player)
 		_draw_ammo(player)
 		_draw_medkits(player)
+		_draw_scrap(Vector2(8, 54))
 		if player.health.is_dead():
 			_draw_centered("YOU DIED", 172.0, 24, HEALTH_COLOR)
 
 	var crawler := get_tree().get_first_node_in_group("crawler") as Crawler
 	if crawler:
 		_draw_crawler(crawler)
+		_draw_scrap(Vector2(8, 54))
 		_draw_stops()
+	_draw_toasts()
 
 	var director := get_tree().get_first_node_in_group("wave_director") as WaveDirector
 	if director:
@@ -58,8 +76,26 @@ func _draw() -> void:
 			_draw_centered("WAVE %d/%d" % [director.wave, director.waves.size()], 16.0, 10, Color(1, 1, 1, 0.8))
 		if _banner_left > 0.0 and _banner_text != "":
 			_draw_centered(_banner_text, 120.0, 20, Color(1, 0.95, 0.85))
-		if director.is_finished():
+		# Not while E means something else (e.g. "Drive" at the parked Crawler).
+		if director.is_finished() and not (player and player.focused_interactable):
 			_draw_centered("Press E / B to fight again", 145.0, 10, Color(1, 1, 1, 0.85))
+
+
+func _draw_scrap(at: Vector2) -> void:
+	draw_string(_font, at, "SCRAP %d" % GameState.scrap, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, AMMO_COLOR)
+
+
+## Recent messages, right-aligned under the radio panel; they fade at the end.
+func _draw_toasts() -> void:
+	var y := 96.0
+	for toast in _toasts:
+		var alpha := clampf(float(toast.time_left) / 0.5, 0.0, 1.0)
+		var text: String = toast.text
+		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+		var at := Vector2(size.x - 10.0 - width, y).round()
+		draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(BORDER_COLOR, alpha))
+		draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(STOP_COLOR, alpha))
+		y += 12.0
 
 
 func _draw_crawler(crawler: Crawler) -> void:

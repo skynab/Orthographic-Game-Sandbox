@@ -23,4 +23,8 @@ func physics_update(delta: float) -> void:
 	player.velocity.z = 0.0
 	if not _reported and _t >= report_delay:
 		_reported = true
+		# Whoever spawns next starts fresh.
+		GameState.player_health = -1
+		GameState.player_ammo = -1.0
+		GameState.player_medkits = -1
 		EventBus.player_died.emit()
