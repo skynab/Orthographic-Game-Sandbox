@@ -17,12 +17,16 @@ extends Camera3D
 ## Toggle with the debug_toggle_snap action (F1) to compare shimmer.
 @export var snap_enabled := true
 ## Followed node. If empty, the first node in group "camera_target" is used.
+## If the target has a Vector3 `camera_look_ahead` property, the view leads by it.
 @export var target: Node3D
+## How quickly the look-ahead offset eases in and out (lower = lazier).
+@export var look_ahead_speed := 3.5
 
 ## Sub-pixel remainder in low-res pixels (screen space, +y down).
 var pixel_offset := Vector2.ZERO
 
 var _focus := Vector3.ZERO
+var _look_ahead := Vector3.ZERO
 var _has_focus := false
 
 
@@ -43,6 +47,14 @@ func texel_size() -> float:
 	return 1.0 / pixels_per_unit
 
 
+## Root-viewport position (e.g. InputMode.mouse_position) -> the point on the
+## horizontal plane at `height` under it, or null if the ray misses.
+func root_to_ground(root_position: Vector2, height: float) -> Variant:
+	var view := get_viewport().get_parent() as PixelView
+	var local := view.root_to_viewport(root_position) if view else root_position
+	return Plane(Vector3.UP, height).intersects_ray(project_ray_origin(local), project_ray_normal(local))
+
+
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("debug_toggle_snap"):
 		snap_enabled = not snap_enabled
@@ -51,14 +63,19 @@ func _process(delta: float) -> void:
 		target = get_tree().get_first_node_in_group("camera_target") as Node3D
 	if is_instance_valid(target):
 		var goal := target.get_global_transform_interpolated().origin
+		var wanted_look: Variant = target.get(&"camera_look_ahead")
+		if not wanted_look is Vector3:
+			wanted_look = Vector3.ZERO
 		if _has_focus:
 			_focus = _focus.lerp(goal, 1.0 - exp(-follow_speed * delta))
+			_look_ahead = _look_ahead.lerp(wanted_look, 1.0 - exp(-look_ahead_speed * delta))
 		else:
 			_focus = goal
+			_look_ahead = wanted_look
 			_has_focus = true
 
 	var cam_basis := global_transform.basis
-	var ideal := _focus + cam_basis.z * distance
+	var ideal := _focus + _look_ahead + cam_basis.z * distance
 
 	if not snap_enabled:
 		global_position = ideal

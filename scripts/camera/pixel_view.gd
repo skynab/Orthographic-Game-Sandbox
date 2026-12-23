@@ -33,6 +33,12 @@ func _process(_delta: float) -> void:
 	position = (offset * scale_factor).round() / scale_factor
 
 
+## Root-viewport (640x360 canvas) coordinates -> pixel coordinates in the
+## SubViewport, accounting for the margin and the sub-pixel shift.
+func root_to_viewport(root_position: Vector2) -> Vector2:
+	return root_position - global_position
+
+
 func _window_scale() -> float:
 	var window_size := Vector2(get_tree().root.size)
 	var ratio := window_size / Vector2(_base_size)

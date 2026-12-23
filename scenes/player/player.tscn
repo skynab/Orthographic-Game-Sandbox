@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_toon"]
+[ext_resource type="Script" path="res://scripts/components/input_buffer.gd" id="3_buffer"]
+[ext_resource type="Script" path="res://scripts/components/state_machine.gd" id="4_machine"]
+[ext_resource type="Script" path="res://scripts/player/states/move.gd" id="5_move"]
+[ext_resource type="Script" path="res://scripts/player/states/dash.gd" id="6_dash"]
+[ext_resource type="Script" path="res://scripts/player/states/aim.gd" id="7_aim"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -26,7 +31,16 @@ shader_parameter/albedo = Color(0.98, 0.86, 0.45, 1)
 material = SubResource("ShaderMaterial_visor")
 size = Vector3(0.5, 0.18, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aim"]
+shading_mode = 0
+albedo_color = Color(1, 0.86, 0.4, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aim_dash"]
+material = SubResource("StandardMaterial3D_aim")
+size = Vector3(0.09, 0.02, 0.35)
+
 [node name="Player" type="CharacterBody3D"]
+floor_snap_length = 0.3
 script = ExtResource("1_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -42,3 +56,47 @@ mesh = SubResource("CapsuleMesh_body")
 [node name="Visor" type="MeshInstance3D" parent="Visual"]
 position = Vector3(0, 1.25, -0.27)
 mesh = SubResource("BoxMesh_visor")
+
+[node name="AimLine" type="Node3D" parent="."]
+position = Vector3(0, 0.03, 0)
+
+[node name="Dash1" type="MeshInstance3D" parent="AimLine"]
+position = Vector3(0, 0, -0.8)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aim_dash")
+
+[node name="Dash2" type="MeshInstance3D" parent="AimLine"]
+position = Vector3(0, 0, -1.4)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aim_dash")
+
+[node name="Dash3" type="MeshInstance3D" parent="AimLine"]
+position = Vector3(0, 0, -2.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aim_dash")
+
+[node name="Dash4" type="MeshInstance3D" parent="AimLine"]
+position = Vector3(0, 0, -2.6)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aim_dash")
+
+[node name="Dash5" type="MeshInstance3D" parent="AimLine"]
+position = Vector3(0, 0, -3.2)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aim_dash")
+
+[node name="InputBuffer" type="Node" parent="."]
+script = ExtResource("3_buffer")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("4_machine")
+initial_state = NodePath("Move")
+
+[node name="Move" type="Node" parent="StateMachine"]
+script = ExtResource("5_move")
+
+[node name="Dash" type="Node" parent="StateMachine"]
+script = ExtResource("6_dash")
+
+[node name="Aim" type="Node" parent="StateMachine"]
+script = ExtResource("7_aim")

@@ -241,7 +241,18 @@ about 500 with snap off. Not done yet: colored fog and palette quantization.*
 - **Done when:** a capsule walks around a lit, outlined greybox room and the camera follows
   with no visible shimmer.
 
-### Phase 1: Movement feel
+### Phase 1: Movement feel (built, needs a play-test)
+*Built and checked with a scripted test (31 checks: run and stop times, dash
+length/duration/i-frames, chain timing, early-press penalty, cooldown buffer, aim
+state, mouse and gamepad aiming, camera lead). Whether it **feels** good still needs a
+human with a keyboard and a gamepad; all tuning values are `@export`s on the Player
+and its Dash/Aim state nodes.*
+
+Starting values: run 6.5 m/s (top speed in 0.1 s, stop in 0.08 s); dash 20 m/s for
+0.15 s (3 m), chain up to 3 with a window of the last 0.06 s of a dash plus 0.08 s
+after it, 0.3 s cooldown, 0.1 s input buffer; aiming moves at 45% speed and leads
+the camera 3 m.
+
 - Player state machine, run, dash (chaining, i-frames), input buffer, camera smoothing
   and look-ahead, gamepad + mouse aim.
 - **Done when:** moving and dashing around an obstacle course feels good on both input types.

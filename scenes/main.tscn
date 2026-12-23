@@ -1,14 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="PackedScene" path="res://scenes/world/test_room.tscn" id="2_room"]
+[ext_resource type="PackedScene" path="res://scenes/world/movement_course.tscn" id="2_room"]
 [ext_resource type="Script" path="res://scripts/camera/pixel_view.gd" id="3_view"]
 [ext_resource type="Script" path="res://scripts/camera/pixel_camera.gd" id="4_camera"]
 [ext_resource type="Shader" path="res://shaders/outline.gdshader" id="5_outline"]
 [ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="6_debug"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
-render_priority = 0
+render_priority = -128
 shader = ExtResource("5_outline")
 
 [sub_resource type="QuadMesh" id="QuadMesh_outline"]
