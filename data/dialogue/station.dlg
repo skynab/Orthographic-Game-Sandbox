@@ -1,0 +1,44 @@
+# The Pump Station. Syntax reference: docs/DIALOGUE.md
+
+~ arrive
+Dispatch: Pump Station. The keeper's been silent for a week, courier. Careful in there.
+
+~ note
+A maintenance note is nailed to the wall:
+"Cracked the centre junction again. Route the main line AROUND it, top or bottom, to get pressure to the sump doors."
+
+~ pressure
+Dispatch: Pressure's back up. Whatever's sealed in the sump, it's awake now.
+
+~ after_boss
+Dispatch: That noise was you? Good. Find whoever's in the control room.
+
+~ marten
+if quest_stage("pressure_drop") >= 4 and has_item("medical_crate")
+	Marten: You came through the sump? Through that thing? Who even are you?
+	- A courier. I brought medicine.
+		Marten: The keeper's leg's been bad for days. This'll save it.
+		do take_item("medical_crate")
+		do complete_quest("pressure_drop")
+		do give_scrap(80)
+		Marten: Depot pays you, I know, but take this too. Everything I had on me.
+	- Ilse sent me. More or less.
+		Marten: Ilse? She's... looking for me? I left her a note.
+		Marten: Here, give the keeper the crate. I'll find you a seat in that crawler of yours.
+		do take_item("medical_crate")
+		do complete_quest("pressure_drop")
+		do give_scrap(80)
+	=> marten_ride
+if in_crew("marten")
+	Marten: Ready when you are. Marrow Gate, and slowly. I've had enough of bad brakes.
+	=> END
+Marten: The keeper will pull through. Thanks to you.
+=> marten_ride
+
+~ marten_ride
+- Come with me. Ilse's waiting at Marrow Gate. [if not in_crew("marten") and not has_flag("marten_home")]
+	Marten: She'll kill me. Then she'll hug me. Then she'll kill me again.
+	Marten: Let's go.
+	do recruit("marten")
+- Stay safe.
+	Marten: You too, courier.

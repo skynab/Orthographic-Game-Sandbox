@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pressure_drop"
+title = "Pressure Drop"
+main = true
+stages = PackedStringArray("Pick up the Depot's medical crate from Wen at Marrow Gate.", "Drive the medical crate to the Pump Station, north-west of Marrow Gate.", "The control room is sealed. Get the station's pressure back up.", "Something is wrecking the sump. Stop it.", "Get the crate to whoever is in the control room.")
+done_text = "You delivered the medical crate and found Marten alive at the Pump Station."

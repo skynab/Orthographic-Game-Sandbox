@@ -21,6 +21,12 @@ signal defeated(enemy: Enemy)
 ## Height of the eyes for line-of-sight checks.
 @export var eye_height := 0.9
 
+## Start waiting in the Idle state (placed enemies) instead of rising out of
+## the floor (spawned enemies).
+@export var start_idle := false
+## Shown on the HUD's boss bar when this enemy is in group "boss".
+@export var display_name := ""
+
 @export_group("Reactions")
 ## Scales knockback from hits (heavier enemies: lower).
 @export var knockback_scale := 1.0
@@ -47,6 +53,9 @@ var _repath_timer := 0.0
 func _ready() -> void:
 	add_to_group("enemy")
 	telegraph.visible = false
+	if start_idle and state_machine.has_node("Idle"):
+		# StateMachine enters its current state when this node is ready.
+		state_machine.current = state_machine.get_node("Idle")
 	hurtbox.hit.connect(_on_hit)
 	health.died.connect(_on_died)
 
@@ -60,6 +69,16 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= _gravity * delta
 	move_and_slide()
+
+
+## Bosses sleep in a Dormant state until the level wakes them.
+func wake() -> void:
+	if state_machine.current_name() == &"Dormant":
+		state_machine.transition_to(&"Intro")
+
+
+func is_awake() -> bool:
+	return state_machine.current_name() != &"Dormant"
 
 
 func has_target() -> bool:

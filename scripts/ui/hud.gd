@@ -70,6 +70,7 @@ func _draw() -> void:
 		_draw_scrap(Vector2(8, 54))
 		_draw_stops()
 	_draw_toasts()
+	_draw_boss()
 
 	var director := get_tree().get_first_node_in_group("wave_director") as WaveDirector
 	if director:
@@ -80,6 +81,19 @@ func _draw() -> void:
 		# Not while E means something else (e.g. "Drive" at the parked Crawler).
 		if director.is_finished() and not (player and player.focused_interactable):
 			_draw_centered("Press E / B to fight again", 145.0, 10, Color(1, 1, 1, 0.85))
+
+
+## A health bar along the bottom for an awake boss (group "boss").
+func _draw_boss() -> void:
+	var boss := get_tree().get_first_node_in_group("boss") as Enemy
+	if boss == null or not boss.is_awake() or Dialogue.is_active:
+		return
+	var bar := Rect2(170, 334, 300, 6)
+	_draw_centered(boss.display_name, 328.0, 9, Color(1, 0.9, 0.8))
+	draw_rect(bar.grow(1), BORDER_COLOR)
+	draw_rect(bar, EMPTY_COLOR)
+	var fraction := float(boss.health.health) / boss.health.max_health
+	draw_rect(Rect2(bar.position, Vector2(roundf(bar.size.x * fraction), bar.size.y)), Color(0.95, 0.42, 0.25))
 
 
 func _draw_scrap(at: Vector2) -> void:

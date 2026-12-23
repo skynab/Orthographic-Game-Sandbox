@@ -33,6 +33,8 @@ else
 	Tobin: Mind the rust.
 
 ~ ilse
+if in_crew("marten") and not has_flag("marten_home")
+	=> ilse_reunion
 if has_flag("marten_note") and not has_flag("told_ilse")
 	=> ilse_note
 if has_flag("gate_open")
@@ -153,3 +155,39 @@ Juno: You've got {scrap} scrap. What are we bolting on?
 	=> juno_upgrades
 - Nothing for now.
 	=> juno_menu
+
+~ ilse_reunion
+Ilse: Is that... Marten? MARTEN.
+Marten: Hi, sis. Brakes went.
+Ilse: I know the brakes went! Everyone knows the brakes went!
+Ilse: Courier. I don't have words. Take this, and the gate's yours, any hour.
+do give_scrap(50)
+do add_affinity("ilse", 5)
+do dismiss("marten")
+do set_flag("marten_home")
+
+~ marten_home
+Marten: Ilse's making me fix the gate. As penance. Fair, honestly.
+if not has_flag("marten_tip")
+	Marten: Here's a tip for the road: wide tires. Sand eats crawlers alive without them.
+	do set_flag("marten_tip")
+
+~ wen
+if is_quest_done("pressure_drop")
+	Wen: Pump Station's back on the air. The Depot's impressed, which never happens.
+	Wen: More jobs soon. Rest up.
+	=> END
+if quest_stage("pressure_drop") >= 1
+	Wen: The crate goes to the Pump Station, north-west. Follow the branch road past the junction.
+	=> END
+if not is_quest_done("north_road")
+	Wen: You're the new courier? Rust Pit first. The Depot doesn't pay for detours.
+	=> END
+Wen: Rust Pit, done. Not bad. I've got another job, if you want it.
+- What's the job?
+	Wen: Medical crate for the Pump Station. They went quiet a week ago. Could be the radio. Could be worse.
+	do give_item("medical_crate")
+	do set_quest_stage("pressure_drop", 1)
+	Wen: North-west, off the branch road. Bring it back alive. You, I mean. The crate too.
+- Not right now.
+	Wen: It'll keep. Probably.

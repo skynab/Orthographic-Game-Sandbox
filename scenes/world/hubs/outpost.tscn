@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://scenes/props/sandbags.tscn" id="prop_sandbags"]
 [ext_resource type="PackedScene" path="res://scenes/props/signpost.tscn" id="prop_signpost"]
 [ext_resource type="PackedScene" path="res://scenes/props/tent.tscn" id="prop_tent"]
+[ext_resource type="Resource" path="res://data/characters/wen.tres" id="22_wen"]
+[ext_resource type="Resource" path="res://data/characters/marten.tres" id="23_marten"]
 
 [ext_resource type="Script" path="res://scripts/world/outpost.gd" id="1_outpost"]
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_toon"]
@@ -505,3 +507,33 @@ rotation_degrees = Vector3(0, 128, 0)
 [node name="Pebbles10" parent="Decor" instance=ExtResource("prop_pebbles")]
 position = Vector3(-1.02, 0, -1.2)
 rotation_degrees = Vector3(0, 28, 0)
+
+[node name="RadioBooth" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-4.6, 1.1, 8.3)
+use_collision = true
+size = Vector3(2.4, 2.2, 1.2)
+material = SubResource("Mat_pump")
+
+[node name="Antenna" type="CSGCylinder3D" parent="Geometry"]
+position = Vector3(-5.4, 3.2, 8.4)
+radius = 0.05
+height = 2.2
+sides = 4
+material = SubResource("Mat_pump")
+
+[node name="Wen" parent="." instance=ExtResource("4_npc")]
+position = Vector3(-4.6, 0, 7.0)
+character = ExtResource("22_wen")
+facing_degrees = 0.0
+dialogue_file = "res://data/dialogue/outpost.dlg"
+start_title = "wen"
+barks = PackedStringArray("Depot, this is Marrow Gate, over.", "...static again.")
+
+[node name="Marten" parent="." instance=ExtResource("4_npc")]
+position = Vector3(1.8, 0, -7.4)
+character = ExtResource("23_marten")
+facing_degrees = 180.0
+dialogue_file = "res://data/dialogue/outpost.dlg"
+start_title = "marten_home"
+appear_flag = &"marten_home"
+barks = PackedStringArray("Hinges. Always the hinges.")

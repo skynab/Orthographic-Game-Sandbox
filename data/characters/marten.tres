@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/character_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"marten"
+display_name = "Marten"
+color = Color(0.36, 0.5, 0.3, 1)
+skin = Color(0.8, 0.62, 0.5, 1)
+accent = Color(0.18, 0.26, 0.16, 1)
+blip_pitch = 0.95
+hat = 2
+hat_color = Color(0.3, 0.4, 0.24, 1)
+scarf = true

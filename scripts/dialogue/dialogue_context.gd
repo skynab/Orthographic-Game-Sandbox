@@ -134,6 +134,14 @@ func recruit(character: String) -> void:
 	GameState.recruit(StringName(character))
 
 
+func dismiss(character: String) -> void:
+	GameState.dismiss(StringName(character))
+
+
+func is_quest_done(quest: String) -> bool:
+	return GameState.is_quest_done(StringName(quest))
+
+
 func quest_stage(quest: String) -> int:
 	return GameState.quest_stage(StringName(quest))
 

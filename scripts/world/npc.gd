@@ -16,6 +16,10 @@ extends StaticBody3D
 ## Which way the NPC faces when nobody's around (0 = north / away from the camera,
 ## 180 = south / toward it).
 @export var facing_degrees := 180.0
+## Only present once this flag is set (empty = always)...
+@export var appear_flag := &""
+## ...and gone once this one is.
+@export var leave_flag := &""
 
 @onready var visual: Node3D = $Visual
 @onready var interactable: Interactable = $Interactable
@@ -25,6 +29,8 @@ var _home_yaw := 0.0
 
 
 func _ready() -> void:
+	EventBus.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: _update_presence())
+	_update_presence()
 	interactable.interacted.connect(_on_interacted)
 	interactable.enabled = not dialogue_file.is_empty()
 	_home_yaw = deg_to_rad(facing_degrees)
@@ -59,6 +65,16 @@ func _physics_process(delta: float) -> void:
 	_bark_timer -= delta
 	if _bark_timer <= 0.0 and near:
 		bark(barks[randi() % barks.size()])
+
+
+func _update_presence() -> void:
+	var present := (appear_flag == &"" or GameState.is_flag_set(appear_flag)) \
+			and (leave_flag == &"" or not GameState.is_flag_set(leave_flag))
+	visible = present
+	process_mode = Node.PROCESS_MODE_INHERIT if present else Node.PROCESS_MODE_DISABLED
+	# Deferred: this can run inside a physics callback (a trigger setting a flag).
+	set_deferred(&"collision_layer", 1 if present else 0)
+	$Interactable.set_deferred(&"monitorable", present)
 
 
 func bark(text: String, duration: float = 2.6) -> void:

@@ -178,6 +178,15 @@ size = Vector3(14, 3, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_38"]
 size = Vector3(14, 3, 14)
 
+[sub_resource type="BoxShape3D" id="StationRoadShape1"]
+size = Vector3(7, 3, 40.106)
+
+[sub_resource type="BoxShape3D" id="StationRoadShape2"]
+size = Vector3(7, 3, 42.777)
+
+[sub_resource type="SphereShape3D" id="PumpStopShape"]
+radius = 3.5
+
 [node name="Overworld" type="Node3D"]
 script = ExtResource("e1")
 
@@ -1526,10 +1535,6 @@ rotation_degrees = Vector3(0, 66, 0)
 position = Vector3(-28.3, 0, 72)
 rotation_degrees = Vector3(0, 328, 0)
 
-[node name="DeadTree11" parent="Decor" instance=ExtResource("prop_deadtree")]
-position = Vector3(-120.1, 0, -27)
-rotation_degrees = Vector3(0, 244, 0)
-
 [node name="DeadTree12" parent="Decor" instance=ExtResource("prop_deadtree")]
 position = Vector3(160, 0, 107.6)
 rotation_degrees = Vector3(0, 311, 0)
@@ -1702,10 +1707,6 @@ rotation_degrees = Vector3(0, 347, 0)
 position = Vector3(2, 0, 94.4)
 rotation_degrees = Vector3(0, 284, 0)
 
-[node name="GrassTuft10" parent="Decor" instance=ExtResource("prop_grasstuft")]
-position = Vector3(-152.9, 0, -60.8)
-rotation_degrees = Vector3(0, 145, 0)
-
 [node name="GrassTuft11" parent="Decor" instance=ExtResource("prop_grasstuft")]
 position = Vector3(5.9, 0, -84.2)
 rotation_degrees = Vector3(0, 120, 0)
@@ -1789,10 +1790,6 @@ rotation_degrees = Vector3(0, 317, 0)
 [node name="GrassTuft31" parent="Decor" instance=ExtResource("prop_grasstuft")]
 position = Vector3(147.6, 0, -40.7)
 rotation_degrees = Vector3(0, 236, 0)
-
-[node name="GrassTuft32" parent="Decor" instance=ExtResource("prop_grasstuft")]
-position = Vector3(-140.1, 0, -79.4)
-rotation_degrees = Vector3(0, 81, 0)
 
 [node name="GrassTuft33" parent="Decor" instance=ExtResource("prop_grasstuft")]
 position = Vector3(-150.1, 0, 84.9)
@@ -1925,10 +1922,6 @@ rotation_degrees = Vector3(0, 44, 0)
 [node name="GrassTuft65" parent="Decor" instance=ExtResource("prop_grasstuft")]
 position = Vector3(-34.1, 0, -84.5)
 rotation_degrees = Vector3(0, 274, 0)
-
-[node name="GrassTuft66" parent="Decor" instance=ExtResource("prop_grasstuft")]
-position = Vector3(-146.3, 0, -58.7)
-rotation_degrees = Vector3(0, 43, 0)
 
 [node name="GrassTuft67" parent="Decor" instance=ExtResource("prop_grasstuft")]
 position = Vector3(104.6, 0, 107.6)
@@ -2376,10 +2369,6 @@ rotation_degrees = Vector3(0, 215, 0)
 position = Vector3(-108.3, 0, -83)
 rotation_degrees = Vector3(0, 186, 0)
 
-[node name="GrassTuft179" parent="Decor" instance=ExtResource("prop_grasstuft")]
-position = Vector3(-131.8, 0, -76.1)
-rotation_degrees = Vector3(0, 234, 0)
-
 [node name="GrassTuft180" parent="Decor" instance=ExtResource("prop_grasstuft")]
 position = Vector3(-148.1, 0, 43.1)
 rotation_degrees = Vector3(0, 18, 0)
@@ -2475,10 +2464,6 @@ rotation_degrees = Vector3(0, 262, 0)
 [node name="GrassTuft203" parent="Decor" instance=ExtResource("prop_grasstuft")]
 position = Vector3(-70.3, 0, 11.9)
 rotation_degrees = Vector3(0, 209, 0)
-
-[node name="GrassTuft204" parent="Decor" instance=ExtResource("prop_grasstuft")]
-position = Vector3(-126.7, 0, -34.3)
-rotation_degrees = Vector3(0, 253, 0)
 
 [node name="GrassTuft205" parent="Decor" instance=ExtResource("prop_grasstuft")]
 position = Vector3(-173.7, 0, 14.9)
@@ -2596,10 +2581,6 @@ rotation_degrees = Vector3(0, 257, 0)
 position = Vector3(-18.5, 0, 16.9)
 rotation_degrees = Vector3(0, 8, 0)
 
-[node name="GrassTuft234" parent="Decor" instance=ExtResource("prop_grasstuft")]
-position = Vector3(-124.2, 0, -53.4)
-rotation_degrees = Vector3(0, 252, 0)
-
 [node name="GrassTuft235" parent="Decor" instance=ExtResource("prop_grasstuft")]
 position = Vector3(0.9, 0, 103.7)
 rotation_degrees = Vector3(0, 110, 0)
@@ -2696,10 +2677,6 @@ rotation_degrees = Vector3(0, 240, 0)
 position = Vector3(-33.6, 0, 48.3)
 rotation_degrees = Vector3(0, 50, 0)
 
-[node name="GrassTuft259" parent="Decor" instance=ExtResource("prop_grasstuft")]
-position = Vector3(-128, 0, -68.4)
-rotation_degrees = Vector3(0, 355, 0)
-
 [node name="GrassTuft260" parent="Decor" instance=ExtResource("prop_grasstuft")]
 position = Vector3(157.6, 0, 61.9)
 rotation_degrees = Vector3(0, 227, 0)
@@ -2767,10 +2744,6 @@ rotation_degrees = Vector3(0, 81, 0)
 [node name="Pebbles16" parent="Decor" instance=ExtResource("prop_pebbles")]
 position = Vector3(-12, 0, -29.2)
 rotation_degrees = Vector3(0, 116, 0)
-
-[node name="Pebbles17" parent="Decor" instance=ExtResource("prop_pebbles")]
-position = Vector3(-133.2, 0, -68.4)
-rotation_degrees = Vector3(0, 87, 0)
 
 [node name="Pebbles18" parent="Decor" instance=ExtResource("prop_pebbles")]
 position = Vector3(115.2, 0, 34.7)
@@ -3063,3 +3036,90 @@ rotation_degrees = Vector3(0, 288, 0)
 [node name="Pebbles90" parent="Decor" instance=ExtResource("prop_pebbles")]
 position = Vector3(123.7, 0, 78.6)
 rotation_degrees = Vector3(0, 317, 0)
+
+[node name="StationRoad1" type="CSGBox3D" parent="Roads"]
+position = Vector3(-111, 0.03, -13)
+rotation_degrees = Vector3(0, 25.017, 0)
+size = Vector3(7, 0.06, 40.106)
+material = SubResource("ShaderMaterial_3")
+
+[node name="StationRoadZone1" type="Area3D" parent="Terrain"]
+position = Vector3(-111, 1.5, -13)
+rotation_degrees = Vector3(0, 25.017, 0)
+script = ExtResource("e4")
+terrain = &"road"
+zone_priority = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/StationRoadZone1"]
+shape = SubResource("StationRoadShape1")
+
+[node name="StationRoad2" type="CSGBox3D" parent="Roads"]
+position = Vector3(-126, 0.03, -44)
+rotation_degrees = Vector3(0, 26.565, 0)
+size = Vector3(7, 0.06, 42.777)
+material = SubResource("ShaderMaterial_3")
+
+[node name="StationRoadZone2" type="Area3D" parent="Terrain"]
+position = Vector3(-126, 1.5, -44)
+rotation_degrees = Vector3(0, 26.565, 0)
+script = ExtResource("e4")
+terrain = &"road"
+zone_priority = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/StationRoadZone2"]
+shape = SubResource("StationRoadShape2")
+
+[node name="PSHouse" type="CSGBox3D" parent="Landmarks"]
+position = Vector3(-145, 1.5, -74)
+use_collision = true
+size = Vector3(8, 3, 6)
+material = SubResource("ShaderMaterial_12")
+
+[node name="PSWallW" type="CSGBox3D" parent="Landmarks"]
+position = Vector3(-152, 1.2, -70)
+use_collision = true
+size = Vector3(1, 2.4, 14)
+material = SubResource("ShaderMaterial_10")
+
+[node name="PSWallN" type="CSGBox3D" parent="Landmarks"]
+position = Vector3(-142, 1.2, -80)
+use_collision = true
+size = Vector3(20, 2.4, 1)
+material = SubResource("ShaderMaterial_10")
+
+[node name="PSTower" type="CSGCylinder3D" parent="Landmarks"]
+position = Vector3(-138, 4, -76)
+use_collision = true
+radius = 2.2
+height = 8
+sides = 12
+material = SubResource("ShaderMaterial_12")
+
+[node name="PSTank" type="CSGCylinder3D" parent="Landmarks"]
+position = Vector3(-148, 1.5, -64)
+use_collision = true
+radius = 1.6
+height = 3
+sides = 12
+material = SubResource("ShaderMaterial_12")
+
+[node name="PumpStation" type="Node3D" parent="Stops"]
+position = Vector3(-135, 0, -64)
+script = ExtResource("e5")
+display_name = "Pump Station"
+zone_scene = "res://scenes/world/zones/pump_station.tscn"
+zone_spawn = "arrival"
+
+[node name="Interactable" type="Area3D" parent="Stops/PumpStation"]
+script = ExtResource("e6")
+prompt_height = 3.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stops/PumpStation/Interactable"]
+position = Vector3(0, 1, 0)
+shape = SubResource("PumpStopShape")
+
+[node name="PumpStationExit" type="Marker3D" parent="Stops"]
+position = Vector3(-130, 0, -57)
+rotation_degrees = Vector3(0, -153, 0)
+script = ExtResource("e7")
+id = "pump_station"

@@ -46,7 +46,7 @@ if has_flag("promised_marten") and not has_flag("marten_note")
 
 ~ delivered
 Dispatch: Package received at Rust Pit. Sixty scrap is in your account, courier.
-Dispatch: Take a breather. The Depot will have more work soon.
+Dispatch: Take a breather. Wen at Marrow Gate has your next job.
 
 # Crew chatter while driving: crew_<character id>_<n>, played in order, once each.
 ~ crew_juno_1
@@ -61,3 +61,11 @@ Juno: She said the trick is to listen to the engine, not the road.
 Juno: Tobin really does owe me lunch, by the way. Three lunches.
 if has_flag("told_ilse")
 	Juno: And Ilse's been smiling since you brought that note. It's unsettling.
+
+~ crew_marten_1
+Marten: Slow down on the corners, would you? I've seen how this ends.
+Juno: He's right, you know. [if in_crew("juno")]
+
+~ crew_marten_2
+Marten: Ilse used to drive this road with me. Before the gate job.
+Marten: She was better at it. Don't tell her I said that.
