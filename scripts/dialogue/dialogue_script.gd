@@ -9,6 +9,9 @@ extends RefCounted
 ##   {type: "do",      expr, line}
 ##   {type: "goto",    target, line}
 ## `cond` is "" when there's no condition. `line` is the 1-based source line.
+## A goto target like "crew.dlg:juno" jumps into another file (a path relative
+## to this file's folder, or a full res:// path); those are checked at runtime
+## and by --self-check, not when parsing.
 
 const END := "END"
 
@@ -16,6 +19,8 @@ var path := ""
 ## title -> Array of statements
 var sections: Dictionary = {}
 var errors: PackedStringArray = []
+## Cross-file goto targets ("file.dlg:section"), for checking once all files load.
+var external_gotos: PackedStringArray = []
 
 var _speaker_re := RegEx.create_from_string("^([A-Za-z_][A-Za-z0-9_]*):\\s+(.*)$")
 var _cond_re := RegEx.create_from_string("^(.*?)\\s*\\[if\\s+(.+)\\]\\s*$")
@@ -74,6 +79,15 @@ func parse(text: String) -> void:
 		sections[title] = _parse_block(lines, 0, 0)[0]
 	for title in sections:
 		_check_gotos(sections[title])
+
+
+## "crew.dlg:juno" -> ["res://data/dialogue/crew.dlg", "juno"], relative to this file.
+func split_external(target: String) -> PackedStringArray:
+	var at := target.rfind(":")
+	var file := target.substr(0, at)
+	if not file.begins_with("res://"):
+		file = path.get_base_dir().path_join(file)
+	return PackedStringArray([file, target.substr(at + 1)])
 
 
 func has_errors() -> bool:
@@ -160,7 +174,9 @@ func _check_gotos(body: Array) -> void:
 	for statement: Dictionary in body:
 		match statement.type:
 			"goto":
-				if statement.target != END and not sections.has(statement.target):
+				if ":" in statement.target:
+					external_gotos.append(statement.target)
+				elif statement.target != END and not sections.has(statement.target):
 					_error(statement.line, "'=> %s' goes to a section that doesn't exist" % statement.target)
 			"choices":
 				for option: Dictionary in statement.options:

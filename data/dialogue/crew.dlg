@@ -1,0 +1,135 @@
+# Crew conversations at the parked Crawler. CrewCamp starts the section named
+# after the crew member's id, wherever you've parked. Juno's menu at her pump in
+# Marrow Gate jumps to "juno" here too (=> crew.dlg:juno).
+
+# --- Juno ---------------------------------------------------------------------------
+
+~ juno
+if has_item("tern_governor")
+	=> juno_governor
+if is_quest_done("juno_tern")
+	Juno: Listen to her idle. Mum's governor. Smoothest thing on the road.
+elif affinity("juno") >= 2
+	Juno: Stretching my legs. She's running fine, if you were wondering.
+else
+	Juno: Stretching my legs. She's running fine, if you were wondering. You weren't.
+=> juno_talk
+
+~ juno_talk
+- Tell me about your mum's crawler. [if not has_flag("juno_asked_mum")]
+	do set_flag("juno_asked_mum")
+	do add_affinity("juno", 1)
+	Juno: The Tern. Six wheels, water tanks welded on where the cargo bed was.
+	Juno: Mum ran water out to the dry towns for eleven years. Then one trip she didn't come back.
+	Juno: Hollis swears he saw the Tern out on the salt flats, east of Rust Pit. Half sunk.
+	Juno: I never went to look. Didn't want to see it like that.
+	=> juno_tern_offer
+- About the Tern... [if has_flag("tern_declined") and quest_stage("juno_tern") < 0]
+	Juno: Yeah?
+	=> juno_tern_offer
+- The salt flats. Anything I should know? [if quest_stage("juno_tern") == 0]
+	Juno: Scrap rats nest in old wrecks. Lots of them, small and fast. Swing wide.
+	Juno: The governor's a brass drum about this big, bolted behind the engine block.
+	=> juno_talk
+- How are you holding up?
+	if is_quest_done("juno_tern")
+		Juno: Better than I have in years. Thanks for that. I mean it.
+	elif affinity("juno") >= 2
+		Juno: Good. Out here the engine noise drowns out the thinking. I like that.
+	else
+		Juno: Fine. The Crawler's the one doing the hard work.
+	=> juno_talk
+- Let's get moving.
+	Juno: Right behind you.
+
+~ juno_tern_offer
+- We could go and find her. Together.
+	do set_flag("tern_known")
+	do start_quest("juno_tern")
+	do add_affinity("juno", 1)
+	Juno: ...Yeah. I'd like that.
+	Juno: If there's anything left of her fuel governor, I want it. Mum tuned it herself.
+	=> juno_talk
+- Some things are better left buried.
+	do set_flag("tern_declined")
+	Juno: Maybe. Ask me again some time.
+	=> juno_talk
+
+~ juno_governor
+Juno: Is that... You found her governor. Mum's governor.
+Juno: Look at the welds. She always did them in little rings, like that.
+- It's yours. It should be.
+	do add_affinity("juno", 2)
+	Juno: It's ours. She'd want it on the road, not on a shelf.
+- Can we use it?
+	Juno: Can we? Courier, it's the best thing she ever built.
+Juno works under the Crawler's bonnet for a while, humming. When she's done, the engine sounds steadier.
+do take_item("tern_governor")
+do complete_quest("juno_tern")
+do grant_perk("governor")
+Juno: She'll sip fuel now. Mum would've liked you.
+
+# --- Sable --------------------------------------------------------------------------
+
+~ sable
+if is_quest_done("sable_rook")
+	if has_flag("rook_talked")
+		Sable: Rook, pumping water for Wen. I'd pay to see that. I won't have to.
+	else
+		Sable: Road's quiet now. I keep listening for chains.
+elif quest_stage("sable_rook") == 1
+	Sable: Forty scrap. You paid him forty scrap.
+elif affinity("sable") >= 3
+	Sable: Keeping watch. Someone has to.
+else
+	Sable: What? I'm keeping watch.
+=> sable_talk
+
+~ sable_talk
+- Why'd you leave the scrappers? [if not has_flag("sable_asked_past")]
+	do set_flag("sable_asked_past")
+	do add_affinity("sable", 1)
+	Sable: Rook. He ran the crew. Taught me to shoot, to drive, to never ask what was in the crates.
+	Sable: Then he started hitting water convoys. Not cargo. Water, for towns that had nothing else.
+	Sable: I put a bolt through his radiator and walked. He hasn't forgotten.
+	Sable: He's set up a toll at the Cut, north of the old road. Every ambush on this stretch is his.
+	=> sable_rook_offer
+- About Rook... [if has_flag("rook_declined") and quest_stage("sable_rook") < 0]
+	Sable: Go on.
+	=> sable_rook_offer
+- Thanks for watching my back out there. [if has_flag("sable_covered") and not has_flag("sable_thanked")]
+	do set_flag("sable_thanked")
+	do add_affinity("sable", 1)
+	Sable: Don't get soft on me, courier.
+	Sable: ...You're welcome.
+	=> sable_talk
+- What's Rook like? [if quest_stage("sable_rook") >= 0 and not is_quest_done("sable_rook")]
+	Sable: Loud. Proud. Hits like a falling wall, and he carries a shield like he's scared of something.
+	Sable: Get around the shield, or break it with a big swing. And watch his crew.
+	if affinity("sable") >= 3
+		Sable: He might listen to me. Might. Let me talk first.
+	=> sable_talk
+- Let's go.
+	Sable: Finally.
+
+~ sable_rook_offer
+- Then let's go and see him.
+	do set_flag("cut_known")
+	do start_quest("sable_rook")
+	do add_affinity("sable", 1)
+	Sable: You'd do that? ...All right.
+	Sable: Bring your gun. Bring your manners too. Rook's are worse than mine.
+	=> sable_talk
+- That's your business, not mine.
+	do set_flag("rook_declined")
+	Sable: It is. Forget I said anything.
+	=> sable_talk
+
+# --- Marten -------------------------------------------------------------------------
+
+~ marten
+Marten: Don't mind me. Just enjoying being somewhere that isn't a ditch.
+- How's the leg?
+	Marten: Still attached. The keeper did good work.
+- Ready to go home?
+	Marten: More than ready. Slowly, though. Please.

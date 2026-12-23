@@ -126,6 +126,10 @@ else
 - How's the Crawler looking?
 	Juno: Fuel's at {fuel_percent()} percent. Hull's at {hull_percent()} percent.
 	=> juno_menu
+- I found something of your mum's. [if has_item("tern_governor")]
+	=> crew.dlg:juno_governor
+- Got a minute? Not about the Crawler. [if in_crew("juno")]
+	=> crew.dlg:juno_talk
 - Thanks, Juno.
 	Juno: Bring it back in one piece.
 

@@ -41,6 +41,7 @@ func start(path: String, title: String = "start", talking_to: Node3D = null) -> 
 	if is_active:
 		return false
 	var runner := DialogueRunner.new(get_dialogue(path), _context)
+	runner.loader = get_dialogue
 	if not runner.start(title):
 		return false
 	_runner = runner
@@ -73,6 +74,7 @@ func abort() -> void:
 
 func play_ambient(path: String, title: String) -> bool:
 	var runner := DialogueRunner.new(get_dialogue(path), _context)
+	runner.loader = get_dialogue
 	if not runner.start(title):
 		return false
 	_ambient = runner

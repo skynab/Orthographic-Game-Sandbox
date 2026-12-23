@@ -16,6 +16,7 @@ const TEXT := {
 	&"stop": "Slow down near a stop and press {interact} to get out",
 	&"pause": "{pause}: pause menu, journal, options and saving",
 	&"shield": "Shielded: hit it from behind, or break the guard with a combo finisher",
+	&"crew": "Your crew wait by the parked Crawler. {interact}: talk to them",
 }
 const NAME_RE := "\\{([a-z_]+)\\}"
 
@@ -76,6 +77,11 @@ func _check_triggers() -> void:
 			show_hint(&"fight")
 		if near_shield and current == &"":
 			show_hint(&"shield")
+		if not near_enemy and current == &"":
+			for node in get_tree().get_nodes_in_group("crew_camp"):
+				for npc: Node3D in (node as CrewCamp).members.values():
+					if npc.global_position.distance_to(player.global_position) < 6.0:
+						show_hint(&"crew")
 		if GameState.is_flag_set(_flag(&"move")) and _clock > 25.0:
 			show_hint(&"pause")
 	if crawler:

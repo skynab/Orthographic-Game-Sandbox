@@ -67,6 +67,8 @@ func _pick() -> String:
 	if not GameState.in_crew(&"sable") and not GameState.is_flag_set(&"sable_gone"):
 		return "hitchhiker"
 	var pool := ["ambush", "ambush", "trader", "storm"]
+	if GameState.has_perk(&"open_road"):
+		pool = ["trader", "storm", "trader"]
 	return pool[_rng.randi() % pool.size()]
 
 

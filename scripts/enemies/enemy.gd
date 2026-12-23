@@ -26,6 +26,9 @@ signal defeated(enemy: Enemy)
 @export var start_idle := false
 ## Shown on the HUD's boss bar when this enemy is in group "boss".
 @export var display_name := ""
+## Stands around without noticing the player (a crew loitering before a
+## fight); clear it to let them hunt. Getting hit still sets them off.
+@export var passive := false
 
 @export_group("Guard")
 ## Hits from within this arc in front are blocked (0 = no shield). Heavy hits
@@ -96,7 +99,7 @@ func wake() -> void:
 
 
 func is_awake() -> bool:
-	return state_machine.current_name() != &"Dormant"
+	return not passive and state_machine.current_name() != &"Dormant"
 
 
 func has_target() -> bool:

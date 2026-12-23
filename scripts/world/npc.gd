@@ -29,6 +29,7 @@ var _home_yaw := 0.0
 
 
 func _ready() -> void:
+	add_to_group("npc")
 	EventBus.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: _update_presence())
 	_update_presence()
 	interactable.interacted.connect(_on_interacted)

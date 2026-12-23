@@ -7,7 +7,7 @@ extends EnemyState
 
 func physics_update(delta: float) -> void:
 	enemy.brake(delta)
-	if not enemy.has_target():
+	if not enemy.has_target() or enemy.passive:
 		return
 	if enemy.distance_to_target() <= notice_range and enemy.has_line_of_sight():
 		AudioManager.play_sfx(&"telegraph", -10.0, 0.8)

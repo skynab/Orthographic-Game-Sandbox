@@ -1,0 +1,99 @@
+# Side-job zones: the Tern on the salt flats (Juno's job) and Rook's toll at
+# the Cut (Sable's job).
+
+# --- The Tern -----------------------------------------------------------------------
+
+~ tern_arrive
+if in_crew("juno")
+	Juno: There. Nose down in the salt. That's her.
+	Juno: Scrap rats are all over her. Clear them out and I'll show you where the governor sits.
+else
+	Dispatch: Salt flats, courier. Nothing out there but wrecks and rats.
+
+~ tern_search
+if has_flag("tern_searched")
+	Salt has filled the engine bay. There's nothing else worth taking.
+	=> END
+The Tern lies nose down in the salt. Someone painted a bird on the cab door, a long time ago.
+Behind the engine block, a brass drum is still bolted in place, welded in neat little rings.
+- Unbolt the governor.
+	do set_flag("tern_searched")
+	do give_item("tern_governor")
+	if quest_stage("juno_tern") == 0
+		do set_quest_stage("juno_tern", 1)
+	It takes a while. The bolts haven't moved in years.
+	Juno: That's it. That's the one. Bring it here, would you? [if in_crew("juno")]
+- Leave it for now.
+
+# --- Rook's Cut ---------------------------------------------------------------------
+
+~ cut_arrive
+if in_crew("sable")
+	Sable: Chains across the road. Car doors for walls. That's Rook's taste, all right.
+	Sable: Let me see his face before you start anything.
+else
+	Dispatch: Courier, there's a toll gate at the Cut. Mind yourself.
+
+~ rook
+if has_flag("rook_gone")
+	Rook: Still here, courier. Packing up. Don't rush me.
+	=> END
+if has_flag("rook_paid")
+	Rook: Back again? Toll's still forty.
+	=> rook_menu
+Rook: Well, well. Look what the dust dragged in.
+if in_crew("sable")
+	Rook: Sable. You've got some nerve, riding up to my gate.
+	Sable: You've got some nerve calling it yours.
+Rook: Toll's forty scrap, courier. Same as everyone.
+=> rook_menu
+
+~ rook_menu
+- Pay the toll (40 scrap). [if scrap >= 40 and not has_flag("rook_paid")]
+	do take_scrap(40)
+	do set_flag("rook_paid")
+	do set_quest_stage("sable_rook", 1)
+	Rook: Sensible. Road's yours. For today.
+	if in_crew("sable")
+		Sable: ...Sensible. Right.
+		do add_affinity("sable", -2)
+- She tell you why she left? [if in_crew("sable") and not has_flag("rook_asked")]
+	do set_flag("rook_asked")
+	Rook: She shot up my truck and ran. Left the crew dry for a month. That's who you ride with.
+	- I trust her.
+		do add_affinity("sable", 1)
+		Rook: Then you're a fool.
+		Sable: He's not wrong often. He's wrong now.
+	- Is that true, Sable?
+		Sable: Every word. He left out the part about the water convoys.
+		Rook: Water's worth more than scrap. Simple trade.
+	=> rook_menu
+- Sable, talk to him. [if in_crew("sable") and affinity("sable") >= 3]
+	Sable: Rook. Look at your crew. Really look at them.
+	Sable: You used to say we only rob the rich and the stupid. Who out here is rich?
+	Rook: ...
+	Sable: Pull the chains. Marrow Gate needs drivers, and Wen pays fair.
+	Rook: You always did talk too much.
+	Rook: ...Fine. Pull the chains, lads. We're done here.
+	do set_flag("rook_talked")
+	do give_scrap(60)
+	Rook: And take this week's tolls back with you. Call it an apology. Don't call it that out loud.
+	do add_affinity("sable", 2)
+	do set_flag("rook_gone")
+	do complete_quest("sable_rook")
+	do grant_perk("open_road")
+- No toll. Get out of the way.
+	Rook: Wrong answer, courier.
+	if in_crew("sable")
+		Sable: Shield up front, crossbows at the back. Go round him.
+	do set_flag("rook_fight")
+- I'll think about it.
+	Rook: Think fast. The road's not getting any safer.
+
+~ rook_beaten
+if in_crew("sable")
+	do add_affinity("sable", 1)
+	Sable: That's done, then. He'll live. He'll hate it, but he'll live.
+	Sable: You did what had to be done. Thanks, courier.
+else
+	Dispatch: Word on the radio says the Cut is clear. Nice work, courier.

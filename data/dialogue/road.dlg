@@ -92,6 +92,7 @@ if in_crew("sable")
 	if in_crew("sable")
 		Sable: Bolts away. Keep your foot down.
 		Two crossbow bolts, two yelps, and the chains go slack before you hit them.
+		do set_flag("sable_covered")
 	else
 		The Crawler bucks through the chains with a scream of metal.
 	do ram_through()

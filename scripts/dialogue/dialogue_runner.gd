@@ -10,6 +10,8 @@ extends RefCounted
 
 var dialogue: DialogueScript
 var context: DialogueContext
+## Loads another file for a cross-file goto. The Dialogue autoload passes its cache.
+var loader: Callable = func(file_path: String) -> DialogueScript: return DialogueScript.load_file(file_path)
 
 ## Frames of {body: Array, index: int}; the top one is executing.
 var _stack: Array = []
@@ -57,8 +59,18 @@ func next() -> Dictionary:
 				evaluate(statement.expr, statement.line)
 			"goto":
 				_stack.clear()
-				if dialogue.sections.has(statement.target):
-					_stack.append({"body": dialogue.sections[statement.target], "index": 0})
+				var target: String = statement.target
+				if ":" in target:
+					var parts := dialogue.split_external(target)
+					var other: DialogueScript = loader.call(parts[0])
+					if other == null or not other.sections.has(parts[1]):
+						push_error("%s:%d: '=> %s' goes nowhere" % [dialogue.path, statement.line, target])
+						continue
+					dialogue = other
+					_expressions.clear()
+					target = parts[1]
+				if dialogue.sections.has(target):
+					_stack.append({"body": dialogue.sections[target], "index": 0})
 			"if":
 				var taken := false
 				for branch: Dictionary in statement.branches:

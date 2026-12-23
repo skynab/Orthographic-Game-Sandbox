@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"juno_tern"
+title = "The Tern"
+stages = PackedStringArray("Find the Tern, Juno's mum's old crawler, on the salt flats east of Rust Pit.", "Bring the Tern's governor back to Juno.")
+done_text = "Juno fitted her mum's governor to the Crawler. It burns less fuel now."

@@ -129,6 +129,25 @@ func add_affinity(character: StringName, amount: int) -> void:
 	affinity[character] = get_affinity(character) + amount
 
 
+# --- Perks (lasting rewards from side jobs; stored as "perk_<id>" flags) ----------------
+
+const PERKS := {
+	&"governor": "Tern's governor: the Crawler burns 20% less fuel",
+	&"open_road": "The Cut is clear: no more ambushes on the road",
+}
+
+
+func grant_perk(perk: StringName) -> void:
+	if has_perk(perk):
+		return
+	set_flag(StringName("perk_" + perk))
+	EventBus.toast.emit(PERKS.get(perk, String(perk)))
+
+
+func has_perk(perk: StringName) -> bool:
+	return is_flag_set(StringName("perk_" + perk))
+
+
 func in_crew(character: StringName) -> bool:
 	return crew.has(character)
 

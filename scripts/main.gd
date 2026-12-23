@@ -91,16 +91,36 @@ func _self_check() -> void:
 			dialogue_files += 1
 			var dlg := DialogueScript.load_file("res://data/dialogue/" + file)
 			problems.append_array(dlg.errors)
+			for target in dlg.external_gotos:
+				var parts := dlg.split_external(target)
+				if not DialogueScript.load_file(parts[0]).sections.has(parts[1]):
+					problems.append("%s: '=> %s' goes nowhere" % [file, target])
 	if dialogue_files == 0:
 		problems.append("no .dlg files (check the export filter)")
+	var scripts := 0
+	var folders := ["res://scripts"]
+	while not folders.is_empty():
+		var folder: String = folders.pop_back()
+		var listing := DirAccess.open(folder)
+		if listing == null:
+			continue
+		for sub in listing.get_directories():
+			folders.append(folder.path_join(sub))
+		for file in listing.get_files():
+			if file.ends_with(".gd") or file.ends_with(".gd.remap"):
+				var script_path := folder.path_join(file.trim_suffix(".remap"))
+				var script := load(script_path) as Script
+				scripts += 1
+				if script == null or not script.can_instantiate():
+					problems.append("script doesn't compile: " + script_path)
 	for level in debug_levels:
 		var instance := level.instantiate() if level else null
 		if instance == null:
 			problems.append("a level failed to load")
 		else:
 			instance.free()
-	print("SELF-CHECK items=%d quests=%d upgrades=%d dialogue_files=%d levels=%d" % [
-		Database.items.size(), Database.quests.size(), Database.upgrades.size(), dialogue_files, debug_levels.size()])
+	print("SELF-CHECK items=%d quests=%d upgrades=%d dialogue_files=%d levels=%d scripts=%d" % [
+		Database.items.size(), Database.quests.size(), Database.upgrades.size(), dialogue_files, debug_levels.size(), scripts])
 	for problem in problems:
 		print("SELF-CHECK problem: ", problem)
 	print("SELF-CHECK ", "OK" if problems.is_empty() else "FAILED")

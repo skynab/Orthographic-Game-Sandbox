@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tern_governor"
+display_name = "The Tern's governor"
+description = "A brass fuel governor from Juno's mother's crawler, welded in neat little rings. Juno will want this."
+kind = 2
+color = Color(0.82, 0.62, 0.3, 1)

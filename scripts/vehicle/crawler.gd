@@ -222,7 +222,8 @@ func _burn_fuel(ground: Dictionary, distance: float, delta: float) -> void:
 		var events := get_tree().get_first_node_in_group("road_events") as RoadEvents
 		if events:
 			weather = events.fuel_multiplier()
-		GameState.crawler_fuel = maxf(GameState.crawler_fuel - distance * fuel_per_meter * float(ground.fuel) * weather, 0.0)
+		var governor := 0.8 if GameState.has_perk(&"governor") else 1.0
+		GameState.crawler_fuel = maxf(GameState.crawler_fuel - distance * fuel_per_meter * float(ground.fuel) * weather * governor, 0.0)
 	if float(ground.damage) > 0.0 and absf(forward_speed) > 3.0:
 		GameState.crawler_hull = maxf(GameState.crawler_hull - float(ground.damage) * delta, 0.0)
 

@@ -163,7 +163,8 @@ func _journal_page() -> String:
 		else:
 			var stage := GameState.quest_stage(id)
 			var step := data.stages[stage] if data and stage < data.stages.size() else ""
-			active.append("%s\n  %s" % [title.to_upper(), step])
+			var side := "" if data and data.main else "  (side job)"
+			active.append("%s%s\n  %s" % [title.to_upper(), side, step])
 	var text := "\n\n".join(active) if not active.is_empty() else "No open jobs."
 	if not done.is_empty():
 		text += "\n\nDONE\n  " + "\n  ".join(done)
@@ -177,8 +178,22 @@ func _crew_page() -> String:
 	for member in GameState.crew:
 		var data := Dialogue.character(String(member))
 		lines.append("%s" % (data.display_name if data else String(member).capitalize()))
-		if member == &"juno":
-			lines.append("  Patches the hull whenever you stop (up to 60%).")
+		match member:
+			&"juno":
+				lines.append("  Patches the hull whenever you stop (up to 60%).")
+			&"sable":
+				lines.append("  Shoots out ambush chains, so ramming costs no hull.")
+	if not GameState.crew.is_empty():
+		lines.append("")
+		lines.append("Talk to the crew beside the parked Crawler.")
+	var perks := PackedStringArray()
+	for perk: StringName in GameState.PERKS:
+		if GameState.has_perk(perk):
+			perks.append("  " + String(GameState.PERKS[perk]))
+	if not perks.is_empty():
+		lines.append("")
+		lines.append("PERKS")
+		lines.append_array(perks)
 	if not GameState.affinity.is_empty():
 		lines.append("")
 		lines.append("PEOPLE")

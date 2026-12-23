@@ -54,6 +54,8 @@ func _draw() -> void:
 
 	for bark in _barks:
 		var target: Node3D = bark.target
+		if not target.is_inside_tree():
+			continue  # its level is being swapped out
 		# The interaction prompt wins over a bark from the same character.
 		if focused and focused.owner == target:
 			continue

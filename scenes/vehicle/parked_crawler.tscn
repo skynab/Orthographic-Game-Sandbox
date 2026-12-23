@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/vehicle/parked_crawler.gd" id="e1"]
 [ext_resource type="PackedScene" path="res://scenes/vehicle/crawler_model.tscn" id="e2"]
 [ext_resource type="Script" path="res://scripts/world/interactable.gd" id="e3"]
+[ext_resource type="Script" path="res://scripts/world/crew_camp.gd" id="e4"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(2.1, 1.6, 3.8)
@@ -27,3 +28,6 @@ prompt_height = 3.0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
 position = Vector3(0, 0.8, 0)
 shape = SubResource("SphereShape3D_2")
+
+[node name="CrewCamp" type="Node3D" parent="."]
+script = ExtResource("e4")

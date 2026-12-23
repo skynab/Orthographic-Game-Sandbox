@@ -482,9 +482,23 @@ Known gaps:
   - **Swarmers:** packs of four fast one-hit scrap rats.
   - Both are worked into Rust Pit, ambushes and the Pump Station.
 
-Still to do: more regions and zones, a bigger Crawler upgrade tree, crew side quests,
-multiple endings driven by flags and affinity, a check on a real Steam Deck, and more
-enemy types (the plan's ranged turret and mortar ideas).
+- **Crew side jobs** (30 checks):
+  - The crew stand beside the parked Crawler in every zone (not in fights), with
+    their own conversations in `crew.dlg`. Choices there move their affinity.
+  - **Juno, The Tern:** a new salt-flats zone with her mum's wrecked crawler and a
+    scrap-rat nest. Her mum's fuel governor is the perk: 20% less fuel burned.
+  - **Sable, Rook's Toll:** a new canyon zone, the Cut, with Rook's toll gate and a
+    loitering crew. You can pay (Sable -2), fight Rook (a shielded boss) and his
+    crew, or, at affinity 3, let Sable talk him down for 60 scrap. Fighting or
+    talking clears the road of ambushes for good.
+  - New stops appear on the map once a job tells you where to go. The journal marks
+    side jobs, and the Crew page lists perks.
+  - Dialogue can jump between files (`=> crew.dlg:juno`). The self-check now also
+    compiles every script and resolves those jumps.
+
+Still to do: more regions and zones, a bigger Crawler upgrade tree, multiple endings
+driven by flags and affinity, a check on a real Steam Deck, and more enemy types (the
+plan's ranged turret and mortar ideas).
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
   multiple endings driven by flags and affinity, settings/accessibility (remapping,

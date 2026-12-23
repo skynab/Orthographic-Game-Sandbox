@@ -138,6 +138,14 @@ func dismiss(character: String) -> void:
 	GameState.dismiss(StringName(character))
 
 
+func grant_perk(perk: String) -> void:
+	GameState.grant_perk(StringName(perk))
+
+
+func has_perk(perk: String) -> bool:
+	return GameState.has_perk(StringName(perk))
+
+
 func is_quest_done(quest: String) -> bool:
 	return GameState.is_quest_done(StringName(quest))
 

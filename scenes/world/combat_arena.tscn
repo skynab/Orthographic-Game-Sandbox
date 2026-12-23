@@ -201,6 +201,7 @@ position = Vector3(0, 0, 5)
 position = Vector3(0, 0, 10)
 rotation_degrees = Vector3(0, 90, 0)
 overworld_spawn = "rust_pit"
+show_crew = false
 
 [node name="Arrival" type="Marker3D" parent="."]
 position = Vector3(0, 0, 7.2)

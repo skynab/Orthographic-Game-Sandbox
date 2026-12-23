@@ -7,14 +7,27 @@ extends Node3D
 @export var display_name := "Somewhere"
 @export_file("*.tscn") var zone_scene := ""
 @export var zone_spawn := "arrival"
+## Only on the map once this flag is set (e.g. a side job told you where it is).
+@export var appear_flag := &""
 
 @onready var interactable: Interactable = $Interactable
 
 
 func _ready() -> void:
-	add_to_group("poi")
 	interactable.prompt = "Stop at %s" % display_name
 	interactable.interacted.connect(_on_interacted)
+	EventBus.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: _update_presence())
+	_update_presence()
+
+
+func _update_presence() -> void:
+	var present := appear_flag == &"" or GameState.is_flag_set(appear_flag)
+	visible = present
+	interactable.enabled = present
+	if present:
+		add_to_group("poi")
+	elif is_in_group("poi"):
+		remove_from_group("poi")
 
 
 func _on_interacted(_by: Node) -> void:

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sable_rook"
+title = "Rook's Toll"
+stages = PackedStringArray("Sable's old boss, Rook, runs a toll at the Cut, north of the old road. Go and see him.", "You paid Rook's toll. Sable hasn't let it go: settle it at the Cut.")
+done_text = "Rook's toll is gone from the Cut, and so are the ambushes on the road."

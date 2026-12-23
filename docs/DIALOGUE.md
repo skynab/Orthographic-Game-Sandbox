@@ -41,6 +41,7 @@ Ilse: Stand back. It sticks.
 | `... [if cond]` | At the end of a line or choice: only show it when `cond` is true. A menu whose choices are all hidden is skipped. |
 | `do expression` | Run something, e.g. `do set_flag("met_ilse")`. |
 | `=> name` | Jump to another section (it doesn't come back). `=> END` ends the conversation. |
+| `=> crew.dlg:juno` | Jump to a section in another file (relative to this file's folder, or a full `res://` path). `--self-check` reports jumps that go nowhere. |
 | `{expression}` | Inside text: replaced with its value, e.g. `You have {scrap} scrap.` |
 | `# comment` | A whole-line comment. |
 
@@ -65,12 +66,20 @@ Expressions are Godot expressions (`and`, `or`, `not`, `==`, `>=`, ...).
 | `upgrade_level("tank")`, `upgrade_cost("tank")`, `upgrade_maxed("tank")`, `upgrade_label("tank")`, `buy_upgrade("tank")` | Crawler upgrades (ids from `data/vehicle_parts`). `buy_upgrade` returns false if maxed or unaffordable. |
 | `start_quest("marten")`, `set_quest_stage("marten", 1)`, `complete_quest("marten")`, `quest_stage("marten")` | Jobs (ids from `data/quests`). The stage is -1 if not started. |
 | `in_crew("juno")`, `recruit("juno")` | The crew. |
+| `grant_perk("governor")`, `has_perk("governor")` | Lasting rewards from side jobs (listed in `GameState.PERKS`; the pause menu's Crew page shows them). |
 
 Everything is stored in the `GameState` autoload and saved with the game. To add
 more functions, add methods to `scripts/dialogue/dialogue_context.gd`.
 
 Functions with side effects can be conditions: `if buy_upgrade("tank")` buys it and
 takes the branch only if that worked.
+
+## Crew at the Crawler
+
+When you're out on foot, the crew stand beside the parked Crawler (`CrewCamp`).
+Talking to one starts the section named after their id in
+`data/dialogue/crew.dlg`. Someone who already has their own NPC in the level
+(Juno at her pump in Marrow Gate) stays there instead.
 
 ## Crew chatter
 

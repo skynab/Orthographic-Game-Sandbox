@@ -206,6 +206,7 @@ extras = Array[Vector2i]([Vector2i(0, 1)])
 position = Vector3(-4, 0, 11)
 rotation_degrees = Vector3(0, 90, 0)
 use_return_point = true
+show_crew = false
 
 [node name="Arrival" type="Marker3D" parent="."]
 position = Vector3(0, 0, 9)
