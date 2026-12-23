@@ -95,7 +95,7 @@ current bindings.
 ## Builds
 
 ```powershell
-& "C:\Users\Candace\Documents\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64_console.exe" --headless --path . --export-release "Windows Desktop" build/windows/Ashway.exe
+& "path\to\Godot_v4.6.2-stable_win64_console.exe" --headless --path . --export-release "Windows Desktop" build/windows/Ashway.exe
 ```
 
 Presets: **Windows Desktop** (`build/windows/Ashway.exe`) and **Linux (Steam Deck)**
