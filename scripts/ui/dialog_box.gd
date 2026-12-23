@@ -175,7 +175,10 @@ func _blip() -> void:
 func _select(index: int) -> void:
 	if _buttons.is_empty():
 		return
+	var moved := wrapi(index, 0, _buttons.size()) != _selected
 	_selected = wrapi(index, 0, _buttons.size())
+	if moved:
+		AudioManager.play_sfx(&"ui_move", -6.0, 1.0, 0.0)
 	for i in _buttons.size():
 		var chosen := i == _selected
 		_buttons[i].add_theme_color_override(&"font_color", DialogStyle.HIGHLIGHT if chosen else DialogStyle.DIM_TEXT)
@@ -188,6 +191,7 @@ func _confirm(index: int) -> void:
 		return
 	_clear_choices()
 	_lock()
+	AudioManager.play_sfx(&"ui_select", -4.0, 1.0, 0.0)
 	Dialogue.choose(index)
 
 

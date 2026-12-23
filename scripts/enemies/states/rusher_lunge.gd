@@ -20,6 +20,7 @@ func enter(msg: Dictionary) -> void:
 	enemy.face(_direction, 0.0, true)
 	enemy.super_armor = true
 	hitbox.begin()
+	AudioManager.play_sfx(&"lunge", -2.0)
 
 
 func exit() -> void:

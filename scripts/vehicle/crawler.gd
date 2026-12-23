@@ -72,6 +72,7 @@ var _dust_timer := 0.0
 var _reach_shape := SphereShape3D.new()
 var _stopped_time := 0.0
 var _repair_announced := false
+var _engine: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -80,6 +81,11 @@ func _ready() -> void:
 	add_to_group("spawn_target")
 	add_to_group("interactor")
 	heading = rotation.y
+	_engine = AudioStreamPlayer.new()
+	_engine.stream = AudioManager.engine_stream
+	_engine.volume_db = -18.0
+	add_child(_engine)
+	_engine.play()
 	# The press that closes a road-event conversation mustn't start it again.
 	EventBus.dialog_ended.connect(func(_id: StringName) -> void: _interact_block_until = _time + 0.25)
 
@@ -206,6 +212,7 @@ func _check_impacts(pushed: Vector3) -> void:
 		_impact_cooldown = 0.4
 		GameState.crawler_hull = maxf(GameState.crawler_hull - (worst - impact_threshold) * impact_damage, 0.0)
 		GameFeel.shake(clampf(worst * 0.4, 2.0, 7.0))
+		AudioManager.play_sfx(&"crash", 0.0)
 
 
 func _burn_fuel(ground: Dictionary, distance: float, delta: float) -> void:
@@ -267,6 +274,10 @@ func _update_focus() -> void:
 
 
 func _animate(ground: Dictionary, delta: float) -> void:
+	# Engine hum: pitch follows speed, volume follows throttle.
+	var load := clampf(absf(throttle), 0.0, 1.0)
+	_engine.pitch_scale = lerpf(_engine.pitch_scale, 0.7 + absf(forward_speed) / max_speed * 1.1 + load * 0.15, 1.0 - exp(-6.0 * delta))
+	_engine.volume_db = lerpf(_engine.volume_db, -20.0 + load * 6.0, 1.0 - exp(-6.0 * delta))
 	for wheel: Node3D in _wheels:
 		wheel.rotation.x -= forward_speed / 0.45 * delta
 	var lean := -steer * clampf(absf(forward_speed) / max_speed, 0.0, 1.0) * 0.08

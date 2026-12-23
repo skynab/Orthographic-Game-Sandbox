@@ -40,6 +40,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var hurtbox := hit.collider as Hurtbox
 	if hurtbox == null:
+		AudioManager.play_sfx(&"impact", -8.0)
 		queue_free()
 	elif hurtbox.receive(info):
 		queue_free()

@@ -69,6 +69,7 @@ func _process(_delta: float) -> void:
 
 func _show_title() -> void:
 	get_tree().paused = false
+	AudioManager.play_music(&"hub")
 	pause_menu.enabled = false
 	title_menu.open()
 

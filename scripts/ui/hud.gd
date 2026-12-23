@@ -36,6 +36,7 @@ func _ready() -> void:
 
 func _on_toast(text: String) -> void:
 	_toasts.append({"text": text, "time_left": TOAST_TIME})
+	AudioManager.play_sfx(&"toast", -8.0, 1.0, 0.0)
 	while _toasts.size() > MAX_TOASTS:
 		_toasts.pop_front()
 

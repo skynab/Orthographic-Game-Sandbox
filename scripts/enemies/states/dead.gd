@@ -7,6 +7,7 @@ extends EnemyState
 func enter(_msg: Dictionary) -> void:
 	enemy.super_armor = true
 	enemy.hide_telegraph()
+	AudioManager.play_sfx(&"enemy_die", -2.0)
 	enemy.hurtbox.set_deferred(&"monitorable", false)
 	enemy.set_deferred(&"collision_layer", 0)
 	enemy.set_deferred(&"collision_mask", Layers.WORLD)

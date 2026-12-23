@@ -58,6 +58,7 @@ func is_finished() -> bool:
 func _begin_wave() -> void:
 	wave += 1
 	phase = Phase.FIGHTING
+	AudioManager.play_sfx(&"wave_start", -3.0, 1.0, 0.0)
 	_announce("WAVE %d / %d" % [wave, waves.size()])
 	var counts := waves[wave - 1]
 	var points := _spawn_points_by_distance()
@@ -73,6 +74,7 @@ func _begin_wave() -> void:
 
 func _finish_wave() -> void:
 	wave_cleared.emit(wave)
+	AudioManager.play_sfx(&"wave_clear", -3.0, 1.0, 0.0)
 	if wave >= waves.size():
 		phase = Phase.FINISHED
 		_announce("ARENA CLEARED")

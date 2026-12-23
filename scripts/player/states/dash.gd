@@ -75,6 +75,7 @@ func enter(msg: Dictionary) -> void:
 
 	_ghost_timer = ghost_interval
 	_spawn_ghost()
+	AudioManager.play_sfx(&"dash", -2.0, 1.0 + 0.08 * (chain_count - 1))
 
 
 func exit() -> void:

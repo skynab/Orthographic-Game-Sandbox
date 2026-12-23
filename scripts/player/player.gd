@@ -197,6 +197,7 @@ func try_fire(direction: Vector3) -> bool:
 		return false
 	if ammo < 1.0:
 		last_dry_fire = input_buffer.time
+		AudioManager.play_sfx(&"dry_fire")
 		return false
 	ammo -= 1.0
 	_next_shot_time = input_buffer.time + fire_cooldown
@@ -208,6 +209,7 @@ func try_fire(direction: Vector3) -> bool:
 	shot.launch(origin, direction * shot_speed, info, Layers.WORLD | Layers.ENEMY_HURTBOX)
 	visual.scale = Vector3(1.1, 0.95, 0.85)
 	GameFeel.shake(1.0)
+	AudioManager.play_sfx(&"shot", -2.0)
 	return true
 
 
@@ -219,6 +221,7 @@ func use_medkit() -> void:
 	medkits -= 1
 	health.heal(medkit_heal)
 	GameFeel.flash(visual, Color(0.5, 1.0, 0.6, 0.7), 0.12)
+	AudioManager.play_sfx(&"heal")
 
 
 func add_medkit(count: int = 1) -> void:
@@ -233,6 +236,7 @@ func _on_hit(info: DamageInfo) -> void:
 	GameFeel.hitstop(0.08)
 	GameFeel.shake(4.0)
 	GameFeel.flash(visual, Color(1.0, 0.3, 0.3, 0.9), 0.08)
+	AudioManager.play_sfx(&"hurt")
 
 
 func _on_dialog_started(_id: StringName) -> void:
@@ -264,6 +268,7 @@ func _update_focus() -> void:
 func _on_died() -> void:
 	GameFeel.hitstop(0.15)
 	GameFeel.shake(6.0)
+	AudioManager.play_sfx(&"player_down", 0.0, 1.0, 0.0)
 	state_machine.transition_to(&"Dead")
 
 

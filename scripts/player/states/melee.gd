@@ -49,6 +49,7 @@ func physics_update(delta: float) -> void:
 		var push := _direction * (final_knockback if is_final else knockback)
 		var hits := player.melee_hitbox.strike(DamageInfo.create(damage[combo_index], push, player))
 		if hits > 0:
+			AudioManager.play_sfx(&"hit", 0.0, 0.85 if is_final else 1.0)
 			player.add_ammo(player.ammo_per_hit * hits)
 			GameFeel.hitstop(hitstop * (1.6 if is_final else 1.0))
 			GameFeel.shake(shake * (2.0 if is_final else 1.0))
@@ -78,3 +79,4 @@ func _start_swing() -> void:
 	player.slash.rotation.y = deg_to_rad([20.0, -20.0, 0.0][combo_index % 3])
 	player.melee_hitbox.begin()
 	player.visual.scale = Vector3(1.15, 0.9, 1.1)
+	AudioManager.play_sfx(&"swing", -3.0, 1.0 + 0.1 * combo_index)

@@ -44,7 +44,10 @@ func set_items(labels: PackedStringArray) -> void:
 func select(index: int) -> void:
 	if _buttons.is_empty():
 		return
+	var moved := wrapi(index, 0, _buttons.size()) != selected
 	selected = wrapi(index, 0, _buttons.size())
+	if moved and is_visible_in_tree():
+		AudioManager.play_sfx(&"ui_move", -6.0, 1.0, 0.0)
 	for i in _buttons.size():
 		var on := i == selected
 		_buttons[i].text = ("> " if on else "  ") + _labels[i]
@@ -73,4 +76,5 @@ func _pick(index: int) -> void:
 	if not active or Engine.get_process_frames() == _locked_frame:
 		return
 	lock()
+	AudioManager.play_sfx(&"ui_select", -4.0, 1.0, 0.0)
 	chosen.emit(index)

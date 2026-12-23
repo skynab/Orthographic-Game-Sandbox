@@ -5,6 +5,8 @@ extends Node3D
 ## then while you drive (sections named "crew_<id>_<n>" in the road dialogue,
 ## each played once).
 
+## Read by AudioManager on level load.
+@export var music_track := &"road"
 ## Read by PixelCamera on level load.
 @export var camera_pixels_per_unit := 12.0
 @export var camera_follow_speed := 5.0

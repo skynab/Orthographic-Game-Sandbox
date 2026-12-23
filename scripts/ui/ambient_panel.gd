@@ -35,6 +35,8 @@ func _on_line(line: Dictionary) -> void:
 	_hide_timer = 0.0
 	_panel.visible = true
 	var data: CharacterData = line.character
+	if data and data.portrait_style == CharacterData.PortraitStyle.RADIO:
+		AudioManager.play_sfx(&"radio", -4.0)
 	_portrait.character = data
 	_portrait.talking = true
 	_name_label.text = line.name

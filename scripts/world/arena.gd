@@ -4,6 +4,8 @@ extends Node3D
 ## is cleared) when the player presses interact. Clearing it the first time
 ## delivers the Depot's package.
 
+## Read by AudioManager on level load.
+@export var music_track := &"combat"
 @export var restart_delay := 1.5
 
 @onready var nav_region: NavigationRegion3D = $NavigationRegion3D

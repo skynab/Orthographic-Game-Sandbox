@@ -3,6 +3,8 @@ extends Node3D
 ## visit. Talk Tobin and Ilse into opening the gate; the Crawler is parked on the
 ## road beyond it. Juno, the mechanic, refuels and patches the Crawler.
 
+## Read by AudioManager on level load.
+@export var music_track := &"hub"
 @export_file("*.dlg") var dialogue_file := "res://data/dialogue/outpost.dlg"
 @export var radio_delay := 1.2
 

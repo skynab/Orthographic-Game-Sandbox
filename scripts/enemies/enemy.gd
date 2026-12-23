@@ -150,6 +150,8 @@ func _on_hit(info: DamageInfo) -> void:
 	if not health.is_dead() and not super_armor:
 		state_machine.transition_to(&"Stagger", {"info": info})
 	GameFeel.flash(visual, Color(1, 1, 1, 1), 0.07)
+	if not health.is_dead():
+		AudioManager.play_sfx(&"enemy_hurt", -2.0)
 
 
 func _on_died() -> void:
