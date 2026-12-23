@@ -146,7 +146,10 @@ func label(action: StringName, gamepad: bool) -> String:
 static func event_name(event: InputEvent) -> String:
 	if event is InputEventKey:
 		var code: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
-		var local := DisplayServer.keyboard_get_keycode_from_physical(code) if event.physical_keycode != KEY_NONE else code
+		# Name the key as it's labelled on this keyboard layout (not possible headless).
+		var local := code
+		if event.physical_keycode != KEY_NONE and DisplayServer.get_name() != "headless":
+			local = DisplayServer.keyboard_get_keycode_from_physical(code)
 		return OS.get_keycode_string(local)
 	if event is InputEventMouseButton:
 		match event.button_index:

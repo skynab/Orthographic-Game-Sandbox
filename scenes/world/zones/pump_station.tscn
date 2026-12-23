@@ -1,4 +1,6 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="brute_scene"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/swarmer.tscn" id="swarmer_scene"]
 
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e1"]
 [ext_resource type="Texture2D" path="res://assets/textures/ground_noise.tres" id="e2"]
@@ -627,6 +629,27 @@ start_idle = true
 
 [node name="Placed6" parent="Enemies" instance=ExtResource("e10")]
 position = Vector3(-3, 0, -13)
+start_idle = true
+
+[node name="Brute1" parent="Enemies" instance=ExtResource("brute_scene")]
+position = Vector3(12.5, 0, -8)
+rotation_degrees = Vector3(0, 90, 0)
+start_idle = true
+
+[node name="Swarmer1" parent="Enemies" instance=ExtResource("swarmer_scene")]
+position = Vector3(4, 0, 1)
+start_idle = true
+
+[node name="Swarmer2" parent="Enemies" instance=ExtResource("swarmer_scene")]
+position = Vector3(5, 0, 2)
+start_idle = true
+
+[node name="Swarmer3" parent="Enemies" instance=ExtResource("swarmer_scene")]
+position = Vector3(3.5, 0, 2.5)
+start_idle = true
+
+[node name="Swarmer4" parent="Enemies" instance=ExtResource("swarmer_scene")]
+position = Vector3(5.5, 0, 0.5)
 start_idle = true
 
 [node name="SumpEngine" parent="Enemies" instance=ExtResource("e12")]

@@ -13,6 +13,11 @@ enum Phase { WAITING, FIGHTING, FINISHED, STOPPED }
 @export var gunner_scene: PackedScene
 ## One entry per wave: x = rushers, y = gunners.
 @export var waves: Array[Vector2i] = [Vector2i(3, 0), Vector2i(2, 2), Vector2i(4, 3)]
+@export var brute_scene: PackedScene
+@export var swarmer_scene: PackedScene
+## Per wave, same order as `waves`: x = brutes, y = swarm packs (4 each).
+@export var extras: Array[Vector2i] = []
+const SWARM_SIZE := 4
 @export var start_delay := 1.5
 @export var between_waves := 2.0
 ## Shown when the last wave falls.
@@ -73,6 +78,17 @@ func _begin_wave() -> void:
 	for i in counts.y:
 		_spawn(gunner_scene, points[index % points.size()], index)
 		index += 1
+	var more := extras[wave - 1] if wave - 1 < extras.size() else Vector2i.ZERO
+	for i in more.x:
+		if brute_scene:
+			_spawn(brute_scene, points[index % points.size()], index)
+			index += 1
+	for pack in more.y:
+		var point := points[index % points.size()]
+		index += 1
+		for k in SWARM_SIZE:
+			if swarmer_scene:
+				_spawn(swarmer_scene, point, k + 1)
 	wave_started.emit(wave, waves.size())
 
 
@@ -93,7 +109,7 @@ func _spawn(scene: PackedScene, point: Node3D, index: int) -> void:
 	var enemy := scene.instantiate() as Enemy
 	enemy_parent.add_child(enemy)
 	# Spread enemies that share a point.
-	var ring := Vector3(cos(index * 2.4), 0.0, sin(index * 2.4)) * (0.0 if index < 1 else 1.2)
+	var ring := Vector3(cos(index * 2.4), 0.0, sin(index * 2.4)) * (0.0 if index < 1 else 1.4)
 	enemy.global_position = point.global_position + ring
 	enemy.reset_physics_interpolation()
 	enemy.defeated.connect(_on_enemy_defeated)

@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
 	if hurtbox == null:
 		AudioManager.play_sfx(&"impact", -8.0)
 		queue_free()
-	elif hurtbox.receive(info):
+	elif hurtbox.receive(info) or hurtbox.last_blocked:
 		queue_free()
 	else:
 		_exclude.append(hit.rid)

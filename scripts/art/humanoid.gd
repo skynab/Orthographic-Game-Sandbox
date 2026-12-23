@@ -19,7 +19,11 @@ enum Hat { NONE, BRIM, CAP, HOOD, GOGGLES, HEADSET, BEANIE }
 @export var scarf := false
 @export var backpack := false
 @export var rifle := false
+@export var shield := false
+@export var hammer := false
 
+## Shield raised in front (when the model has one).
+var guarding := false
 ## 0 = arm down, 1 = right arm thrust forward (melee).
 var attack_pose := 0.0
 ## Right arm held out forward (gun).
@@ -78,6 +82,12 @@ func rebuild() -> void:
 		ToonMaterials.box(_torso, Vector3(0.4, 0.12, 0.22), Vector3(0, 1.46, 0.25), Color(0.3, 0.33, 0.28))  # bedroll
 	if rifle:
 		ToonMaterials.box(_arms[1], Vector3(0.08, 0.1, 0.8), Vector3(0, -0.5, -0.3), Color(0.24, 0.22, 0.25))
+	if shield:
+		ToonMaterials.box(_arms[0], Vector3(0.62, 0.86, 0.1), Vector3(0.12, -0.38, -0.2), Color(0.46, 0.42, 0.36))
+		ToonMaterials.box(_arms[0], Vector3(0.66, 0.08, 0.12), Vector3(0.12, -0.05, -0.2), Color(0.62, 0.36, 0.22))
+	if hammer:
+		ToonMaterials.box(_arms[1], Vector3(0.08, 0.08, 0.9), Vector3(0, -0.52, -0.35), Color(0.36, 0.26, 0.18))
+		ToonMaterials.box(_arms[1], Vector3(0.36, 0.3, 0.3), Vector3(0, -0.52, -0.85), Color(0.3, 0.29, 0.32))
 
 
 func _build_hat(head: Node3D) -> void:
@@ -112,7 +122,10 @@ func _physics_process(delta: float) -> void:
 	var swing := sin(_phase) * 0.75 * stride
 	_legs[0].rotation.x = swing
 	_legs[1].rotation.x = -swing
-	_arms[0].rotation.x = -swing * 0.8
+	var left_arm := -swing * 0.8
+	if shield and guarding:
+		left_arm = 1.25
+	_arms[0].rotation.x = lerp_angle(_arms[0].rotation.x, left_arm, 1.0 - exp(-18.0 * delta))
 	var right_arm := swing * 0.8
 	if aiming:
 		right_arm = 1.5

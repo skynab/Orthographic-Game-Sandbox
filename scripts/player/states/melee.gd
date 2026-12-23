@@ -49,7 +49,9 @@ func physics_update(delta: float) -> void:
 	if live:
 		var is_final := combo_index == damage.size() - 1
 		var push := _direction * (final_knockback if is_final else knockback)
-		var hits := player.melee_hitbox.strike(DamageInfo.create(damage[combo_index], push, player))
+		var info := DamageInfo.create(damage[combo_index], push, player)
+		info.heavy = is_final
+		var hits := player.melee_hitbox.strike(info)
 		if hits > 0:
 			AudioManager.play_sfx(&"hit", 0.0, 0.85 if is_final else 1.0)
 			player.add_ammo(player.ammo_per_hit * hits)

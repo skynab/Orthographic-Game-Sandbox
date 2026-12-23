@@ -1,4 +1,6 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="brute_scene"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/swarmer.tscn" id="swarmer_scene"]
 
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e1"]
 [ext_resource type="Texture2D" path="res://assets/textures/ground_noise.tres" id="e2"]
@@ -196,6 +198,9 @@ allow_rematch = false
 start_delay = 1.2
 enemy_parent = NodePath("../Enemies")
 spawn_points = NodePath("../SpawnPoints")
+brute_scene = ExtResource("brute_scene")
+swarmer_scene = ExtResource("swarmer_scene")
+extras = Array[Vector2i]([Vector2i(0, 1)])
 
 [node name="ParkedCrawler" parent="." instance=ExtResource("e8")]
 position = Vector3(-4, 0, 11)

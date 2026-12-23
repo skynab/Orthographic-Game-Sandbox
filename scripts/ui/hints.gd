@@ -15,6 +15,7 @@ const TEXT := {
 	&"drive": "{accelerate} / {brake}: throttle and brake   {steer_left} / {steer_right}: steer   {handbrake}: handbrake",
 	&"stop": "Slow down near a stop and press {interact} to get out",
 	&"pause": "{pause}: pause menu, journal, options and saving",
+	&"shield": "Shielded: hit it from behind, or break the guard with a combo finisher",
 }
 const NAME_RE := "\\{([a-z_]+)\\}"
 
@@ -64,11 +65,17 @@ func _check_triggers() -> void:
 			show_hint(&"move")
 		if player.health.health <= 2 and player.medkits > 0:
 			show_hint(&"heal")
+		var near_enemy := false
+		var near_shield := false
 		for node in get_tree().get_nodes_in_group("enemy"):
 			var enemy := node as Enemy
 			if enemy and enemy.is_awake() and enemy.global_position.distance_to(player.global_position) < 12.0:
-				show_hint(&"fight")
-				break
+				near_enemy = true
+				near_shield = near_shield or enemy.guard_arc_degrees > 0.0
+		if near_enemy:
+			show_hint(&"fight")
+		if near_shield and current == &"":
+			show_hint(&"shield")
 		if GameState.is_flag_set(_flag(&"move")) and _clock > 25.0:
 			show_hint(&"pause")
 	if crawler:

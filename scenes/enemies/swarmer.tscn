@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/art/scrap_hound.gd" id="e2"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="e3"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="e4"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="e5"]
+[ext_resource type="Script" path="res://scripts/components/state_machine.gd" id="e6"]
+[ext_resource type="Script" path="res://scripts/enemies/states/spawn.gd" id="e7"]
+[ext_resource type="Script" path="res://scripts/enemies/states/idle.gd" id="e8"]
+[ext_resource type="Script" path="res://scripts/enemies/states/chase.gd" id="e9"]
+[ext_resource type="Script" path="res://scripts/enemies/states/telegraph.gd" id="e10"]
+[ext_resource type="Script" path="res://scripts/enemies/states/rusher_lunge.gd" id="e11"]
+[ext_resource type="Script" path="res://scripts/enemies/states/recover.gd" id="e12"]
+[ext_resource type="Script" path="res://scripts/enemies/states/stagger.gd" id="e13"]
+[ext_resource type="Script" path="res://scripts/enemies/states/dead.gd" id="e14"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+radius = 0.26
+height = 0.6
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_2"]
+radius = 0.45
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_3"]
+radius = 0.34
+height = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
+shading_mode = 0
+albedo_color = Color(1, 0.6, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+material = SubResource("StandardMaterial3D_4")
+size = Vector3(1, 0.02, 1)
+
+[node name="Swarmer" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("e1")
+move_speed = 6.0
+acceleration = 40.0
+turn_speed = 14.0
+attack_range = 2.4
+eye_height = 0.4
+knockback_scale = 1.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.3, 0)
+shape = SubResource("CapsuleShape3D_1")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" type="Node3D" parent="Visual"]
+script = ExtResource("e2")
+scale = Vector3(0.5, 0.5, 0.5)
+hide_color = Color(0.7, 0.42, 0.24, 1)
+plate_color = Color(0.42, 0.3, 0.24, 1)
+eye_color = Color(1, 0.9, 0.3, 1)
+
+[node name="Hitbox" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("e3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox"]
+position = Vector3(0, 0.3, 0)
+shape = SubResource("SphereShape3D_2")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("e4")
+max_health = 1
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("e5")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+position = Vector3(0, 0.35, 0)
+shape = SubResource("CapsuleShape3D_3")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.6
+radius = 0.26
+
+[node name="Telegraph" type="Node3D" parent="."]
+position = Vector3(0, 0.03, 0)
+
+[node name="Strip" type="MeshInstance3D" parent="Telegraph"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_5")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("e6")
+initial_state = NodePath("Spawn")
+
+[node name="Spawn" type="Node" parent="StateMachine"]
+script = ExtResource("e7")
+duration = 0.4
+depth = 0.7
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("e8")
+notice_range = 9.0
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("e9")
+
+[node name="Telegraph" type="Node" parent="StateMachine"]
+script = ExtResource("e10")
+duration = 0.28
+marker_length = 1.7
+marker_width = 0.4
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("e11")
+speed = 11.0
+duration = 0.15
+damage = 1
+knockback = 4.0
+
+[node name="Recover" type="Node" parent="StateMachine"]
+script = ExtResource("e12")
+duration = 0.45
+
+[node name="Stagger" type="Node" parent="StateMachine"]
+script = ExtResource("e13")
+duration = 0.18
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("e14")
+duration = 0.15

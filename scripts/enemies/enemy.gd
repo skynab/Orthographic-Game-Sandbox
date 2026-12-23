@@ -27,6 +27,12 @@ signal defeated(enemy: Enemy)
 ## Shown on the HUD's boss bar when this enemy is in group "boss".
 @export var display_name := ""
 
+@export_group("Guard")
+## Hits from within this arc in front are blocked (0 = no shield). Heavy hits
+## (combo finishers) break the guard instead; it's also down while recovering.
+@export var guard_arc_degrees := 0.0
+@export var guard_break_time := 1.6
+
 @export_group("Reactions")
 ## Scales knockback from hits (heavier enemies: lower).
 @export var knockback_scale := 1.0
@@ -46,8 +52,13 @@ var super_armor := false
 var is_invulnerable := false
 var facing := Vector3.FORWARD
 
+## Whether the shield is up right now (only meaningful with a guard arc).
+var guard_up := false
+
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _repath_timer := 0.0
+var _clock := 0.0
+var _guard_broken_until := 0.0
 
 
 func _ready() -> void:
@@ -61,9 +72,16 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_clock += delta
 	if not is_instance_valid(target):
 		target = get_tree().get_first_node_in_group("player") as Node3D
 	state_machine.physics_update(delta)
+	if guard_arc_degrees > 0.0:
+		var state := state_machine.current_name()
+		guard_up = _clock >= _guard_broken_until and state not in [&"Recover", &"Stagger", &"Dead"]
+		var model := visual.get_node_or_null("Model")
+		if model is Humanoid:
+			model.guarding = guard_up
 	if is_on_floor():
 		velocity.y = 0.0
 	else:
@@ -173,6 +191,27 @@ func set_windup(amount: float) -> void:
 		model.jaw_open = amount
 	elif model is Humanoid:
 		model.aiming = amount > 0.0
+
+
+## Called by the Hurtbox before damage: true if the shield stops this hit.
+func blocks_hit(info: DamageInfo) -> bool:
+	if guard_arc_degrees <= 0.0 or not guard_up or not info.source is Node3D:
+		return false
+	var to_source := (info.source as Node3D).global_position - global_position
+	to_source.y = 0.0
+	if to_source.length() < 0.01 or rad_to_deg(facing.angle_to(to_source.normalized())) > guard_arc_degrees / 2.0:
+		return false
+	if info.heavy:
+		_guard_broken_until = _clock + guard_break_time
+		AudioManager.play_sfx(&"clank", 2.0, 0.7)
+		GameFeel.shake(2.5)
+		return false  # the finisher lands, and the guard drops
+	AudioManager.play_sfx(&"clank")
+	GameFeel.flash(visual, Color(1.0, 0.75, 0.35, 0.8), 0.05)
+	var attacker := info.source as CharacterBody3D
+	if attacker and attacker.is_in_group("player"):
+		attacker.velocity += to_source.normalized() * 4.0
+	return true
 
 
 func _on_hit(info: DamageInfo) -> void:
