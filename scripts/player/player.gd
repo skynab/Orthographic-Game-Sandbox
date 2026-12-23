@@ -72,6 +72,8 @@ var _reach_shape := SphereShape3D.new()
 func _ready() -> void:
 	add_to_group("player")
 	add_to_group("camera_target")
+	add_to_group("spawn_target")
+	add_to_group("interactor")
 	aim_line.visible = false
 	slash.visible = false
 	ammo = max_ammo
@@ -94,6 +96,14 @@ func _physics_process(delta: float) -> void:
 	# Blink during mercy invulnerability.
 	var blinking := health.is_invulnerable() and not health.is_dead()
 	visual.visible = not blinking or fmod(input_buffer.time, 0.12) < 0.07
+
+
+## Called by SceneLoader when arriving at a SpawnPoint: stand there facing its -Z.
+func arrive_at(xform: Transform3D) -> void:
+	global_position = xform.origin
+	velocity = Vector3.ZERO
+	face(-xform.basis.z, 0.0, true)
+	reset_physics_interpolation()
 
 
 func try_dash() -> bool:

@@ -31,10 +31,14 @@ var _focus := Vector3.ZERO
 var _look_ahead := Vector3.ZERO
 var _has_focus := false
 var _shake := 0.0
+var _default_pixels_per_unit := 0.0
+var _default_follow_speed := 0.0
 
 
 func _ready() -> void:
 	add_to_group("pixel_camera")
+	_default_pixels_per_unit = pixels_per_unit
+	_default_follow_speed = follow_speed
 	projection = PROJECTION_ORTHOGONAL
 	# Positioned every rendered frame in _process, so it must not be interpolated.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -56,10 +60,17 @@ func add_shake(pixels: float) -> void:
 	_shake = maxf(_shake, pixels)
 
 
-func _on_level_changed(_level: Node) -> void:
+## A level can set `camera_pixels_per_unit` / `camera_follow_speed` on its root
+## (the overworld zooms out to map scale); otherwise the defaults come back.
+func _on_level_changed(level: Node) -> void:
 	target = null
 	_has_focus = false
 	_shake = 0.0
+	var ppu: Variant = level.get(&"camera_pixels_per_unit") if level else null
+	pixels_per_unit = float(ppu) if ppu is float or ppu is int else _default_pixels_per_unit
+	var follow: Variant = level.get(&"camera_follow_speed") if level else null
+	follow_speed = float(follow) if follow is float or follow is int else _default_follow_speed
+	_update_size()
 
 
 ## Root-viewport position (e.g. InputMode.mouse_position) -> the point on the

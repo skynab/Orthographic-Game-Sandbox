@@ -1,0 +1,42 @@
+# Road chatter and roadside events on the overworld. Syntax: docs/DIALOGUE.md
+
+~ leaving_gate
+Dispatch: You're through Marrow Gate. Good work, courier.
+Dispatch: The drop is at Rust Pit, north-east along the road. Scrappers have been squatting there.
+Dispatch: Keep to the road where you can. Sand drinks fuel.
+
+~ near_pit
+Dispatch: That's Rust Pit ahead. Clear out the scrappers and the drop is yours.
+
+~ low_fuel
+Dispatch: Your fuel's getting low, courier. Juno at Marrow Gate can fill you up.
+
+~ out_of_fuel
+Dispatch: Running on fumes? Then crawl. Marrow Gate has fuel, and wrecks sometimes do.
+
+~ wreck
+if has_flag("wreck_looted") and (has_flag("marten_note") or not has_flag("promised_marten"))
+	The wreck has been picked clean. Some of that was you.
+	=> END
+A green truck lies on its side in the ditch. Its brake lines have melted to slag.
+if has_flag("promised_marten") and not has_flag("marten_note")
+	Green truck. Bad brakes. Ilse's brother drove one just like it.
+=> wreck_menu
+
+~ wreck_menu
+- Siphon the tank. [if not has_flag("wreck_looted")]
+	You fill two cans before the tank coughs dry.
+	do give_fuel(30)
+	do set_flag("wreck_looted")
+	=> wreck_menu
+- Strip it for parts. [if not has_flag("wreck_looted")]
+	Wiring, a radiator cap and a decent wrench. About fifteen scrap.
+	do give_scrap(15)
+	do set_flag("wreck_looted")
+	=> wreck_menu
+- Look for the driver. [if has_flag("promised_marten") and not has_flag("marten_note")]
+	Nobody inside. Boot prints lead off toward the hills.
+	A note is wedged behind the visor: "Brakes gone. Walking to the pump station. Tell Ilse I'm fine. M."
+	do set_flag("marten_note")
+	=> wreck_menu
+- Drive on.

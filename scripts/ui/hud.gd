@@ -1,6 +1,8 @@
 extends Control
-## Health pips, ammo bar, med-kits, wave counter and announcements, drawn directly
-## in the 640x360 canvas. Polls the player and wave director each frame.
+## Drawn directly in the 640x360 canvas, polling the scene each frame:
+## - on foot: health pips, ammo bar, med-kits; wave counter and announcements
+## - driving: fuel and hull gauges, speed and ground type, warnings, and labels
+##   for the overworld's stops (pointing from the screen edge when off-screen)
 
 const HEALTH_COLOR := Color(0.92, 0.32, 0.3)
 const AMMO_COLOR := Color(1.0, 0.86, 0.4)
@@ -8,6 +10,11 @@ const KIT_COLOR := Color(0.45, 0.9, 0.55)
 const EMPTY_COLOR := Color(0.16, 0.14, 0.2)
 const BORDER_COLOR := Color(0.05, 0.04, 0.08)
 const BANNER_TIME := 2.2
+const FUEL_COLOR := Color(1.0, 0.72, 0.3)
+const HULL_COLOR := Color(0.66, 0.74, 0.82)
+const STOP_COLOR := Color(1.0, 0.95, 0.8)
+## Keep stop markers this far inside the screen edge.
+const EDGE_MARGIN := 18.0
 
 var _font: Font
 var _banner_text := ""
@@ -40,6 +47,11 @@ func _draw() -> void:
 		if player.health.is_dead():
 			_draw_centered("YOU DIED", 172.0, 24, HEALTH_COLOR)
 
+	var crawler := get_tree().get_first_node_in_group("crawler") as Crawler
+	if crawler:
+		_draw_crawler(crawler)
+		_draw_stops()
+
 	var director := get_tree().get_first_node_in_group("wave_director") as WaveDirector
 	if director:
 		if director.wave > 0:
@@ -48,6 +60,74 @@ func _draw() -> void:
 			_draw_centered(_banner_text, 120.0, 20, Color(1, 0.95, 0.85))
 		if director.is_finished():
 			_draw_centered("Press E / B to fight again", 145.0, 10, Color(1, 1, 1, 0.85))
+
+
+func _draw_crawler(crawler: Crawler) -> void:
+	var blink := fmod(Time.get_ticks_msec() / 1000.0, 0.6) < 0.35
+	var fuel := GameState.crawler_fuel / GameState.crawler_max_fuel
+	var hull := GameState.crawler_hull / GameState.crawler_max_hull
+	_draw_gauge("FUEL", Vector2(8, 8), fuel, FUEL_COLOR, fuel < 0.25 and blink)
+	_draw_gauge("HULL", Vector2(8, 20), hull, HULL_COLOR, hull < 0.25 and blink)
+	var ground: String = Terrain.get_params(crawler.terrain).name
+	draw_string(_font, Vector2(8, 42), "%d km/h  %s" % [roundi(crawler.speed() * 3.6), ground],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 1, 1, 0.85))
+	if GameState.crawler_fuel <= 0.0:
+		_draw_centered("OUT OF FUEL", 60.0, 12, HEALTH_COLOR if blink else FUEL_COLOR)
+	elif GameState.crawler_hull <= 0.0:
+		_draw_centered("HULL WRECKED", 60.0, 12, HEALTH_COLOR if blink else HULL_COLOR)
+
+
+func _draw_gauge(label: String, at: Vector2, fraction: float, color: Color, warn: bool) -> void:
+	draw_string(_font, at + Vector2(0, 7), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 1, 1, 0.8))
+	var bar := Rect2(at + Vector2(28, 0), Vector2(90, 7))
+	draw_rect(bar.grow(1), HEALTH_COLOR if warn else BORDER_COLOR)
+	draw_rect(bar, EMPTY_COLOR)
+	draw_rect(Rect2(bar.position, Vector2(roundf(bar.size.x * clampf(fraction, 0.0, 1.0)), bar.size.y)), color)
+
+
+## Names over the overworld's stops; off-screen ones get a pointer at the edge.
+func _draw_stops() -> void:
+	var cam := get_tree().get_first_node_in_group("pixel_camera") as PixelCamera
+	var view := cam.get_viewport().get_parent() as PixelView if cam else null
+	if cam == null or view == null:
+		return
+	var crawler := get_tree().get_first_node_in_group("crawler") as Node3D
+	var bounds := Rect2(Vector2.ZERO, size).grow(-EDGE_MARGIN)
+	for node in get_tree().get_nodes_in_group("poi"):
+		var stop := node as PointOfInterest
+		var at := cam.unproject_position(stop.global_position + Vector3.UP * 5.0) + view.global_position
+		if bounds.has_point(at):
+			_draw_label(stop.display_name, at, STOP_COLOR)
+			continue
+		var center := bounds.get_center()
+		var direction := (at - center).normalized()
+		var edge := _edge_point(bounds, center, direction)
+		var distance := roundi(crawler.global_position.distance_to(stop.global_position)) if crawler else 0
+		_draw_arrow(edge, direction)
+		var text := "%s %dm" % [stop.display_name, distance]
+		var text_size := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
+		var label_at := (edge - direction * 14.0).clamp(bounds.position + text_size / 2.0, bounds.end - text_size / 2.0)
+		_draw_label(text, label_at, STOP_COLOR, 8)
+
+
+func _edge_point(bounds: Rect2, from: Vector2, direction: Vector2) -> Vector2:
+	var half := bounds.size / 2.0
+	var tx := half.x / absf(direction.x) if absf(direction.x) > 0.001 else INF
+	var tz := half.y / absf(direction.y) if absf(direction.y) > 0.001 else INF
+	return from + direction * minf(tx, tz)
+
+
+func _draw_arrow(tip: Vector2, direction: Vector2) -> void:
+	var side := Vector2(-direction.y, direction.x)
+	var points := PackedVector2Array([tip, tip - direction * 8.0 + side * 4.0, tip - direction * 8.0 - side * 4.0])
+	draw_colored_polygon(points, STOP_COLOR)
+
+
+func _draw_label(text: String, center: Vector2, color: Color, font_size: int = 9) -> void:
+	var text_size := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var pos := (center - Vector2(text_size.x / 2.0, -text_size.y / 4.0)).round()
+	draw_string(_font, pos + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, BORDER_COLOR)
+	draw_string(_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
 
 func _draw_health(player: Player) -> void:

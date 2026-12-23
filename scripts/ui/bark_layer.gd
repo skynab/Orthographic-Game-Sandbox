@@ -47,8 +47,10 @@ func _draw() -> void:
 		return
 	var view := cam.get_viewport().get_parent() as PixelView
 	var offset := view.global_position if view else Vector2.ZERO
-	var player := get_tree().get_first_node_in_group("player") as Player
-	var focused: Interactable = player.focused_interactable if player and not Dialogue.is_active else null
+	var interactor := get_tree().get_first_node_in_group("interactor")
+	var focused: Interactable = null
+	if interactor and not Dialogue.is_active and not SceneLoader.is_traveling:
+		focused = interactor.get(&"focused_interactable") as Interactable
 
 	for bark in _barks:
 		var target: Node3D = bark.target

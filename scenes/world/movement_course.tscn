@@ -2,6 +2,8 @@
 
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="1_toon"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/vehicle/parked_crawler.tscn" id="20_parked"]
+[ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="21_spawn"]
 
 [sub_resource type="Environment" id="Environment_course"]
 background_mode = 1
@@ -363,3 +365,14 @@ material = SubResource("ShaderMaterial_platform")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector3(0, 0, 6)
+
+[node name="ParkedCrawler" parent="." instance=ExtResource("20_parked")]
+position = Vector3(-18, 0, 15.5)
+rotation_degrees = Vector3(0, 90, 0)
+overworld_spawn = "test_track"
+
+[node name="Arrival" type="Marker3D" parent="."]
+position = Vector3(-13.5, 0, 15.5)
+rotation_degrees = Vector3(0, -90, 0)
+script = ExtResource("21_spawn")
+id = "arrival"

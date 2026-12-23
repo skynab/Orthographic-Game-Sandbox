@@ -3,7 +3,8 @@ extends Area3D
 ## Something the player can use with the interact button. The player picks the
 ## nearest one in reach and the BarkLayer shows "[E] <prompt>" above it.
 
-signal interacted(player: Player)
+## `by` is whoever used it: the Player, or the Crawler on the overworld.
+signal interacted(by: Node)
 
 @export var prompt := "Talk"
 ## Where the prompt floats, above this node's origin.
@@ -18,9 +19,9 @@ func _ready() -> void:
 	collision_mask = 0
 
 
-func interact(player: Player) -> void:
+func interact(by: Node) -> void:
 	if enabled:
-		interacted.emit(player)
+		interacted.emit(by)
 
 
 func prompt_position() -> Vector3:

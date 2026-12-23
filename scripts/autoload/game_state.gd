@@ -1,7 +1,7 @@
 extends Node
 ## Everything that must survive a scene change or a save/load lives here:
-## story flags, scrap (money), items and how each character feels about you.
-## Crew roster and the Crawler come in Phase 5.
+## story flags, scrap (money), items, how each character feels about you, and
+## the Crawler's fuel and hull. The crew roster comes in Phase 5.
 
 var flags: Dictionary = {}
 var scrap := 0
@@ -9,6 +9,11 @@ var scrap := 0
 var items: Dictionary = {}
 ## character id -> int
 var affinity: Dictionary = {}
+
+var crawler_max_fuel := 100.0
+var crawler_fuel := 100.0
+var crawler_max_hull := 100.0
+var crawler_hull := 100.0
 
 
 func set_flag(flag: StringName, value: Variant = true) -> void:
@@ -76,11 +81,23 @@ func add_affinity(character: StringName, amount: int) -> void:
 	affinity[character] = get_affinity(character) + amount
 
 
+func refuel_crawler(amount: float = INF) -> void:
+	crawler_fuel = minf(crawler_fuel + amount, crawler_max_fuel)
+
+
+func repair_crawler(amount: float = INF) -> void:
+	crawler_hull = minf(crawler_hull + amount, crawler_max_hull)
+
+
 func reset() -> void:
 	flags.clear()
 	items.clear()
 	affinity.clear()
 	scrap = 0
+	crawler_max_fuel = 100.0
+	crawler_fuel = crawler_max_fuel
+	crawler_max_hull = 100.0
+	crawler_hull = crawler_max_hull
 
 
 func to_dict() -> Dictionary:
@@ -89,6 +106,10 @@ func to_dict() -> Dictionary:
 		"scrap": scrap,
 		"items": items.duplicate(true),
 		"affinity": affinity.duplicate(true),
+		"crawler": {
+			"fuel": crawler_fuel, "max_fuel": crawler_max_fuel,
+			"hull": crawler_hull, "max_hull": crawler_max_hull,
+		},
 	}
 
 
@@ -104,3 +125,8 @@ func from_dict(data: Dictionary) -> void:
 	var saved_affinity: Dictionary = data.get("affinity", {})
 	for key in saved_affinity:
 		affinity[StringName(key)] = int(saved_affinity[key])
+	var crawler: Dictionary = data.get("crawler", {})
+	crawler_max_fuel = float(crawler.get("max_fuel", crawler_max_fuel))
+	crawler_fuel = float(crawler.get("fuel", crawler_max_fuel))
+	crawler_max_hull = float(crawler.get("max_hull", crawler_max_hull))
+	crawler_hull = float(crawler.get("hull", crawler_max_hull))

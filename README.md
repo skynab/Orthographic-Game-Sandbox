@@ -6,16 +6,23 @@ in Godot 4.6. The full plan is in [docs/GAME_PLAN.md](docs/GAME_PLAN.md).
 
 ## Running it
 
-Open `project.godot` in Godot 4.6 (Forward+ renderer) and press **F5**. It starts in
-the **Marrow Gate outpost**. The Depot radios in, and you need to get through the
-gate. Talk to Tobin the trader (at his stall) and Ilse the warden (by the gate); how
-you handle them decides how it opens. The road beyond leads to the **combat arena**:
-three waves of enemies. Clear them and press E / B to go again; die and the arena
-restarts.
+Open `project.godot` in Godot 4.6 (Forward+ renderer) and press **F5**.
 
-**F2** cycles test levels: the outpost, the arena, the movement course (slalom,
-chicane, weave field, a ruler with a stripe every metre), and the original render
-test room.
+1. **The outpost.** You start in the **Marrow Gate outpost**. The Depot radios in,
+   and your Crawler is parked on the road beyond a locked gate. Talk to Tobin the
+   trader (at his stall) and Ilse the warden (by the gate); how you handle them
+   decides how it opens. Juno at the pump house refuels and patches the Crawler.
+2. **The overworld.** Walk through the gate and press E at the Crawler to drive out.
+   Drive up slowly to a stop and press E to get out:
+   - **Rust Pit:** the combat arena. Three waves; clear them and press E / B to go
+     again, die and it restarts.
+   - **Old Test Track:** the movement course.
+   - **Marrow Gate:** back to the outpost.
+3. **On the road.** Watch fuel and hull; sand drinks fuel, and rubble and rocks dent
+   the hull. There's a wrecked green truck by the road worth stopping for.
+
+**F2** cycles levels: the outpost, the overworld, the arena, the movement course,
+and the original render test room. **F3** shows a debug readout.
 
 | Action | Keyboard + mouse | Gamepad |
 |---|---|---|
@@ -27,7 +34,12 @@ test room.
 | Talk / interact | E | B |
 | Next line / pick a choice | E, Space, Enter or click; W/S or arrows to choose | A or B; stick or D-pad to choose |
 | Restart a cleared arena | E | B |
-| Next test level (debug) | F2 | |
+| Drive: throttle / brake and reverse | W / S (or arrows) | RT / LT |
+| Steer | A / D (or arrows) | Left stick |
+| Handbrake (slide) | Space | A |
+| Get out at a stop / investigate | E (when slow) | B |
+| Next level (debug) | F2 | |
+| Debug readout | F3 | |
 | Toggle pixel snap (debug) | F1 | |
 
 **How the fight works:**
@@ -56,7 +68,12 @@ Everything is an exported value in the inspector:
   and retreat range), `HealthComponent`, and the states (`Telegraph` wind-up length,
   `Attack`, `Recover` window).
 - **Waves:** `WaveDirector` in `scenes/world/combat_arena.tscn`.
-- **Camera:** follow, lead and shake on `PixelCamera` in `scenes/main.tscn`.
+- **Crawler** (`scenes/vehicle/crawler.tscn`): speed, acceleration, steering, grip,
+  handbrake, fuel use and impact damage. Ground types are in
+  `scripts/vehicle/terrain.gd`.
+- **Camera:** follow, lead and shake on `PixelCamera` in `scenes/main.tscn`. A level
+  can override the scale and follow speed with `camera_pixels_per_unit` /
+  `camera_follow_speed` on its root (the overworld does).
 
 ## How it's put together
 
@@ -88,3 +105,10 @@ Everything is an exported value in the inspector:
   - The `Dialogue` autoload runs modal and ambient conversations, and the UI listens
     to it (`DialogBox`, `AmbientPanel`, `BarkLayer`).
   - NPCs (`scripts/world/npc.gd`) start conversations through an `Interactable`.
+- **Travel** (`scripts/world/`, `scripts/vehicle/`):
+  - `SceneLoader.travel(path, spawn_id)` fades out, swaps the level, and places the
+    player or Crawler at the `SpawnPoint` with that id.
+  - Overworld stops are `PointOfInterest` nodes. `ChatterTrigger` areas play radio
+    chatter once, and a `TalkSpot` is a conversation attached to a thing (the wreck).
+  - The `Crawler` drives on `TerrainZone` areas, and a `ParkedCrawler` in each zone
+    takes you back to the overworld.

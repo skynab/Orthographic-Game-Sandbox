@@ -7,3 +7,4 @@ const ENEMY := 4
 const PLAYER_HURTBOX := 8
 const ENEMY_HURTBOX := 16
 const INTERACTABLE := 32
+const TERRAIN := 64

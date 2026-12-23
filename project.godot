@@ -133,6 +133,10 @@ debug_next_level={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":4194333)]
 }
+debug_toggle_overlay={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194334)]
+}
 
 [layer_names]
 
@@ -142,6 +146,7 @@ debug_next_level={
 3d_physics/layer_4="player_hurtbox"
 3d_physics/layer_5="enemy_hurtbox"
 3d_physics/layer_6="interactable"
+3d_physics/layer_7="terrain"
 
 [navigation]
 

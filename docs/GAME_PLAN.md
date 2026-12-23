@@ -316,7 +316,40 @@ Notes:
 - **Done when:** one NPC has a branching conversation whose choice changes something
   visible in the room (a door opens, a price changes).
 
-### Phase 4: Vehicle and overworld
+### Phase 4: Vehicle and overworld (built, needs a play-test)
+*Built and checked with a scripted test (46 checks):*
+- **Handling:** top speed and braking on the road, steering, handbrake slides, slow
+  and thirsty sand, hull damage on rubble and from ramming rocks, the river blocking,
+  the bridge crossing, and limping on an empty tank.
+- **Radio:** the low-fuel warning and one-time road chatter.
+- **The wreck event:** both visits, including the Marten path.
+- **Travel:** stopping at all three stops with fade transitions and arrival points,
+  getting back into the parked Crawler in each zone, and returning to the right exit.
+- **Content and saves:** Juno's refuel, telling Ilse about the note, and saving fuel
+  and hull.
+
+The overworld runs at a steady 60 fps.
+
+What's in:
+- **The Crawler:** arcade handling (see `scripts/vehicle/crawler.gd`), with terrain
+  zones for road, dirt, sand and rubble.
+- **Fuel and hull** are kept in `GameState`. At zero the Crawler limps at 3 m/s, so
+  you can't get stuck. Juno refuels and patches it for free for now (costs come with
+  Phase 5).
+- **A map-scale overworld** (the camera zooms out to 12 px/m) with a river, a
+  bridge, sand flats, rubble fields and rocks. It has three stops: **Marrow Gate**
+  (the outpost), **Rust Pit** (the arena) and the **Old Test Track** (the movement
+  course).
+- **Travel:** `SceneLoader.travel()` fades out and in and places you at a
+  `SpawnPoint`. The Crawler sits parked in each zone ("[E] Drive"); in the outpost
+  it waits on the road beyond the gate, so Ilse's gate now gates the journey.
+- **HUD:** fuel and hull gauges, speed and ground type, and stop labels with
+  edge-of-screen pointers and distances.
+- **Road chatter:** the Depot radios in when you leave Marrow Gate, near Rust Pit,
+  and on low fuel.
+- **Road event:** Marten's wrecked truck. Siphon fuel or strip it for scrap, and if
+  you promised Ilse, find his note. Showing it to her pays off.
+
 - Arcade driving controller, terrain types, fuel and hull, overworld greybox with 3
   points of interest, `SceneLoader` transitions between overworld and zones (park, get
   out, get back in).

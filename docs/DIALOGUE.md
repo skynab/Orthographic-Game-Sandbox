@@ -59,6 +59,8 @@ Expressions are Godot expressions (`and`, `or`, `not`, `==`, `>=`, ...).
 | `give_item("valve", 2)`, `take_item("valve")` | Change the inventory. |
 | `give_scrap(25)`, `take_scrap(20)` | Change scrap. |
 | `affinity("ilse")`, `add_affinity("ilse", 2)` | How a character feels about the player. |
+| `fuel_percent()`, `hull_percent()` | The Crawler's gauges, 0-100. |
+| `give_fuel(30)`, `refuel()`, `repair()` | Add fuel, fill the tank, patch the hull to full. |
 
 Everything is stored in the `GameState` autoload and saved with the game. To add
 more functions, add methods to `scripts/dialogue/dialogue_context.gd`.

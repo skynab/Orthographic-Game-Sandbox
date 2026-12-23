@@ -1,0 +1,272 @@
+class_name Crawler
+extends CharacterBody3D
+## The courier's land-crawler, driven on the overworld.
+##
+## Arcade handling: throttle and brake push the forward speed, steering turns
+## the heading (faster at speed, none when stopped), and grip pulls sideways
+## slip back toward zero, so the handbrake (less grip) lets it slide. The ground
+## (TerrainZone / Terrain) scales top speed, acceleration, drag, grip and fuel
+## use. Fuel and hull live in GameState; with either at zero the Crawler limps.
+
+@export_group("Engine")
+@export var max_speed := 22.0
+@export var acceleration := 9.0
+@export var brake_deceleration := 26.0
+@export var reverse_speed := 6.0
+## Slowing per second while coasting (scaled by the ground's drag).
+@export var rolling_drag := 1.5
+## Top speed with an empty tank or a wrecked hull.
+@export var limp_speed := 3.0
+
+@export_group("Steering")
+## Turn rate (radians/s) at or above `full_turn_speed`.
+@export var turn_rate := 2.2
+@export var full_turn_speed := 7.0
+## How quickly sideways slip is killed (per second). Lower = slidier.
+@export var grip := 12.0
+@export var handbrake_grip := 1.6
+@export var handbrake_drag := 9.0
+
+@export_group("Wear")
+@export var fuel_per_meter := 0.15
+## Hitting something faster than this (m/s, into the surface) damages the hull.
+@export var impact_threshold := 7.0
+@export var impact_damage := 3.0
+
+@export_group("Interaction")
+## Stops (PointOfInterest) and road events in this radius can be used...
+@export var interact_reach := 4.5
+## ...when going slower than this.
+@export var interact_max_speed := 4.0
+
+@export_group("Camera")
+@export var look_ahead_scale := 0.45
+@export var max_look_ahead := 9.0
+
+@onready var model: Node3D = $Model
+@onready var _body: Node3D = $Model/Body
+@onready var _wheels: Array[Node] = $Model/Wheels.get_children()
+
+## Yaw in radians; 0 faces north (-Z).
+var heading := 0.0
+var forward_speed := 0.0
+var lateral_speed := 0.0
+var terrain := Terrain.DEFAULT
+var throttle := 0.0
+var steer := 0.0
+var camera_look_ahead := Vector3.ZERO
+var focused_interactable: Interactable
+
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _time := 0.0
+var _impact_cooldown := 0.0
+var _interact_block_until := 0.0
+var _dust_timer := 0.0
+var _reach_shape := SphereShape3D.new()
+
+
+func _ready() -> void:
+	add_to_group("crawler")
+	add_to_group("camera_target")
+	add_to_group("spawn_target")
+	add_to_group("interactor")
+	heading = rotation.y
+	# The press that closes a road-event conversation mustn't start it again.
+	EventBus.dialog_ended.connect(func(_id: StringName) -> void: _interact_block_until = _time + 0.25)
+
+
+## Called by SceneLoader when arriving at a SpawnPoint.
+func arrive_at(xform: Transform3D) -> void:
+	global_position = xform.origin
+	heading = Player.yaw_of(-xform.basis.z)
+	rotation.y = heading
+	velocity = Vector3.ZERO
+	forward_speed = 0.0
+	lateral_speed = 0.0
+	reset_physics_interpolation()
+
+
+func is_limping() -> bool:
+	return GameState.crawler_fuel <= 0.0 or GameState.crawler_hull <= 0.0
+
+
+func speed() -> float:
+	return Vector2(velocity.x, velocity.z).length()
+
+
+func _physics_process(delta: float) -> void:
+	_time += delta
+	_impact_cooldown -= delta
+	terrain = _sample_terrain()
+	var ground := Terrain.get_params(terrain)
+	var in_control := not Dialogue.is_active and not SceneLoader.is_traveling
+	throttle = Input.get_action_strength("accelerate") - Input.get_action_strength("brake") if in_control else 0.0
+	steer = Input.get_axis("steer_left", "steer_right") if in_control else 0.0
+	var handbrake := in_control and Input.is_action_pressed("handbrake")
+
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	var fwd := _forward()
+	forward_speed = flat.dot(fwd)
+	lateral_speed = flat.dot(_right())
+
+	_drive(ground, handbrake, not in_control, delta)
+
+	# Steer, then let grip pull the new sideways slip back toward zero.
+	var moving := fwd * forward_speed + _right() * lateral_speed
+	var turn_factor := clampf(absf(forward_speed) / full_turn_speed, 0.0, 1.0)
+	heading -= steer * turn_rate * turn_factor * signf(forward_speed) * delta
+	rotation.y = heading
+	forward_speed = moving.dot(_forward())
+	lateral_speed = moving.dot(_right())
+	var grip_rate := (handbrake_grip if handbrake else grip) * float(ground.grip)
+	lateral_speed *= exp(-grip_rate * delta)
+
+	var horizontal := _forward() * forward_speed + _right() * lateral_speed
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+	velocity.y = 0.0 if is_on_floor() else velocity.y - _gravity * delta
+
+	var before := global_position
+	var pushed := Vector3(velocity.x, 0.0, velocity.z)
+	move_and_slide()
+	_check_impacts(pushed)
+	_burn_fuel(ground, global_position.distance_to(before), delta)
+	_animate(ground, delta)
+	_update_focus()
+
+	var look := Vector3(velocity.x, 0.0, velocity.z) * look_ahead_scale
+	camera_look_ahead = look.limit_length(max_look_ahead)
+
+	if focused_interactable and in_control and _time >= _interact_block_until \
+			and Input.is_action_just_pressed("interact"):
+		focused_interactable.interact(self)
+
+
+func _drive(ground: Dictionary, handbrake: bool, parked: bool, delta: float) -> void:
+	var top := max_speed * float(ground.speed)
+	if is_limping():
+		top = minf(top, limp_speed)
+	if parked:
+		forward_speed = move_toward(forward_speed, 0.0, brake_deceleration * delta)
+		return
+	if throttle > 0.01:
+		if forward_speed < -0.5:
+			forward_speed = move_toward(forward_speed, 0.0, brake_deceleration * delta)
+		elif forward_speed < top:
+			forward_speed = minf(forward_speed + acceleration * float(ground.accel) * throttle * delta, top)
+	elif throttle < -0.01:
+		if forward_speed > 0.5:
+			forward_speed = move_toward(forward_speed, 0.0, brake_deceleration * -throttle * delta)
+		else:
+			forward_speed = maxf(forward_speed - acceleration * 0.6 * -throttle * delta, -reverse_speed)
+	# Rolling onto slower ground (or limping) bleeds off the extra speed.
+	if forward_speed > top:
+		forward_speed = move_toward(forward_speed, top, brake_deceleration * 0.5 * delta)
+	# Drag only slows a coasting Crawler; under throttle the engine wins.
+	if absf(throttle) <= 0.01:
+		forward_speed = move_toward(forward_speed, 0.0, rolling_drag * float(ground.drag) * delta)
+	if handbrake:
+		forward_speed = move_toward(forward_speed, 0.0, handbrake_drag * delta)
+
+
+func _check_impacts(pushed: Vector3) -> void:
+	var worst := 0.0
+	for i in get_slide_collision_count():
+		var normal := get_slide_collision(i).get_normal()
+		if normal.y > 0.7:
+			continue  # the ground
+		worst = maxf(worst, -pushed.dot(normal))
+	if worst > impact_threshold and _impact_cooldown <= 0.0:
+		_impact_cooldown = 0.4
+		GameState.crawler_hull = maxf(GameState.crawler_hull - (worst - impact_threshold) * impact_damage, 0.0)
+		GameFeel.shake(clampf(worst * 0.4, 2.0, 7.0))
+
+
+func _burn_fuel(ground: Dictionary, distance: float, delta: float) -> void:
+	if throttle > 0.01 and GameState.crawler_fuel > 0.0:
+		GameState.crawler_fuel = maxf(GameState.crawler_fuel - distance * fuel_per_meter * float(ground.fuel), 0.0)
+	if float(ground.damage) > 0.0 and absf(forward_speed) > 3.0:
+		GameState.crawler_hull = maxf(GameState.crawler_hull - float(ground.damage) * delta, 0.0)
+
+
+func _sample_terrain() -> StringName:
+	var query := PhysicsPointQueryParameters3D.new()
+	query.position = global_position + Vector3.UP * 0.5
+	query.collision_mask = Layers.TERRAIN
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var best := Terrain.DEFAULT
+	var best_priority := -INF
+	for result in get_world_3d().direct_space_state.intersect_point(query, 8):
+		var zone := result.collider as TerrainZone
+		if zone and zone.zone_priority > best_priority:
+			best_priority = zone.zone_priority
+			best = zone.terrain
+	return best
+
+
+func _update_focus() -> void:
+	focused_interactable = null
+	if speed() > interact_max_speed or Dialogue.is_active:
+		return
+	_reach_shape.radius = interact_reach
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = _reach_shape
+	params.transform = Transform3D(Basis(), global_position + Vector3.UP)
+	params.collision_mask = Layers.INTERACTABLE
+	params.collide_with_areas = true
+	params.collide_with_bodies = false
+	var best := INF
+	for result in get_world_3d().direct_space_state.intersect_shape(params, 8):
+		var interactable := result.collider as Interactable
+		if interactable and interactable.enabled:
+			var distance := global_position.distance_squared_to(interactable.global_position)
+			if distance < best:
+				best = distance
+				focused_interactable = interactable
+
+
+func _animate(ground: Dictionary, delta: float) -> void:
+	for wheel: Node3D in _wheels:
+		wheel.rotation.x -= forward_speed / 0.45 * delta
+	var lean := -steer * clampf(absf(forward_speed) / max_speed, 0.0, 1.0) * 0.08
+	_body.rotation.z = lerpf(_body.rotation.z, lean, 1.0 - exp(-8.0 * delta))
+	var bumpy := terrain == &"rubble" and absf(forward_speed) > 2.0
+	_body.position.y = randf_range(0.0, 0.06) if bumpy else 0.0
+
+	var dust: Color = ground.dust
+	_dust_timer -= delta
+	if dust.a > 0.0 and absf(forward_speed) > 5.0 and _dust_timer <= 0.0:
+		_dust_timer = 0.06
+		_spawn_dust(dust)
+
+
+func _spawn_dust(color: Color) -> void:
+	var level := get_parent()
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = color
+	var puff := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3.ONE * randf_range(0.5, 0.9)
+	puff.mesh = mesh
+	puff.material_override = material
+	puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	puff.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	level.add_child(puff)
+	var side := 1.0 if randf() < 0.5 else -1.0
+	puff.global_position = global_position + _right() * side * 1.0 - _forward() * 1.8 + Vector3.UP * 0.3
+	var tween := puff.create_tween().set_parallel()
+	tween.tween_property(puff, "position:y", puff.position.y + 1.0, 0.6)
+	tween.tween_property(puff, "scale", Vector3.ONE * 1.8, 0.6)
+	tween.tween_property(material, "albedo_color:a", 0.0, 0.6)
+	tween.chain().tween_callback(puff.queue_free)
+
+
+func _forward() -> Vector3:
+	return Vector3(-sin(heading), 0.0, -cos(heading))
+
+
+func _right() -> Vector3:
+	return Vector3(cos(heading), 0.0, -sin(heading))

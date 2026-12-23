@@ -41,8 +41,13 @@ func _collect_csg_faces(node: Node, source: NavigationMeshSourceGeometryData3D) 
 
 
 func _process(_delta: float) -> void:
-	if director.is_finished() and Input.is_action_just_pressed("interact"):
+	if director.is_finished() and Input.is_action_just_pressed("interact") and not _player_has_focus():
 		restart()
+
+
+func _player_has_focus() -> bool:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	return player != null and player.focused_interactable != null
 
 
 func restart() -> void:

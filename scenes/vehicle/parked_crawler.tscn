@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/parked_crawler.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://scenes/vehicle/crawler_model.tscn" id="e2"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="e3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(2.1, 1.6, 3.8)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_2"]
+radius = 1.9
+
+[node name="ParkedCrawler" type="StaticBody3D"]
+script = ExtResource("e1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Model" parent="." instance=ExtResource("e2")]
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("e3")
+prompt = "Drive"
+prompt_height = 3.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("SphereShape3D_2")

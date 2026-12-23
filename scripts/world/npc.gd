@@ -59,7 +59,7 @@ func bark(text: String, duration: float = 2.6) -> void:
 	_bark_timer = randf_range(bark_interval.x, bark_interval.y)
 
 
-func _on_interacted(_player: Player) -> void:
+func _on_interacted(_by: Node) -> void:
 	Dialogue.start(dialogue_file, start_title, self)
 
 

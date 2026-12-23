@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/rusher.tscn" id="5_rusher"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/gunner.tscn" id="6_gunner"]
+[ext_resource type="PackedScene" path="res://scenes/vehicle/parked_crawler.tscn" id="20_parked"]
+[ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="21_spawn"]
 
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 1
@@ -175,3 +177,14 @@ spawn_points = NodePath("../SpawnPoints")
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 position = Vector3(0, 0, 5)
+
+[node name="ParkedCrawler" parent="." instance=ExtResource("20_parked")]
+position = Vector3(0, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+overworld_spawn = "rust_pit"
+
+[node name="Arrival" type="Marker3D" parent="."]
+position = Vector3(0, 0, 7.2)
+rotation_degrees = Vector3(0, 0, 0)
+script = ExtResource("21_spawn")
+id = "arrival"

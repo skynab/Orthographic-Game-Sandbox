@@ -8,7 +8,8 @@
 [ext_resource type="Resource" path="res://data/characters/ilse.tres" id="6_ilse"]
 [ext_resource type="Resource" path="res://data/characters/tobin.tres" id="7_tobin"]
 [ext_resource type="Resource" path="res://data/characters/juno.tres" id="8_juno"]
-[ext_resource type="PackedScene" path="res://scenes/world/combat_arena.tscn" id="9_arena"]
+[ext_resource type="PackedScene" path="res://scenes/vehicle/parked_crawler.tscn" id="20_parked"]
+[ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="21_spawn"]
 
 [sub_resource type="Environment" id="Environment_outpost"]
 background_mode = 1
@@ -21,9 +22,6 @@ tonemap_mode = 0
 
 [sub_resource type="BoxShape3D" id="Shape_gate"]
 size = Vector3(3.9, 2.8, 0.5)
-
-[sub_resource type="BoxShape3D" id="Shape_exit"]
-size = Vector3(5, 2, 2)
 
 [sub_resource type="ShaderMaterial" id="Mat_ground"]
 render_priority = 0
@@ -81,7 +79,6 @@ size = Vector3(3.9, 2.8, 0.5)
 
 [node name="Outpost" type="Node3D"]
 script = ExtResource("1_outpost")
-road_scene = ExtResource("9_arena")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_outpost")
@@ -242,14 +239,6 @@ shape = SubResource("Shape_gate")
 [node name="Mesh" type="MeshInstance3D" parent="Gate"]
 mesh = SubResource("Mesh_gate")
 
-[node name="RoadExit" type="Area3D" parent="."]
-position = Vector3(0, 1, -18)
-collision_layer = 0
-collision_mask = 2
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="RoadExit"]
-shape = SubResource("Shape_exit")
-
 [node name="Tobin" parent="." instance=ExtResource("4_npc")]
 position = Vector3(-8, 0, -1.9)
 character = ExtResource("7_tobin")
@@ -270,7 +259,20 @@ barks = PackedStringArray("Keep moving.", "Gate's shut.")
 position = Vector3(6.6, 0, -1.7)
 character = ExtResource("8_juno")
 facing_degrees = 0.0
+dialogue_file = "res://data/dialogue/outpost.dlg"
+start_title = "juno"
 barks = PackedStringArray("This valve's older than me.", "Tobin owes me lunch.", "Don't touch the red wire.")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector3(0, 0, 5)
+
+[node name="ParkedCrawler" parent="." instance=ExtResource("20_parked")]
+position = Vector3(0, 0, -16.5)
+rotation_degrees = Vector3(0, 0, 0)
+overworld_spawn = "marrow_gate"
+
+[node name="Arrival" type="Marker3D" parent="."]
+position = Vector3(0, 0, -12.8)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("21_spawn")
+id = "north_road"

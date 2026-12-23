@@ -83,6 +83,11 @@ func _on_line_started(line: Dictionary) -> void:
 	_clear_choices()
 	_line = line
 	var data: CharacterData = line.character
+	var narration := data == null and String(line.speaker).is_empty()
+	_portrait.visible = not narration
+	_text.position.x = 10.0 if narration else PORTRAIT_SIZE + 18.0
+	_text.size.x = PANEL_RECT.size.x - _text.position.x - 12.0
+	_text.add_theme_color_override(&"font_color", Color(0.85, 0.82, 0.74) if narration else DialogStyle.TEXT)
 	_portrait.character = data
 	_name_label.text = line.name
 	_name_label.add_theme_color_override(&"font_color", data.color.lightened(0.35) if data else DialogStyle.HIGHLIGHT)

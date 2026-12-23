@@ -52,6 +52,28 @@ func take_scrap(amount: int) -> bool:
 	return GameState.take_scrap(amount)
 
 
+func fuel_percent() -> int:
+	return roundi(100.0 * GameState.crawler_fuel / GameState.crawler_max_fuel)
+
+
+func hull_percent() -> int:
+	return roundi(100.0 * GameState.crawler_hull / GameState.crawler_max_hull)
+
+
+func give_fuel(amount: float) -> void:
+	GameState.refuel_crawler(amount)
+
+
+## Fill the Crawler's tank to the top.
+func refuel() -> void:
+	GameState.refuel_crawler()
+
+
+## Patch the Crawler's hull back to full.
+func repair() -> void:
+	GameState.repair_crawler()
+
+
 func affinity(character: String) -> int:
 	return GameState.get_affinity(StringName(character))
 

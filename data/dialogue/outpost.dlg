@@ -33,6 +33,8 @@ else
 	Tobin: Mind the rust.
 
 ~ ilse
+if has_flag("marten_note") and not has_flag("told_ilse")
+	=> ilse_note
 if has_flag("gate_open")
 	Ilse: Gate's open. Go on, before I change my mind.
 	=> END
@@ -69,3 +71,34 @@ else
 do set_flag("gate_open")
 Ilse: Stand back. It sticks.
 Ilse: Stay on the road out there. The shoulders aren't safe.
+
+~ ilse_note
+Ilse: You're back. Did you... find anything out there?
+- Show her Marten's note.
+	Ilse: That's his handwriting. That idiot. That beautiful idiot.
+	Ilse: The pump station's two days on foot. I'll send someone after him.
+	Ilse: Here. Thirty scrap from the gate fund. You earned it.
+	do give_scrap(30)
+	do add_affinity("ilse", 3)
+	do set_flag("told_ilse")
+- Not yet.
+	Ilse: Then why are you standing here?
+
+~ juno
+Juno: You drive that heap? It's held together with wire and optimism.
+=> juno_menu
+
+~ juno_menu
+- Fill her up. [if fuel_percent() < 100]
+	do refuel()
+	Juno: Topped off. Don't tell Tobin it was free.
+	=> juno_menu
+- Patch the hull. [if hull_percent() < 100]
+	do repair()
+	Juno: Hammered the dents out. Mostly.
+	=> juno_menu
+- How's the Crawler looking?
+	Juno: Fuel's at {fuel_percent()} percent. Hull's at {hull_percent()} percent.
+	=> juno_menu
+- Thanks, Juno.
+	Juno: Bring it back in one piece.
