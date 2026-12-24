@@ -311,4 +311,4 @@ func _run() -> void:
 		print("PLAYTHROUGH OK")
 	else:
 		print("PLAYTHROUGH FAILED: %d" % failures)
-	get_tree().quit(failures)
+	AudioManager.quit_quietly(failures)

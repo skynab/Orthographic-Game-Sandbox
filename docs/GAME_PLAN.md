@@ -601,9 +601,12 @@ Known gaps:
   upgrades instead of leaving. Both are fixed, which matters for the Deck. The map
   key (M, Tab, or Back/View on a gamepad) opens the Map page.
 
-- **High-contrast warnings**, and a clean bill at exit: no leaked objects. A
-  throwaway node per mortar shell and audio still playing at quit were the two
-  causes.
+- **High-contrast warnings**, and fewer leaks at exit.
+  - A throwaway node per mortar shell is fixed.
+  - Audio still playing at quit is now stopped first (`AudioManager.quit_quietly`).
+  - An intermittent "ObjectDB instances leaked at exit" warning can still show at
+    the end of some test runs. When it has been caught, it's sound streams still
+    held by the audio thread. It's harmless.
 
 Still to do: a check on a real Steam Deck.
 

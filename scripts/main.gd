@@ -103,7 +103,7 @@ func return_to_title() -> void:
 
 func quit_game() -> void:
 	SaveManager.save_game()
-	get_tree().quit()
+	AudioManager.quit_quietly()
 
 
 func _notification(what: int) -> void:

@@ -60,4 +60,4 @@ func _run() -> void:
 		print("%-22s %8.1f %8.1f%s" % [scene.resource_path.get_file().get_basename(), average, worst, flag])
 	SaveManager.delete_save()
 	print("PERF OK" if slow == 0 else "PERF SLOW: %d" % slow)
-	get_tree().quit(slow)
+	AudioManager.quit_quietly(slow)

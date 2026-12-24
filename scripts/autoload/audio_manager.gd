@@ -57,17 +57,29 @@ func _ready() -> void:
 	_render_thread.start(_render_music)
 
 
-func _exit_tree() -> void:
-	# Stop everything first: streams still playing at quit are reported as leaks.
+## Silence everything (before quitting: a stream still playing at exit is
+## reported as a leak, and stopping takes the audio thread a frame or two).
+func stop_all() -> void:
 	for player in _players + [_blip_player, _music_a, _music_b]:
 		if player:
 			player.stop()
 			player.stream = null
-	for engine in get_tree().get_nodes_in_group("crawler"):
-		for child in engine.get_children():
+	for crawler in get_tree().get_nodes_in_group("crawler"):
+		for child in crawler.get_children():
 			if child is AudioStreamPlayer:
 				child.stop()
 				child.stream = null
+
+
+## Stop all sound, let the audio thread let go of it, then quit.
+func quit_quietly(code: int = 0) -> void:
+	stop_all()
+	await get_tree().create_timer(0.25, true, false, true).timeout
+	get_tree().quit(code)
+
+
+func _exit_tree() -> void:
+	stop_all()
 	_abort_render = true
 	if _render_thread and _render_thread.is_started():
 		_render_thread.wait_to_finish()
