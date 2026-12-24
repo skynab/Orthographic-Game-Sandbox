@@ -48,7 +48,17 @@ first time you need them.
      a toll gate at the Cut, and every ambush on the road is his. Pay him (Sable
      won't like it), fight him and his crew, or, if Sable trusts you enough, let her
      talk him down. Fight or talk, the ambushes stop.
-6. **On the road.**
+6. **Juno's garage.** Ask Juno at Marrow Gate to upgrade the Crawler and her
+   garage screen opens: twelve upgrades in four branches (Drive, Hull, Fuel,
+   Workshop), three tiers each.
+   - Each tier needs the one above it.
+   - The top Drive, Hull and Workshop upgrades also need a salvage part. There's a
+     crate of salvage at the Old Test Track, one at the Pump Station and one at the
+     Tern.
+   - The field kit needs Juno in your crew.
+   - Among the upgrades: an overdrive, a ram plow that makes ramming ambushes free,
+     a reserve fuel can, storm filters and a scrap magnet.
+7. **On the road.**
    - **Fuel and hull:** watch both. Sand drinks fuel, and rubble and rocks dent the
      hull.
    - **Road events:** things happen every few hundred metres: a hitchhiker, ambushes
@@ -56,7 +66,7 @@ first time you need them.
    - **The wreck:** a wrecked green truck by the road is worth stopping for.
    - **Getting out:** drive up slowly to a stop and press E.
    - **Old Test Track:** still there if you want the movement course.
-7. **Saving.** The game saves on its own whenever you arrive somewhere and when you
+8. **Saving.** The game saves on its own whenever you arrive somewhere and when you
    close the window, and you can save from the pause menu. Continue puts you back
    exactly where you were.
 
@@ -128,8 +138,14 @@ skip the title screen.
 
 - **Items:** `data/items/*.tres` (`ItemData`).
 - **Jobs:** `data/quests/*.tres` (`QuestData`: a title and one line per stage).
-- **Crawler upgrades:** `data/vehicle_parts/*.tres` (`UpgradeData`: costs per level
-  and the stat it raises).
+- **Crawler upgrades:** `data/vehicle_parts/*.tres` (`UpgradeData`).
+  - Each upgrade has its costs per level, the stats it raises (the stat list is in
+    `scripts/resources/upgrade_data.gd`) and a line Juno says once it's fitted.
+  - Its place in the tree: a branch (`drive`, `hull`, `fuel` or `workshop`) and a
+    tier (0 to 2).
+  - What it needs first: earlier upgrades (`requires`), a salvage item used up when
+    it's fitted (`part`), or a crew member aboard (`crew`).
+  - Salvage crates are `scenes/props/salvage_crate.tscn` with an `id` and an `item`.
 
 The `Database` autoload picks new files up automatically. Conversations start,
 advance and finish jobs with `do start_quest("id")`, `do set_quest_stage("id", 1)` and

@@ -512,8 +512,23 @@ Known gaps:
     and the ending's name. Afterwards the game saves at Marrow Gate for free play,
     and the title screen shows the ending reached.
 
-Still to do: more regions and zones, a bigger Crawler upgrade tree, a check on a real
-Steam Deck, and more enemy types (the plan's ranged turret and mortar ideas).
+- **The Crawler upgrade tree** (31 checks):
+  - 12 upgrades in four branches of three tiers. Higher tiers need the earlier ones.
+    The top tiers need salvage parts from three zones, and the field kit needs Juno.
+  - New effects:
+    - acceleration
+    - free ambush rams and half crash damage
+    - less terrain wear
+    - lower fuel burn
+    - a reserve fuel can
+    - a higher field-repair cap
+    - storm filters
+    - a scrap bonus
+  - Juno's garage screen shows the tree, with costs, locks and what each upgrade
+    still needs, and works with keyboard, gamepad or mouse.
+
+Still to do: more regions and zones, a check on a real Steam Deck, and more enemy
+types (the plan's ranged turret and mortar ideas).
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
   multiple endings driven by flags and affinity, settings/accessibility (remapping,
