@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"spillway"
+title = "The Last Crate"
+stages = PackedStringArray("Wen at Marrow Gate has one more job for the Depot.", "Take the Depot's sealed crate to the Spillway, the old dam in the south-east.", "Deliver the crate to the Depot's agent in the control house on the dam.", "Vell won't give up the water. Beat the Depot's guards on the dam.", "Decide what to do with the sluice.")
+done_text = "You finished the Depot's last job, one way or another."
+main = true

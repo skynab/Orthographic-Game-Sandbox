@@ -19,6 +19,8 @@ enum Phase { WAITING, FIGHTING, FINISHED, STOPPED }
 @export var extras: Array[Vector2i] = []
 const SWARM_SIZE := 4
 @export var start_delay := 1.5
+## Off: waits for start() (a fight that begins on cue).
+@export var autostart := true
 @export var between_waves := 2.0
 ## Shown when the last wave falls.
 @export var cleared_text := "ARENA CLEARED"
@@ -43,6 +45,15 @@ var _timer := 0.0
 func _ready() -> void:
 	add_to_group("wave_director")
 	_timer = start_delay
+	if not autostart:
+		phase = Phase.STOPPED
+
+
+## Begin the first wave after start_delay (for autostart = false).
+func start() -> void:
+	if phase == Phase.STOPPED and wave == 0:
+		_timer = start_delay
+		phase = Phase.WAITING
 
 
 func _process(delta: float) -> void:

@@ -129,6 +129,31 @@ func add_affinity(character: StringName, amount: int) -> void:
 	affinity[character] = get_affinity(character) + amount
 
 
+# --- Endings ------------------------------------------------------------------------
+
+const ENDINGS := {
+	&"depot": "THE DEPOT'S COURIER",
+	&"towns": "WATER FOR THE TOWNS",
+	&"free_road": "THE FREE ROAD",
+}
+
+
+## Which ending you reached (&"" before the end).
+func ending() -> StringName:
+	for id: StringName in ENDINGS:
+		if is_flag_set(StringName("ending_" + id)):
+			return id
+	return &""
+
+
+func end_game(id: StringName) -> void:
+	if ending() != &"":
+		return
+	set_flag(StringName("ending_" + id))
+	complete_quest(&"spillway")
+	EventBus.game_ended.emit(id)
+
+
 # --- Perks (lasting rewards from side jobs; stored as "perk_<id>" flags) ----------------
 
 const PERKS := {

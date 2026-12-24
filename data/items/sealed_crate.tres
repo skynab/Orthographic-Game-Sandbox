@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sealed_crate"
+display_name = "The Depot's sealed crate"
+description = "Heavy, cold, and stamped DEPOT on every side. Wen said not to open it. Wen said it twice."
+color = Color(0.85, 0.74, 0.35, 1)

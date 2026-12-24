@@ -179,9 +179,28 @@ if not has_flag("marten_tip")
 	do set_flag("marten_tip")
 
 ~ wen
+if is_quest_done("spillway")
+	if has_flag("ending_depot")
+		Wen: The Depot calls you its best courier now. I'm not sure that's a compliment.
+	else
+		Wen: The Depot's radio went quiet the day the sluice stayed open. I'm out of a job.
+		Wen: Best day I've had in years.
+	=> END
+if quest_stage("spillway") >= 1
+	Wen: The sealed crate goes to the Spillway, the old dam in the south-east. Don't open it.
+	=> END
 if is_quest_done("pressure_drop")
 	Wen: Pump Station's back on the air. The Depot's impressed, which never happens.
-	Wen: More jobs soon. Rest up.
+	Wen: And it has one more job for you. A big one. Finish it and the Crawler's debt is paid.
+	- What's the job?
+		Wen: A sealed crate, for the Depot's agent at the Spillway. The old dam, south-east of Rust Pit.
+		Wen: Sealed means sealed, courier. The Depot was very clear about that.
+		do give_item("sealed_crate")
+		do set_flag("spillway_known")
+		do set_quest_stage("spillway", 1)
+		Sable: Sealed. Of course it is. [if in_crew("sable")]
+	- Not right now.
+		Wen: It'll keep. The Depot won't, but the crate will.
 	=> END
 if quest_stage("pressure_drop") >= 1
 	Wen: The crate goes to the Pump Station, north-west. Follow the branch road past the junction.

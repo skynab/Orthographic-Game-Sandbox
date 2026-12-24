@@ -138,6 +138,11 @@ func dismiss(character: String) -> void:
 	GameState.dismiss(StringName(character))
 
 
+## The story's over: the epilogue plays once this conversation closes.
+func end_game(ending: String) -> void:
+	GameState.end_game(StringName(ending))
+
+
 func grant_perk(perk: String) -> void:
 	GameState.grant_perk(StringName(perk))
 

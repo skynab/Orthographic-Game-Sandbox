@@ -1,6 +1,8 @@
 [gd_scene format=3]
 [ext_resource type="PackedScene" path="res://scenes/world/zones/tern_wreck.tscn" id="30_tern"]
 [ext_resource type="PackedScene" path="res://scenes/world/zones/rooks_cut.tscn" id="31_cut"]
+[ext_resource type="Script" path="res://scripts/ui/epilogue.gd" id="32_epilogue"]
+[ext_resource type="PackedScene" path="res://scenes/world/zones/spillway.tscn" id="33_spillway"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/world/combat_arena.tscn" id="2_room"]
@@ -33,7 +35,7 @@ size = Vector2(2, 2)
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
 start_level = ExtResource("10_outpost")
-debug_levels = Array[PackedScene]([ExtResource("10_outpost"), ExtResource("14_overworld"), ExtResource("18_station"), ExtResource("2_room"), ExtResource("7_course"), ExtResource("8_test"), ExtResource("30_tern"), ExtResource("31_cut")])
+debug_levels = Array[PackedScene]([ExtResource("10_outpost"), ExtResource("14_overworld"), ExtResource("18_station"), ExtResource("2_room"), ExtResource("7_course"), ExtResource("8_test"), ExtResource("30_tern"), ExtResource("31_cut"), ExtResource("33_spillway")])
 
 [node name="PixelView" type="SubViewportContainer" parent="."]
 process_priority = 100
@@ -135,6 +137,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("15_pause")
+
+[node name="Epilogue" type="Control" parent="UI"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("32_epilogue")
 
 [node name="TitleMenu" type="Control" parent="UI"]
 layout_mode = 3

@@ -2,6 +2,9 @@ extends Node
 ## Root of the game: owns the pixel viewport (world + camera) and the UI layer.
 ## Starts on the title screen; levels are swapped inside the viewport by
 ## SceneLoader. Closing the window saves first. F2 cycles test levels.
+## When the story ends (EventBus.game_ended), the epilogue plays once the last
+## conversation closes; then the game saves at Marrow Gate (so Continue lets you
+## keep driving) and goes back to the title.
 ##
 ## Command-line flags (after `--`):
 ##   --new-game     skip the title screen
@@ -18,6 +21,12 @@ extends Node
 @onready var title_menu: Control = $UI/TitleMenu
 @onready var pause_menu: Control = $UI/PauseMenu
 @onready var options_menu: Control = $UI/OptionsMenu
+@onready var epilogue: Control = $UI/Epilogue
+
+## After the epilogue, where the saved game picks up.
+const AFTER_ENDING_LEVEL := "res://scenes/world/hubs/outpost.tscn"
+
+var _ending_pending := &""
 
 var _level_index := 0
 
@@ -31,6 +40,9 @@ func _ready() -> void:
 	pause_menu.quit_requested.connect(quit_game)
 	title_menu.options_requested.connect(_open_options.bind(title_menu))
 	pause_menu.options_requested.connect(_open_options.bind(pause_menu))
+	EventBus.game_ended.connect(_on_game_ended)
+	EventBus.dialog_ended.connect(func(_id: StringName) -> void: _play_ending.call_deferred())
+	epilogue.finished.connect(_after_epilogue)
 	var args := OS.get_cmdline_user_args()
 	if "--self-check" in args:
 		_self_check.call_deferred()
@@ -76,6 +88,30 @@ func _process(_delta: float) -> void:
 			GameState.new_game()
 		_level_index = (_level_index + 1) % debug_levels.size()
 		SceneLoader.change_level.call_deferred(debug_levels[_level_index])
+
+
+func _on_game_ended(ending: StringName) -> void:
+	_ending_pending = ending
+	if not Dialogue.is_active:
+		_play_ending.call_deferred()
+
+
+func _play_ending() -> void:
+	if _ending_pending == &"" or Dialogue.is_active:
+		return
+	var ending := _ending_pending
+	_ending_pending = &""
+	pause_menu.enabled = false
+	epilogue.play(ending)
+
+
+func _after_epilogue() -> void:
+	pause_menu.enabled = true
+	SceneLoader.change_level_to_file(AFTER_ENDING_LEVEL)
+	await get_tree().process_frame
+	SaveManager.save_game()
+	SceneLoader.unload_level()
+	_show_title()
 
 
 func _self_check() -> void:

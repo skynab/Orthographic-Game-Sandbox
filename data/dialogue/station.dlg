@@ -20,6 +20,7 @@ if quest_stage("pressure_drop") >= 4 and has_item("medical_crate")
 		Marten: The keeper's leg's been bad for days. This'll save it.
 		do take_item("medical_crate")
 		do complete_quest("pressure_drop")
+		do start_quest("spillway")
 		do give_scrap(80)
 		Marten: Depot pays you, I know, but take this too. Everything I had on me.
 	- Ilse sent me. More or less.
@@ -27,6 +28,7 @@ if quest_stage("pressure_drop") >= 4 and has_item("medical_crate")
 		Marten: Here, give the keeper the crate. I'll find you a seat in that crawler of yours.
 		do take_item("medical_crate")
 		do complete_quest("pressure_drop")
+		do start_quest("spillway")
 		do give_scrap(80)
 	=> marten_ride
 if in_crew("marten")

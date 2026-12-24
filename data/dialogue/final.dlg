@@ -1,0 +1,127 @@
+# The Spillway (job three) and the endings. end_game("<id>") ends the game once
+# the conversation closes; the epilogue then plays "epilogue_<id>", one card per
+# line.
+
+~ arrive
+Dispatch: The Spillway, courier. My agent is waiting in the control house on the dam.
+Dispatch: Scrappers have been picking at the yard. Clear a path, and keep that crate shut.
+Juno: That's the dam that feeds the pump towns. Marrow Gate drinks from this. [if in_crew("juno")]
+
+~ manifest
+if has_flag("knows_seal")
+	The Depot's shipping board. One line is still circled in red.
+	=> END
+A Depot shipping board hangs inside the gatehouse. One line is circled in red:
+"SEALED CRATE: sluice seal charge. Closes the north gates for good. Downstream: Marrow Gate, the Pump Station, the dry towns."
+do set_flag("knows_seal")
+Juno: Closes the gates. That's our water, courier. That's everyone's water. [if in_crew("juno")]
+Sable: And there it is. Never ask what's in the crates. [if in_crew("sable")]
+
+~ vell
+if has_flag("vell_gone")
+	=> END
+Vell: Right on time. You know my voice, I think.
+Vell: Vell. Dispatch, when I'm on the radio. The crate, please.
+=> vell_menu
+
+~ vell_menu
+- Here. It's yours. [if item_count("sealed_crate") > 0]
+	if has_flag("knows_seal")
+		Vell: You read the board. Good. You know what you're handing me, and you're handing it over anyway.
+	=> deliver
+- What's in the crate? [if not has_flag("knows_seal")]
+	do set_flag("knows_seal")
+	Vell: A seal charge. It closes the north gates, for good.
+	Vell: The pump towns have had free water for ten years. From now on, they buy it. From the Depot.
+	=> vell_menu
+- The towns need that water. [if has_flag("knows_seal")]
+	Vell: The towns need to learn what it's worth. Ten years of free water, and not one of them paid for a pipe.
+	Juno: My mum ran water to the dry towns for eleven years. She never charged them for it. [if in_crew("juno")]
+	- Then I'm not delivering it.
+		Vell: Then you're not a courier any more. You're a problem.
+		Vell: Guards! The courier is keeping the Depot's property.
+		do set_flag("vell_gone")
+		do set_flag("vell_refused")
+		do set_quest_stage("spillway", 3)
+	- ...Fine. Take it.
+		=> deliver
+- I'll be back.
+	Vell: Don't keep the Depot waiting. It has a long memory.
+
+~ deliver
+do take_item("sealed_crate")
+do set_flag("vell_gone")
+Vell: The Crawler's debt is cleared, and here's a bonus. The Depot remembers its friends.
+do give_scrap(300)
+if in_crew("sable")
+	Sable: "Remembers its friends." Right.
+	Sable: This is where I get off, courier. Don't come looking.
+	do set_flag("sable_left")
+	do dismiss("sable")
+Juno: ...Take me home, courier. [if in_crew("juno")]
+do end_game("depot")
+
+~ guards_cleared
+Dispatch: That's the last of them. Vell's gone, courier. The sluice console is yours. [if not in_crew("sable")]
+Sable: That's the last of them. Vell ran for it. The sluice console is yours, courier. [if in_crew("sable")]
+
+~ rook_arrives
+Rook: Heard the Depot was hiring guards. Thought we'd help it fire a few.
+Sable: Rook? You came. [if in_crew("sable")]
+Rook: Don't make it a thing.
+
+~ console
+if not has_flag("vell_refused")
+	The sluice console. The north gates are open, and the flow gauge reads FULL.
+	=> END
+if not has_flag("guards_cleared")
+	Not with the Depot's guards shooting at you.
+	=> END
+The sluice console hums. An empty socket, just the size of the seal charge, blinks red.
+- Drop the seal charge into the spillway.
+	do take_item("sealed_crate")
+	You prise the charge out of its crate and drop it over the edge. It sinks without a sound.
+	Juno: The Depot will just send another one. You know that, right? [if in_crew("juno")]
+	do end_game("towns")
+- Juno, can you lock the gates open? For good? [if in_crew("juno") and affinity("juno") >= 3]
+	Juno: Lock them? Courier, I can weld them. Give me an hour and the Depot would need a new dam to undo it.
+	do take_item("sealed_crate")
+	Juno works on the gate gear until sparks run down the dam face. The north gates are open, and they're staying open.
+	if in_crew("sable")
+		Sable: And who runs water to the dry towns now the Depot won't?
+		Sable: I know a crew looking for honest work. Mostly honest. [if has_flag("rook_talked")]
+	do end_game("free_road")
+- Not yet.
+
+# --- Epilogues: one card per line --------------------------------------------------
+
+~ epilogue_depot
+The north gates closed at dawn. Within a month, the pump towns were buying their water by the barrel.
+The Crawler's debt was paid in full. The Depot sent you a card. It said "Valued Courier".
+=> epilogue_people
+
+~ epilogue_towns
+The north gates stayed open. Water ran down the spillway to Marrow Gate, the Pump Station and the dry towns beyond.
+The Depot sent two more seal charges that year. Somehow, neither of them arrived.
+Your debt was never paid. The Depot stopped asking.
+=> epilogue_people
+
+~ epilogue_free_road
+Juno's welds held. The Spillway's gates are open still, and the Depot's engineers have given up.
+With no water to sell, the Depot sold its trucks instead. Wen bought one.
+The road belongs to whoever drives it now.
+=> epilogue_people
+
+~ epilogue_people
+Ilse still watches the north road. Now Marten watches it with her, between repairs to the gate. [if has_flag("marten_home")]
+Ilse still watches the north road for a green truck with bad brakes. [if not has_flag("marten_home")]
+Juno painted a bird on the Crawler's cab door: a tern, for her mum. [if is_quest_done("juno_tern")]
+Juno still talks to the Crawler's engine. These days, it talks back. [if in_crew("juno") and not is_quest_done("juno_tern")]
+Rook runs water to the dry towns now. Sable rides along, to keep him honest, she says. [if has_flag("rook_talked") and not has_flag("ending_depot")]
+Rook went back to robbing the Depot. Sable says that counts as growth. [if has_flag("rook_talked") and has_flag("ending_depot")]
+Rook never rebuilt his toll. Sable visits the Cut sometimes, and doesn't say why. [if has_flag("rook_gone") and not has_flag("rook_talked") and not has_flag("sable_left")]
+Sable left at the Spillway. They say she rides with the water convoys now, keeping them honest. [if has_flag("sable_left")]
+Nobody saw the hitchhiker with the crossbow again. [if not in_crew("sable") and not has_flag("sable_left")]
+Hollis opened a fuel stop at the junction. Couriers who help with axles drink free. [if affinity("hollis") > 0]
+Tobin is still selling med-kits. They are still mostly sterile.
+And the Crawler still pulls left.

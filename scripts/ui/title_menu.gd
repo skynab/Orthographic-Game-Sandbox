@@ -65,7 +65,12 @@ func _save_summary() -> String:
 		return ""
 	var place: String = data.get("location", {}).get("level_name", "")
 	var minutes := roundi(float(data.get("state", {}).get("play_time", 0.0)) / 60.0)
-	return "Saved game: %s, %d min played" % [place.capitalize(), minutes]
+	var summary := "Saved game: %s, %d min played" % [place.capitalize(), minutes]
+	var flags: Dictionary = data.get("state", {}).get("flags", {})
+	for id: StringName in GameState.ENDINGS:
+		if flags.get("ending_" + String(id), false):
+			summary += "\nEnding reached: %s" % String(GameState.ENDINGS[id]).capitalize()
+	return summary
 
 
 func _build() -> void:

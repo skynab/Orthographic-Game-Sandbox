@@ -21,6 +21,10 @@ const TRACKS := {
 		"bass": "half", "arp": "eighths", "lead": "sparse", "drums": "tick"},
 	&"boss": {"bpm": 150, "seed": 53, "chords": [[48, "min"], [48, "min"], [44, "maj"], [43, "dom"], [48, "min"], [48, "min"], [49, "maj"], [43, "dom"]],
 		"bass": "riff", "arp": "sixteenths", "lead": "melody", "drums": "drive"},
+	&"dam": {"bpm": 96, "seed": 61, "chords": [[50, "min"], [53, "maj"], [48, "maj"], [55, "maj"], [50, "min"], [53, "maj"], [57, "min"], [57, "dom"]],
+		"bass": "pulse", "arp": "eighths", "lead": "sparse", "drums": "tick"},
+	&"ending": {"bpm": 72, "seed": 67, "chords": [[48, "maj"], [55, "maj"], [57, "min"], [53, "maj"], [48, "maj"], [55, "maj"], [53, "maj"], [55, "maj"]],
+		"bass": "half", "arp": "eighths", "lead": "melody", "drums": "soft"},
 }
 
 const S := ChipSynth.Wave.SQUARE
