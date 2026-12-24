@@ -601,6 +601,10 @@ Known gaps:
   upgrades instead of leaving. Both are fixed, which matters for the Deck. The map
   key (M, Tab, or Back/View on a gamepad) opens the Map page.
 
+- **High-contrast warnings**, and a clean bill at exit: no leaked objects. A
+  throwaway node per mortar shell and audio still playing at quit were the two
+  causes.
+
 Still to do: a check on a real Steam Deck.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,

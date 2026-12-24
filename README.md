@@ -150,6 +150,8 @@ Options are on the title screen and in the pause menu:
 - text speed (up to instant) and fullscreen
 - **Assist:** three extra health pips, and/or slower enemy wind-ups (every
   telegraph, boss wind-up and mortar warning lasts half as long again)
+- **Warnings: high contrast:** every attack warning in one bright yellow instead
+  of reds, oranges and pinks
 - **Controls**, to rebind every action for keyboard/mouse and gamepad
 
 Settings are saved to `user://settings.cfg`. Prompts and hints always show your
