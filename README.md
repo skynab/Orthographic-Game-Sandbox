@@ -146,6 +146,8 @@ Options are on the title screen and in the pause menu:
 - volume (master, music and effects)
 - screen shake (off / low / full), hitstop on/off, and reduced flashing
 - text speed (up to instant) and fullscreen
+- **Assist:** three extra health pips, and/or slower enemy wind-ups (every
+  telegraph, boss wind-up and mortar warning lasts half as long again)
 - **Controls**, to rebind every action for keyboard/mouse and gamepad
 
 Settings are saved to `user://settings.cfg`. Prompts and hints always show your
@@ -174,7 +176,15 @@ and fights are won by force). It checks the story's wiring at each step:
 ```
 
 It prints a line per check and ends with `PLAYTHROUGH OK` (exit code 0), or
-`PLAYTHROUGH FAILED: n`. Exported builds leave `tests/` out.
+`PLAYTHROUGH FAILED: n`.
+
+`tests/side_playthrough.tscn` runs the same way and covers the side content:
+- the bribe through the gate, the hitchhiker and an ambush
+- both crew side jobs, the garage and fast travel
+- the Drowned Reach and the assists
+- the Free Road ending
+
+Exported builds leave `tests/` out.
 
 ## Adding content
 

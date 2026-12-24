@@ -585,6 +585,11 @@ Known gaps:
 | The whole upgrade tree | 925 |
 | Running costs | a full tank is 10, a full repair 15, a med-kit 15 |
 
+- **Assist options:** extra health, and slower wind-ups across every enemy and
+  boss.
+- **A second playthrough test** (`tests/side_playthrough.tscn`, 22 checks) for the
+  side content and the Free Road ending.
+
 Still to do: a check on a real Steam Deck.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
