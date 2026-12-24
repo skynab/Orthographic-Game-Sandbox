@@ -23,6 +23,10 @@ const TRACKS := {
 		"bass": "riff", "arp": "sixteenths", "lead": "melody", "drums": "drive"},
 	&"dam": {"bpm": 96, "seed": 61, "chords": [[50, "min"], [53, "maj"], [48, "maj"], [55, "maj"], [50, "min"], [53, "maj"], [57, "min"], [57, "dom"]],
 		"bass": "pulse", "arp": "eighths", "lead": "sparse", "drums": "tick"},
+	&"reach": {"bpm": 100, "seed": 71, "chords": [[52, "min"], [48, "maj"], [55, "maj"], [50, "maj"], [52, "min"], [48, "maj"], [45, "min"], [47, "dom"]],
+		"bass": "pulse", "arp": "sixteenths", "lead": "sparse", "drums": "beat"},
+	&"market": {"bpm": 92, "seed": 79, "chords": [[50, "maj"], [55, "maj"], [52, "min"], [57, "maj"], [50, "maj"], [55, "maj"], [57, "maj"], [50, "maj"]],
+		"bass": "half", "arp": "eighths", "lead": "melody", "drums": "soft"},
 	&"ending": {"bpm": 72, "seed": 67, "chords": [[48, "maj"], [55, "maj"], [57, "min"], [53, "maj"], [48, "maj"], [55, "maj"], [53, "maj"], [55, "maj"]],
 		"bass": "half", "arp": "eighths", "lead": "melody", "drums": "soft"},
 }

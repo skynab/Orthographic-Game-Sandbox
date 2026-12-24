@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/character_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pim"
+display_name = "Pim"
+color = Color(0.62, 0.5, 0.26, 1)
+skin = Color(0.78, 0.6, 0.5, 1)
+accent = Color(0.36, 0.56, 0.62, 1)
+blip_pitch = 1.35
+hat = 3
+hat_color = Color(0.4, 0.5, 0.56, 1)
+scarf = true
+backpack = false

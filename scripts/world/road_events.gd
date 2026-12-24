@@ -78,6 +78,7 @@ func _on_dialog_ended(_id: StringName) -> void:
 		var crawler := get_tree().get_first_node_in_group("crawler") as Crawler
 		if crawler:
 			SceneLoader.return_point = Transform3D(Basis(Vector3.UP, crawler.heading), crawler.global_position)
+			SceneLoader.return_scene = SceneLoader.current_level.scene_file_path
 		SceneLoader.travel(ambush_scene, "arrival")
 
 

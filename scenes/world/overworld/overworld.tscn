@@ -222,6 +222,14 @@ size = Vector3(7, 3, 56.120)
 [sub_resource type="BoxShape3D" id="SpillRoadShape2"]
 size = Vector3(7, 3, 103.324)
 
+[sub_resource type="BoxShape3D" id="CausewayRoadShape"]
+size = Vector3(7, 3, 77.386)
+
+[sub_resource type="ShaderMaterial" id="CausewayWaterMat"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.3, 0.46, 0.5, 1)
+
 [node name="Overworld" type="Node3D"]
 script = ExtResource("e1")
 
@@ -3295,3 +3303,46 @@ position = Vector3(104, 0, 93)
 rotation_degrees = Vector3(0, 0, 0)
 script = ExtResource("e7")
 id = "spillway"
+
+[node name="CausewayRoad" type="CSGBox3D" parent="Roads"]
+position = Vector3(143, 0.03, -15)
+rotation_degrees = Vector3(0, 78.690, 0)
+size = Vector3(7, 0.06, 77.386)
+material = SubResource("ShaderMaterial_3")
+
+[node name="CausewayRoadZone" type="Area3D" parent="Terrain"]
+position = Vector3(143, 1.5, -15)
+rotation_degrees = Vector3(0, 78.690, 0)
+script = ExtResource("e4")
+terrain = &"road"
+zone_priority = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/CausewayRoadZone"]
+shape = SubResource("CausewayRoadShape")
+
+[node name="EastWater" type="CSGBox3D" parent="Landmarks"]
+position = Vector3(178, 0.02, -8)
+size = Vector3(12, 0.04, 80)
+material = SubResource("CausewayWaterMat")
+
+[node name="Causeway" type="Node3D" parent="Stops"]
+position = Vector3(176, 0, -8)
+script = ExtResource("e5")
+display_name = "The Causeway"
+zone_scene = "res://scenes/world/overworld/reach.tscn"
+zone_spawn = "causeway"
+prompt_text = "Cross into the Drowned Reach"
+
+[node name="Interactable" type="Area3D" parent="Stops/Causeway"]
+script = ExtResource("e6")
+prompt_height = 3.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stops/Causeway/Interactable"]
+position = Vector3(0, 1, 0)
+shape = SubResource("SphereShape3D_34")
+
+[node name="CausewayExit" type="Marker3D" parent="Stops"]
+position = Vector3(166, 0, -10)
+rotation_degrees = Vector3(0, 100, 0)
+script = ExtResource("e7")
+id = "from_reach"

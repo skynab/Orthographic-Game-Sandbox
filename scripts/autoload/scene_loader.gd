@@ -10,8 +10,10 @@ const FADE_TIME := 0.3
 var current_level: Node
 ## True while travel() is fading out, swapping, and fading in.
 var is_traveling := false
-## Where to put the Crawler when coming back from a detour (set by RoadEvents).
+## Where to put the Crawler when coming back from a detour (set by RoadEvents),
+## and which map to put it on.
 var return_point: Variant = null
+var return_scene := ""
 
 var _fade: ColorRect
 

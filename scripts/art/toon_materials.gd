@@ -45,6 +45,27 @@ static func cylinder(parent: Node3D, radius: float, height: float, position: Vec
 	return instance
 
 
+## A tiny, all but invisible transparent mesh to carry around (the Crawler and
+## the player each have one). Without it, the first transparent thing on screen
+## after none (a dust puff off the road, a mortar's ring) costs a ~20 ms frame
+## while the renderer sets its transparent pass up again.
+static func add_keep_warm(parent: Node3D) -> MeshInstance3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(1, 1, 1, 0.004)
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3.ONE * 0.05
+	var keep := MeshInstance3D.new()
+	keep.name = "KeepWarm"
+	keep.mesh = mesh
+	keep.material_override = material
+	keep.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	keep.position = Vector3(0, 0.6, 0)
+	parent.add_child(keep)
+	return keep
+
+
 static func pivot(parent: Node3D, position: Vector3, node_name: String = "") -> Node3D:
 	var node := Node3D.new()
 	node.position = position

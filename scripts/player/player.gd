@@ -71,6 +71,7 @@ var _reach_shape := SphereShape3D.new()
 
 func _ready() -> void:
 	add_to_group("player")
+	ToonMaterials.add_keep_warm(self)
 	add_to_group("camera_target")
 	add_to_group("spawn_target")
 	add_to_group("interactor")

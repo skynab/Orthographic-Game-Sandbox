@@ -9,12 +9,14 @@ extends Node3D
 @export var zone_spawn := "arrival"
 ## Only on the map once this flag is set (e.g. a side job told you where it is).
 @export var appear_flag := &""
+## Replaces "Stop at <name>" (e.g. "Cross into the Drowned Reach").
+@export var prompt_text := ""
 
 @onready var interactable: Interactable = $Interactable
 
 
 func _ready() -> void:
-	interactable.prompt = "Stop at %s" % display_name
+	interactable.prompt = prompt_text if prompt_text != "" else "Stop at %s" % display_name
 	interactable.interacted.connect(_on_interacted)
 	EventBus.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: _update_presence())
 	_update_presence()

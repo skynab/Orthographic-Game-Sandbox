@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"drowned_light"
+title = "The Drowned Light"
+stages = PackedStringArray("Nell at Lowmarket wants the lighthouse relit. Its island is east along the causeway.", "The lighthouse door is shut tight. Turn both tide valves on the island.", "The door's open. Relight the lamp inside the lighthouse.", "The light is lit. Tell Nell at Lowmarket.")
+done_text = "The Drowned Light shines over the Reach again, and Nell's charts are yours."

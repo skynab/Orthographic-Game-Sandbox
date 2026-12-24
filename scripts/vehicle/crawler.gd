@@ -81,6 +81,7 @@ func _ready() -> void:
 	add_to_group("spawn_target")
 	add_to_group("interactor")
 	heading = rotation.y
+	ToonMaterials.add_keep_warm(self)
 	_engine = AudioStreamPlayer.new()
 	_engine.stream = AudioManager.engine_stream
 	_engine.volume_db = -18.0
@@ -232,7 +233,10 @@ func fuel_rate(ground_fuel: float = 1.0) -> float:
 
 func _burn_fuel(ground: Dictionary, distance: float, delta: float) -> void:
 	if throttle > 0.01 and GameState.crawler_fuel > 0.0:
-		GameState.crawler_fuel = maxf(GameState.crawler_fuel - distance * fuel_rate(float(ground.fuel)), 0.0)
+		var ground_fuel := float(ground.fuel)
+		if terrain == &"shallows" and GameState.has_perk(&"charts"):
+			ground_fuel = 1.25  # Nell's charts: the channels, not the open water
+		GameState.crawler_fuel = maxf(GameState.crawler_fuel - distance * fuel_rate(ground_fuel), 0.0)
 		if GameState.crawler_fuel <= 0.0:
 			_use_reserve()
 	if GameState.crawler_fuel >= GameState.crawler_max_fuel - 0.5 and GameState.is_flag_set(&"reserve_used"):

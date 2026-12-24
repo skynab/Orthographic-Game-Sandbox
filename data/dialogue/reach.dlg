@@ -1,0 +1,184 @@
+# The Drowned Reach: the region east of the causeway. Lowmarket (the market on
+# stilts), and the Drowned Light (the lighthouse job).
+
+# --- On the road --------------------------------------------------------------------
+
+~ enter_reach
+Dispatch: Courier, you're crossing the causeway. The Depot doesn't run out there.
+Dispatch: Radio's patchy past the water. If you get stuck, you're on your own. Depot out.
+Juno: Watch the water. It's shallow, but it'll drink the tank dry. [if in_crew("juno")]
+Sable: A whole city, under water. Somebody's been salvaging it. [if in_crew("sable")]
+
+~ near_light
+if has_flag("lamp_lit")
+	Juno: There's the light. Good to see it burning. [if in_crew("juno")]
+else
+	Sable: That's the lighthouse. Guns on the island, I'd bet. [if in_crew("sable")]
+	Juno: That tower's older than the Depot. Older than anything. [if in_crew("juno")]
+
+~ low_fuel
+Otto: Courier? Otto, Lowmarket fuel. Your engine sounds thirsty. Come see me. [if has_flag("met_otto")]
+Juno: We're getting low out here, courier. Lowmarket has fuel. [if in_crew("juno") and not has_flag("met_otto")]
+
+~ out_of_fuel
+Juno: We're dry. Crawl it in to Lowmarket, slowly. [if in_crew("juno")]
+
+# Crew chatter in the Reach (this map's overworld reads crew_<id>_<n> from here).
+~ crew_juno_4
+Juno: The Crawler hates the water. Listen to her complain.
+
+~ crew_juno_5
+Juno: Half these towers still have glass in them. Somebody built to last, once.
+
+~ crew_sable_4
+Sable: Lowmarket. Built on stilts over a drowned street. That's one way to keep the scrappers off.
+
+~ crew_sable_5
+Sable: Ever wonder what's down there? Under the water, in the old shops?
+Sable: Me neither. Drive.
+
+~ crew_marten_3
+Marten: Ilse would hate this. Water everywhere and nothing to drink.
+
+# --- Lowmarket ----------------------------------------------------------------------
+
+~ lowmarket_arrive
+Juno: A market on stilts. I love it already. [if in_crew("juno")]
+Sable: Keep your hands on your scrap, courier. [if in_crew("sable")]
+
+~ nell
+if has_flag("lamp_lit") and quest_stage("drowned_light") < 0
+	Nell: The light's back on. Was that you? Before I'd even asked?
+	do start_quest("drowned_light")
+	do set_quest_stage("drowned_light", 3)
+	=> nell_reward
+if is_quest_done("drowned_light")
+	Nell: The light's burning, courier, and the boats come home on time. That's your doing.
+	=> nell_menu
+if quest_stage("drowned_light") == 3
+	=> nell_reward
+if quest_stage("drowned_light") >= 0
+	Nell: The island's east along the causeway. Mind the guns.
+	=> nell_menu
+if not has_flag("met_nell")
+	do set_flag("met_nell")
+	Nell: You came over the causeway in that? Brave or broke.
+	Nell: Nell. I keep the harbour, which out here makes me the closest thing to a mayor.
+else
+	Nell: Courier.
+=> nell_menu
+
+~ nell_menu
+- What's the tower out east? [if quest_stage("drowned_light") < 0]
+	Nell: The Drowned Light. It guides the salvage boats through the old streets.
+	Nell: Wreckers took the island a month ago, guns and all, and the lamp went dark. Two boats lost since.
+	Nell: Relight it and I'll make it worth your while.
+	- I'll do it.
+		do start_quest("drowned_light")
+		do add_affinity("nell", 1)
+		Nell: Good. There are tide valves on the island. The door won't budge until the water's off it.
+	- Not my fight.
+		Nell: Nobody's, it seems. Ask me again when it is.
+	=> nell_menu
+- Who are the Wreckers?
+	Nell: Salvagers who stopped asking whose salvage it was. Guns, mortars, rats on chains.
+	if has_flag("rook_talked")
+		Sable: Rook's lot were gentlemen next to this kind. [if in_crew("sable")]
+	=> nell_menu
+- What is this place?
+	Nell: Lowmarket. The old high street, if the high street were six metres under. We sell what we haul up.
+	=> nell_menu
+- See you, Nell.
+	Nell: Mind the water.
+
+~ nell_reward
+Nell: I saw it from the deck. The light, sweeping the water again, like nothing ever happened.
+Nell: Here. Ninety scrap, and something better: my charts of the channels.
+do complete_quest("drowned_light")
+do give_scrap(90)
+do grant_perk("charts")
+do add_affinity("nell", 2)
+Nell: Drive the marked lines and the shallows won't drink you dry.
+=> nell_menu
+
+~ otto
+do set_flag("met_otto")
+Otto: Otto's Floating Fuel. Floating, because the last place sank.
+=> otto_menu
+
+~ otto_menu
+- Fill her up ({refuel_cost()} scrap). [if fuel_percent() < 100]
+	if pay_for_refuel()
+		Otto: Full. Don't drink it all at once.
+	else
+		Otto: No scrap, no fuel. That's not cruelty, that's arithmetic.
+	=> otto_menu
+- Patch the hull ({repair_cost()} scrap). [if hull_percent() < 100]
+	if pay_for_repair()
+		Otto: Welded. It'll hold until it doesn't.
+	else
+		Otto: That's {repair_cost()} scrap. You've got {scrap}.
+	=> otto_menu
+- Med-kit (15 scrap). You have {medkits()}. [if medkits() < 3]
+	if buy_medkit(15)
+		Otto: Waterproof bandages. Mostly.
+	else
+		Otto: Fifteen scrap, friend.
+	=> otto_menu
+- Heard anything?
+	if has_flag("lamp_lit")
+		Otto: Light's back and the boats are busy. Busy boats buy fuel. I like you.
+	elif quest_stage("drowned_light") >= 0
+		Otto: The Wreckers keep a gun at the lighthouse door. Go round it, not at it.
+	else
+		Otto: Nell's been looking for someone daft enough to go out to the lighthouse.
+	=> otto_menu
+- That's all.
+	Otto: Fair winds. Or fair whatever-you-drive.
+
+~ pim
+if has_flag("lamp_lit")
+	Pim: The light's back! Was that you? Mum says it was you.
+else
+	Pim: I'm not allowed near the island. Something out there shoots at boats.
+	Pim: If you go, the door's stuck. You have to turn the water off. Both valves. Everyone knows that.
+
+# --- The Drowned Light (the lighthouse island) ---------------------------------------
+
+~ light_arrive
+Sable: A gun at the lighthouse door, and something heavier behind the ruins. Wreckers. [if in_crew("sable")]
+Juno: The valves'll be on the sea walls. Turn both and the door should give. [if in_crew("juno")]
+
+~ valve_west
+if has_flag("light_valve_w")
+	The west tide valve is open. Water gurgles away beneath the island.
+	=> END
+A tide valve on the sea wall, crusted with salt and rust.
+- Heave it round.
+	do set_flag("light_valve_w")
+	It groans, then gives. Somewhere under your feet, water starts to drain.
+- Leave it.
+
+~ valve_east
+if has_flag("light_valve_e")
+	The east tide valve is open. Water gurgles away beneath the island.
+	=> END
+A tide valve on the sea wall, crusted with salt and rust.
+- Heave it round.
+	do set_flag("light_valve_e")
+	It groans, then gives. Somewhere under your feet, water starts to drain.
+- Leave it.
+
+~ door_open
+The lighthouse door grinds open as the last of the water drains away.
+
+~ lamp
+if has_flag("lamp_lit")
+	The lamp burns steadily. The big lens turns, slow and sure.
+	=> END
+The lamp works. Old, but intact: a burner, a chain, and a lens as tall as you.
+- Pull the chain and light the burner.
+	do set_flag("lamp_lit")
+	The burner catches with a deep whump. Light pours out over the drowned city.
+	Juno: Look at that. Look at it! [if in_crew("juno")]
+- Not yet.

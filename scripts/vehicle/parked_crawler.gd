@@ -20,7 +20,9 @@ func _ready() -> void:
 func _on_interacted(_by: Node) -> void:
 	if use_return_point and SceneLoader.return_point is Transform3D:
 		var place: Transform3D = SceneLoader.return_point
+		var map := SceneLoader.return_scene if SceneLoader.return_scene != "" else overworld_scene
 		SceneLoader.return_point = null
-		SceneLoader.travel(overworld_scene, "", place)
+		SceneLoader.return_scene = ""
+		SceneLoader.travel(map, "", place)
 	else:
 		SceneLoader.travel(overworld_scene, overworld_spawn)
