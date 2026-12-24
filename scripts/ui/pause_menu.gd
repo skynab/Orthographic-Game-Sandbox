@@ -39,6 +39,7 @@ func is_open() -> bool:
 func open() -> void:
 	visible = true
 	get_tree().paused = true
+	GameFeel.stop_rumble()
 	_footer.text = ""
 	_show_pages(0)
 

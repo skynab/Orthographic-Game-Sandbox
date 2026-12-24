@@ -59,6 +59,7 @@ func _refresh() -> void:
 				[&"music", "Music volume      %d%%" % roundi(Settings.music_volume * 100)],
 				[&"sfx", "Effects volume    %d%%" % roundi(Settings.sfx_volume * 100)],
 				[&"shake", "Screen shake      %s" % Settings.SHAKE_NAMES[_shake_index()]],
+				[&"rumble", "Rumble            %s" % Settings.RUMBLE_NAMES[_rumble_index()]],
 				[&"hitstop", "Hitstop           %s" % ("On" if Settings.hitstop else "Off")],
 				[&"flashing", "Reduce flashing   %s" % ("On" if Settings.reduce_flashing else "Off")],
 				[&"text", "Text speed        %s" % Settings.TEXT_SPEED_NAMES[Settings.text_speed_index]],
@@ -162,6 +163,9 @@ func _adjust(item: StringName, step: int) -> void:
 			Settings.sfx_volume = _step_volume(Settings.sfx_volume, step)
 		&"shake":
 			Settings.screen_shake = Settings.SHAKE_LEVELS[wrapi(_shake_index() + step, 0, Settings.SHAKE_LEVELS.size())]
+		&"rumble":
+			Settings.rumble = Settings.RUMBLE_LEVELS[wrapi(_rumble_index() + step, 0, Settings.RUMBLE_LEVELS.size())]
+			GameFeel.rumble(0.6, 0.2)  # a taste of the new strength
 		&"hitstop":
 			Settings.hitstop = not Settings.hitstop
 		&"flashing":
@@ -185,6 +189,14 @@ func _adjust(item: StringName, step: int) -> void:
 
 func _step_volume(value: float, step: int) -> float:
 	return clampf(roundf(value * STEPS + step) / STEPS, 0.0, 1.0)
+
+
+func _rumble_index() -> int:
+	var best := 0
+	for i in Settings.RUMBLE_LEVELS.size():
+		if absf(Settings.RUMBLE_LEVELS[i] - Settings.rumble) < absf(Settings.RUMBLE_LEVELS[best] - Settings.rumble):
+			best = i
+	return best
 
 
 func _shake_index() -> int:

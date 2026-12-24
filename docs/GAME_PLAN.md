@@ -651,7 +651,14 @@ Known gaps:
   - Freight is a steady, small income that doesn't run out when ambushes end.
     Fuel for a run costs a few scrap, so short runs barely pay; long ones do.
 
-Still to do: a check on a real Steam Deck.
+- **Gamepad rumble** (8 more checks in `tests/gamepad.tscn`):
+  - Every screen shake also rumbles the pad, scaled by the shake, so hits taken
+    and landed, crashes, slams, rams and raider wrecks are all felt. Roof-gun
+    shots tick, and rubble buzzes under the wheels.
+  - Options > Rumble: Off / Low / Full, separate from screen shake. It only runs
+    while you're playing on a gamepad, and stops when you pause or quit.
+
+Still to do: a check on a real Steam Deck (including how the rumble feels).
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
   multiple endings driven by flags and affinity, settings/accessibility (remapping,

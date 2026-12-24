@@ -158,7 +158,8 @@ in `user://audio_cache`.
 
 Options are on the title screen and in the pause menu:
 - volume (master, music and effects)
-- screen shake (off / low / full), hitstop on/off, and reduced flashing
+- screen shake (off / low / full), gamepad rumble (off / low / full), hitstop
+  on/off, and reduced flashing
 - text speed (up to instant) and fullscreen
 - **Assist:** three extra health pips, and/or slower enemy wind-ups (every
   telegraph, boss wind-up and mortar warning lasts half as long again)
@@ -271,7 +272,8 @@ Everything is an exported value in the inspector:
     exact ticks an attack is live.
   - `Projectile`: ray-casts along its path each tick.
   - `DamageInfo`: carries the damage and knockback of one hit.
-  - Hitstop and screen shake live in the `GameFeel` autoload.
+  - Hitstop, screen shake and rumble live in the `GameFeel` autoload. Every
+    shake also rumbles the pad, so new hits get rumble for free.
 - **Enemies** (`scripts/enemies/`): `Spawn → Chase → Telegraph → Attack → Recover`,
   with `Stagger` and `Dead`. Each enemy type only supplies its own `Attack` state.
 - **Waves:** `WaveDirector` (`scripts/world/`) spawns waves at the spawn points

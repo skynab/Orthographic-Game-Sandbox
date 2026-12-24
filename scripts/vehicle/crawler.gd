@@ -71,6 +71,7 @@ var _time := 0.0
 var _impact_cooldown := 0.0
 var _interact_block_until := 0.0
 var _dust_timer := 0.0
+var _rumble_timer := 0.0
 var _reach_shape := SphereShape3D.new()
 var _stopped_time := 0.0
 var _repair_announced := false
@@ -329,6 +330,10 @@ func _animate(ground: Dictionary, delta: float) -> void:
 	_body.rotation.z = lerpf(_body.rotation.z, lean, 1.0 - exp(-8.0 * delta))
 	var bumpy := terrain == &"rubble" and absf(forward_speed) > 2.0
 	_body.position.y = randf_range(0.0, 0.06) if bumpy else 0.0
+	_rumble_timer -= delta
+	if bumpy and _rumble_timer <= 0.0:
+		_rumble_timer = 0.12
+		GameFeel.rumble(0.18 * clampf(absf(forward_speed) / max_speed, 0.3, 1.0), 0.14)
 
 	var dust: Color = ground.dust
 	_dust_timer -= delta

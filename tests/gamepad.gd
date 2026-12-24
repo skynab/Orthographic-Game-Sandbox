@@ -294,6 +294,39 @@ func _run() -> void:
 	await _arrive(OVERWORLD)
 	_check("loading slot 2 puts you back on the road", _level().scene_file_path == OVERWORLD and SaveManager.current_slot == 1)
 
+	# --- Rumble -------------------------------------------------------------------------------------
+	InputMode._set_gamepad(true)
+	Settings.rumble = 1.0
+	GameFeel.last_rumble = [0.0, 0.0]
+	GameFeel.shake(7.0)
+	var full_strength: float = GameFeel.last_rumble[0]
+	_check("a crash's shake rumbles the pad", full_strength > 0.8 and float(GameFeel.last_rumble[1]) > 0.2, str(GameFeel.last_rumble))
+	options.open()
+	_check("Options has a Rumble row", options._items.has(&"rumble"))
+	options._adjust(&"rumble", -1)
+	_check("one step down: Low", is_equal_approx(Settings.rumble, 0.5))
+	GameFeel.shake(7.0)
+	_check("Low rumbles half as hard", is_equal_approx(float(GameFeel.last_rumble[0]), full_strength * 0.5), str(GameFeel.last_rumble))
+	options._adjust(&"rumble", -1)
+	GameFeel.last_rumble = [0.0, 0.0]
+	GameFeel.shake(7.0)
+	_check("Off: no rumble", Settings.rumble == 0.0 and float(GameFeel.last_rumble[0]) == 0.0)
+	options.close()
+	Settings.load_settings()
+	_check("the rumble setting is saved", Settings.rumble == 0.0)
+	Settings.rumble = 1.0
+	Settings.screen_shake = 0.0
+	GameFeel.shake(7.0)
+	_check("screen shake off still rumbles (they're separate)", float(GameFeel.last_rumble[0]) > 0.8)
+	Settings.screen_shake = 1.0
+	GameFeel.last_rumble = [0.0, 0.0]
+	InputMode._set_gamepad(false)
+	GameFeel.shake(7.0)
+	_check("on mouse and keyboard nothing rumbles", float(GameFeel.last_rumble[0]) == 0.0)
+	InputMode._set_gamepad(true)
+	Settings.save_settings()
+	await _frames(2)
+
 	# --- The epilogue ------------------------------------------------------------------------------
 	GameState.end_game(&"towns")
 	var epilogue: Control = main.get_node("UI/Epilogue")

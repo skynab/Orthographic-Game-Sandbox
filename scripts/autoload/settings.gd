@@ -1,6 +1,6 @@
 extends Node
 ## Player settings, saved to user://settings.cfg and applied at startup:
-## audio volumes (Master / Music / SFX buses), screen shake and hitstop,
+## audio volumes (Master / Music / SFX buses), screen shake, rumble and hitstop,
 ## reduced flashing, text speed, fullscreen, and control rebinding.
 ## Control labels for prompts and hints come from here too, so they follow
 ## whatever the player has bound.
@@ -12,6 +12,8 @@ const TEXT_SPEEDS := [0.5, 1.0, 2.0, 100.0]
 const TEXT_SPEED_NAMES := ["Slow", "Normal", "Fast", "Instant"]
 const SHAKE_LEVELS := [0.0, 0.5, 1.0]
 const SHAKE_NAMES := ["Off", "Low", "Full"]
+const RUMBLE_LEVELS := [0.0, 0.5, 1.0]
+const RUMBLE_NAMES := ["Off", "Low", "Full"]
 ## Actions the player can rebind, in menu order, with their menu names.
 const REBINDABLE := [
 	[&"move_up", "Move up"], [&"move_down", "Move down"], [&"move_left", "Move left"], [&"move_right", "Move right"],
@@ -30,6 +32,8 @@ var music_volume := 0.8
 var sfx_volume := 1.0
 ## Multiplier for screen shake (0 = off).
 var screen_shake := 1.0
+## Gamepad rumble strength (0 = off). Only felt while playing on a gamepad.
+var rumble := 1.0
 var hitstop := true
 ## Softer, shorter white hit flashes.
 var reduce_flashing := false
@@ -110,6 +114,7 @@ func save_settings() -> void:
 	config.set_value("audio", "music", music_volume)
 	config.set_value("audio", "sfx", sfx_volume)
 	config.set_value("gameplay", "screen_shake", screen_shake)
+	config.set_value("gameplay", "rumble", rumble)
 	config.set_value("gameplay", "hitstop", hitstop)
 	config.set_value("gameplay", "reduce_flashing", reduce_flashing)
 	config.set_value("gameplay", "assist_health", assist_health)
@@ -132,6 +137,7 @@ func load_settings() -> void:
 		music_volume = config.get_value("audio", "music", music_volume)
 		sfx_volume = config.get_value("audio", "sfx", sfx_volume)
 		screen_shake = config.get_value("gameplay", "screen_shake", screen_shake)
+		rumble = config.get_value("gameplay", "rumble", rumble)
 		hitstop = config.get_value("gameplay", "hitstop", hitstop)
 		reduce_flashing = config.get_value("gameplay", "reduce_flashing", reduce_flashing)
 		assist_health = config.get_value("gameplay", "assist_health", assist_health)
@@ -153,6 +159,7 @@ func reset_all() -> void:
 	music_volume = 0.8
 	sfx_volume = 1.0
 	screen_shake = 1.0
+	rumble = 1.0
 	hitstop = true
 	reduce_flashing = false
 	assist_health = false

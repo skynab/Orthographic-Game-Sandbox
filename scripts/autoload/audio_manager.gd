@@ -83,6 +83,7 @@ func stop_all() -> void:
 ## Stop all sound, let the audio thread let go of it, then quit.
 func quit_quietly(code: int = 0) -> void:
 	stop_all()
+	GameFeel.stop_rumble()
 	await get_tree().create_timer(0.25, true, false, true).timeout
 	get_tree().quit(code)
 

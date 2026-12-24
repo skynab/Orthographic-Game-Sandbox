@@ -86,6 +86,7 @@ func fire() -> Raider:
 	_spawn_tracer(origin, end)
 	Burst.spawn(origin, TRACER, 3, 3.0, 0.07, 0.12, 0.0)
 	AudioManager.play_sfx(&"shot", -6.0, 1.35)
+	GameFeel.rumble(0.12, 0.04)
 	if best:
 		hits += 1
 		best.take_hit(1)

@@ -1,7 +1,11 @@
 extends Node
-## Hit feedback: hitstop (a brief global slow-down) and screen shake.
+## Hit feedback: hitstop (a brief global slow-down), screen shake and gamepad
+## rumble. Every shake also rumbles the pad (scaled by Settings.rumble, not by
+## the screen-shake setting), so hits, crashes, slams and rams are felt.
 
 var _hitstop_token := 0
+## The last rumble started, as [strength, seconds] (for tests and the debug readout).
+var last_rumble: Array = [0.0, 0.0]
 
 
 ## Slow the whole game to `time_scale` for `duration` real seconds.
@@ -22,11 +26,30 @@ func shake(pixels: float) -> void:
 	var cam := get_tree().get_first_node_in_group("pixel_camera") as PixelCamera
 	if cam and Settings.screen_shake > 0.0:
 		cam.add_shake(pixels * Settings.screen_shake)
+	rumble(clampf(pixels / 8.0, 0.1, 1.0), 0.08 + clampf(pixels, 0.0, 8.0) * 0.025)
+
+
+## Rumble every connected pad: `strength` 0..1 for `seconds`. Nothing happens
+## on mouse and keyboard, or with rumble off in the options.
+func rumble(strength: float, seconds: float) -> void:
+	if Settings.rumble <= 0.0 or not InputMode.using_gamepad:
+		return
+	var amount := clampf(strength * Settings.rumble, 0.0, 1.0)
+	last_rumble = [amount, seconds]
+	for device in Input.get_connected_joypads():
+		# Weak motor for texture, strong motor for weight.
+		Input.start_joy_vibration(device, minf(amount * 1.2, 1.0), amount * amount, seconds)
+
+
+func stop_rumble() -> void:
+	for device in Input.get_connected_joypads():
+		Input.stop_joy_vibration(device)
 
 
 func reset() -> void:
 	_hitstop_token += 1
 	Engine.time_scale = 1.0
+	stop_rumble()
 
 
 ## Set the toon shader's per-instance `tint` on every mesh under `root`.
