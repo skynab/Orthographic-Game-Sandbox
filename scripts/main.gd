@@ -24,6 +24,10 @@ extends Node
 @onready var epilogue: Control = $UI/Epilogue
 @onready var garage: Control = $UI/Garage
 
+## Overlays that would otherwise freeze, half-drawn, under a paused screen (the
+## pause menu, the garage, the epilogue): hidden while the game is paused.
+const HIDE_WHEN_PAUSED := ["UI/HUD", "UI/Hints", "UI/BarkLayer", "UI/AmbientPanel"]
+
 ## After the epilogue, where the saved game picks up.
 const AFTER_ENDING_LEVEL := "res://scenes/world/hubs/outpost.tscn"
 
@@ -44,6 +48,8 @@ func _ready() -> void:
 	title_menu.options_requested.connect(_open_options.bind(title_menu))
 	pause_menu.options_requested.connect(_open_options.bind(pause_menu))
 	EventBus.game_ended.connect(_on_game_ended)
+	# The tree's frame signal fires even while paused (this node doesn't process then).
+	get_tree().process_frame.connect(_sync_overlays)
 	EventBus.dialog_ended.connect(func(_id: StringName) -> void: _play_ending.call_deferred())
 	epilogue.finished.connect(_after_epilogue)
 	EventBus.garage_requested.connect(func(section: String) -> void:
@@ -95,6 +101,14 @@ func _process(_delta: float) -> void:
 			GameState.new_game()
 		_level_index = (_level_index + 1) % debug_levels.size()
 		SceneLoader.change_level.call_deferred(debug_levels[_level_index])
+
+
+func _sync_overlays() -> void:
+	var show := not get_tree().paused
+	for path: String in HIDE_WHEN_PAUSED:
+		var overlay := get_node_or_null(path) as CanvasItem
+		if overlay and overlay.visible != show:
+			overlay.visible = show
 
 
 func _open_garage() -> void:

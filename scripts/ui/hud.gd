@@ -82,7 +82,7 @@ func _draw() -> void:
 			_draw_centered(_banner_text, 120.0, 20, Color(1, 0.95, 0.85))
 		# Not while E means something else (e.g. "Drive" at the parked Crawler).
 		if director.is_finished() and director.allow_rematch and not (player and player.focused_interactable):
-			_draw_centered("Press E / B to fight again", 145.0, 10, Color(1, 1, 1, 0.85))
+			_draw_centered("Press %s to fight again" % Settings.label(&"interact", InputMode.using_gamepad), 145.0, 10, Color(1, 1, 1, 0.85))
 
 
 ## The current job's next step, under the stats: the newest active main job,

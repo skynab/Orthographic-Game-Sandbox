@@ -7,6 +7,8 @@ extends Node3D
 
 ## Read by AudioManager on level load.
 @export var music_track := &"road"
+## Shown on the pause menu's map.
+@export var region_name := "The Dustway"
 ## Read by PixelCamera on level load.
 @export var camera_pixels_per_unit := 12.0
 @export var camera_follow_speed := 5.0

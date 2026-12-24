@@ -2,11 +2,14 @@ extends Node3D
 ## Rust Pit (combat arena): bakes its navmesh at load, runs the WaveDirector,
 ## gives a med-kit per cleared wave, and restarts after death or (once every wave
 ## is cleared) when the player presses interact. Clearing it the first time
-## delivers the Depot's package.
+## delivers the Depot's package; every clear after that pays a small purse.
 
 ## Read by AudioManager on level load.
 @export var music_track := &"combat"
 @export var restart_delay := 1.5
+## Scrap for clearing the pit again (the first clear is the Depot's delivery).
+## A steady, repeatable source once the one-off rewards run out.
+@export var rematch_purse := 20
 
 @onready var director: WaveDirector = $WaveDirector
 
@@ -39,9 +42,12 @@ func _on_wave_cleared(_number: int) -> void:
 		player.add_medkit(1)
 
 
-## First clear: the package is delivered and the Depot pays.
+## First clear: the package is delivered and the Depot pays. After that, each
+## clear pays the pit's purse.
 func _on_all_cleared() -> void:
 	if GameState.is_flag_set(&"pit_cleared"):
+		GameState.give_found_scrap(rematch_purse)
+		EventBus.toast.emit("The pit's purse")
 		return
 	GameState.set_flag(&"pit_cleared")
 	GameState.take_item(&"depot_package")

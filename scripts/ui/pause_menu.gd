@@ -8,7 +8,7 @@ signal title_requested
 signal quit_requested
 signal options_requested
 
-const PAGES := ["Resume", "Status", "Items", "Journal", "Crew", "Travel", "Options", "Save", "Load", "Quit to title", "Quit game"]
+const PAGES := ["Resume", "Status", "Items", "Journal", "Map", "Crew", "Travel", "Options", "Save", "Load", "Quit to title", "Quit game"]
 
 ## Main turns this off on the title screen.
 var enabled := true
@@ -21,6 +21,7 @@ var _traveling_menu := false
 
 var _menu: MenuList
 var _page: Label
+var _map: MapView
 var _footer: Label
 
 
@@ -131,6 +132,11 @@ func _on_chosen(index: int) -> void:
 
 
 func _on_selection_changed(index: int) -> void:
+	_map.visible = not _traveling_menu and PAGES[index] == "Map"
+	if _map.visible:
+		_page.text = ""
+		_map.show_level(SceneLoader.current_level)
+		return
 	if _traveling_menu:
 		if index >= _destinations.size():
 			_page.text = "Back to the menu."
@@ -290,6 +296,11 @@ func _build() -> void:
 	_page.size = Vector2(380, 240)
 	_page.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(_page)
+	_map = MapView.new()
+	_map.position = Vector2(10, 10)
+	_map.size = Vector2(384, 240)
+	_map.visible = false
+	panel.add_child(_map)
 	_footer = DialogStyle.label(10, DialogStyle.HIGHLIGHT)
 	_footer.position = Vector2(40, 330)
 	add_child(_footer)
