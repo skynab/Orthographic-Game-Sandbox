@@ -1,6 +1,7 @@
 [gd_scene format=3]
 [ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="brute_scene"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/swarmer.tscn" id="swarmer_scene"]
+[ext_resource type="PackedScene" path="res://scenes/props/salvage_crate.tscn" id="salvage_crate"]
 
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e1"]
 [ext_resource type="Texture2D" path="res://assets/textures/ground_noise.tres" id="e2"]
@@ -923,3 +924,9 @@ rotation_degrees = Vector3(0, 127, 0)
 [node name="pebbles10" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(1.98, 0, -14.07)
 rotation_degrees = Vector3(0, 331, 0)
+
+[node name="Salvage" parent="." instance=ExtResource("salvage_crate")]
+position = Vector3(24, 0, -8)
+id = "station_coil"
+item = &"salvage_coil"
+prompt = "Search the motor crate"

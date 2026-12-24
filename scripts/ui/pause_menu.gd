@@ -125,8 +125,12 @@ func _status_page() -> String:
 	lines.append("CRAWLER")
 	lines.append("  Fuel %d / %d   Hull %d / %d" % [roundi(GameState.crawler_fuel), roundi(GameState.crawler_max_fuel),
 			roundi(GameState.crawler_hull), roundi(GameState.crawler_max_hull)])
+	var fitted := PackedStringArray()
 	for upgrade in Database.upgrade_list():
-		lines.append("  %s  %d/%d" % [upgrade.display_name, GameState.upgrade_level(upgrade.id), upgrade.max_level()])
+		var level := GameState.upgrade_level(upgrade.id)
+		if level > 0:
+			fitted.append("%s %d/%d" % [upgrade.display_name, level, upgrade.max_level()] if upgrade.max_level() > 1 else upgrade.display_name)
+	lines.append("  " + (", ".join(fitted) if not fitted.is_empty() else "No upgrades yet: see Juno at Marrow Gate"))
 	lines.append("")
 	lines.append("Played %d min" % roundi(GameState.play_time / 60.0))
 	return "\n".join(lines)
@@ -180,7 +184,7 @@ func _crew_page() -> String:
 		lines.append("%s" % (data.display_name if data else String(member).capitalize()))
 		match member:
 			&"juno":
-				lines.append("  Patches the hull whenever you stop (up to 60%).")
+				lines.append("  Patches the hull whenever you stop (up to %d%%)." % roundi(minf(0.6 + GameState.upgrade_bonus(&"field_repair"), 1.0) * 100.0))
 			&"sable":
 				lines.append("  Shoots out ambush chains, so ramming costs no hull.")
 	if not GameState.crew.is_empty():

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"plow"
+display_name = "Ram plow"
+description = "A steel plow on the nose: ramming an ambush costs no hull, and crashes do half damage."
+costs = PackedInt32Array(55)
+stats = {&"crash_damage": 0.5, &"ram_free": 1.0}
+branch = "hull"
+tier = 1
+requires = {&"plating": 1}
+fitted_line = "Now we're the ones doing the ramming."

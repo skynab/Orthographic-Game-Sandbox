@@ -18,5 +18,5 @@ func _ready() -> void:
 
 
 func _on_cleared() -> void:
-	GameState.give_scrap(loot)
+	GameState.give_found_scrap(loot)
 	EventBus.toast.emit("Scrappers' stash")

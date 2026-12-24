@@ -28,7 +28,7 @@ func _on_interacted(by: Node) -> void:
 	var player := by as Player
 	match reward:
 		Reward.SCRAP:
-			GameState.give_scrap(amount)
+			GameState.give_found_scrap(amount)
 		Reward.MEDKIT:
 			if player:
 				player.add_medkit(amount)

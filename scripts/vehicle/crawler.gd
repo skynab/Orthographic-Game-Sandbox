@@ -186,7 +186,8 @@ func _drive(ground: Dictionary, handbrake: bool, parked: bool, delta: float) -> 
 		if forward_speed < -0.5:
 			forward_speed = move_toward(forward_speed, 0.0, brake_deceleration * delta)
 		elif forward_speed < top:
-			forward_speed = minf(forward_speed + acceleration * float(ground.accel) * throttle * delta, top)
+			var pull := acceleration * (1.0 + GameState.upgrade_bonus(&"accel"))
+			forward_speed = minf(forward_speed + pull * float(ground.accel) * throttle * delta, top)
 	elif throttle < -0.01:
 		if forward_speed > 0.5:
 			forward_speed = move_toward(forward_speed, 0.0, brake_deceleration * -throttle * delta)
@@ -211,21 +212,45 @@ func _check_impacts(pushed: Vector3) -> void:
 		worst = maxf(worst, -pushed.dot(normal))
 	if worst > impact_threshold and _impact_cooldown <= 0.0:
 		_impact_cooldown = 0.4
-		GameState.crawler_hull = maxf(GameState.crawler_hull - (worst - impact_threshold) * impact_damage, 0.0)
+		var soften := 1.0 - clampf(GameState.upgrade_bonus(&"crash_damage"), 0.0, 1.0)
+		GameState.crawler_hull = maxf(GameState.crawler_hull - (worst - impact_threshold) * impact_damage * soften, 0.0)
 		GameFeel.shake(clampf(worst * 0.4, 2.0, 7.0))
 		AudioManager.play_sfx(&"crash", 0.0)
 
 
+## Fuel burned per metre right now, with the weather, the governor and upgrades.
+func fuel_rate(ground_fuel: float = 1.0) -> float:
+	var weather := 1.0
+	var events := get_tree().get_first_node_in_group("road_events") as RoadEvents
+	if events:
+		weather = events.fuel_multiplier()
+	weather = 1.0 + (weather - 1.0) * (1.0 - clampf(GameState.upgrade_bonus(&"storm_filter"), 0.0, 1.0))
+	var governor := 0.8 if GameState.has_perk(&"governor") else 1.0
+	var injectors := 1.0 - clampf(GameState.upgrade_bonus(&"fuel_use"), 0.0, 0.9)
+	return fuel_per_meter * ground_fuel * weather * governor * injectors
+
+
 func _burn_fuel(ground: Dictionary, distance: float, delta: float) -> void:
 	if throttle > 0.01 and GameState.crawler_fuel > 0.0:
-		var weather := 1.0
-		var events := get_tree().get_first_node_in_group("road_events") as RoadEvents
-		if events:
-			weather = events.fuel_multiplier()
-		var governor := 0.8 if GameState.has_perk(&"governor") else 1.0
-		GameState.crawler_fuel = maxf(GameState.crawler_fuel - distance * fuel_per_meter * float(ground.fuel) * weather * governor, 0.0)
+		GameState.crawler_fuel = maxf(GameState.crawler_fuel - distance * fuel_rate(float(ground.fuel)), 0.0)
+		if GameState.crawler_fuel <= 0.0:
+			_use_reserve()
+	if GameState.crawler_fuel >= GameState.crawler_max_fuel - 0.5 and GameState.is_flag_set(&"reserve_used"):
+		GameState.set_flag(&"reserve_used", false)  # filled up: the reserve can is full again
 	if float(ground.damage) > 0.0 and absf(forward_speed) > 3.0:
-		GameState.crawler_hull = maxf(GameState.crawler_hull - float(ground.damage) * delta, 0.0)
+		var wear := 1.0 - clampf(GameState.upgrade_bonus(&"terrain_damage"), 0.0, 1.0)
+		GameState.crawler_hull = maxf(GameState.crawler_hull - float(ground.damage) * wear * delta, 0.0)
+
+
+## The reserve can (an upgrade): once per fill-up, when the tank runs dry.
+func _use_reserve() -> void:
+	var reserve := GameState.upgrade_bonus(&"reserve_fuel")
+	if reserve <= 0.0 or GameState.is_flag_set(&"reserve_used"):
+		return
+	GameState.set_flag(&"reserve_used")
+	GameState.crawler_fuel = minf(reserve, GameState.crawler_max_fuel)
+	EventBus.toast.emit("Reserve can: +%d fuel" % roundi(reserve))
+	AudioManager.play_sfx(&"heal")
 
 
 func _field_repair(delta: float) -> void:
@@ -234,7 +259,7 @@ func _field_repair(delta: float) -> void:
 		_repair_announced = false
 		return
 	_stopped_time += delta
-	var limit := GameState.crawler_max_hull * field_repair_limit
+	var limit := GameState.crawler_max_hull * minf(field_repair_limit + GameState.upgrade_bonus(&"field_repair"), 1.0)
 	if _stopped_time >= field_repair_delay and GameState.crawler_hull < limit:
 		if not _repair_announced:
 			_repair_announced = true

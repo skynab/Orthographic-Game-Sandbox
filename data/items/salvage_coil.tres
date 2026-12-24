@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"salvage_coil"
+display_name = "Magnet coil (salvage)"
+description = "A heavy copper coil from the pump motors. Juno knows what to do with it."
+kind = 2
+color = Color(0.78, 0.5, 0.26, 1)

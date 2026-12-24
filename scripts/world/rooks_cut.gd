@@ -84,7 +84,7 @@ func _on_defeated(_enemy: Enemy) -> void:
 	_fighting = false
 	AudioManager.play_music(music_track, 2.0)
 	GameState.set_flag(&"rook_gone")
-	GameState.give_scrap(strongbox)
+	GameState.give_found_scrap(strongbox)
 	EventBus.toast.emit("Rook's strongbox")
 	GameState.complete_quest(&"sable_rook")
 	GameState.grant_perk(&"open_road")

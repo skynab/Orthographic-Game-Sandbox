@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"salvage_gearbox"
+display_name = "Gearbox (salvage)"
+description = "An old five-speed gearbox in a greased crate. Juno could fit an overdrive with this."
+kind = 2
+color = Color(0.5, 0.52, 0.56, 1)

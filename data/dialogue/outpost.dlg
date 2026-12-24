@@ -117,7 +117,8 @@ else
 		Juno: That's {repair_cost()} scrap. You've got {scrap}.
 	=> juno_menu
 - Can you upgrade the Crawler?
-	=> juno_upgrades
+	Juno: Let's see what we can bolt on. You've got {scrap} scrap.
+	do open_garage("juno_menu")
 - Want to come with me? [if has_flag("gate_open") and not in_crew("juno")]
 	Juno: Off this pump? Out on the road?
 	Juno: ...Yeah. Yeah! I'll patch the hull whenever we stop. Let me grab my tools.
@@ -132,35 +133,6 @@ else
 	=> crew.dlg:juno_talk
 - Thanks, Juno.
 	Juno: Bring it back in one piece.
-
-~ juno_upgrades
-Juno: You've got {scrap} scrap. What are we bolting on?
-- {upgrade_label("engine")} [if not upgrade_maxed("engine")]
-	if buy_upgrade("engine")
-		Juno: Tuned and timed. She'll pull harder now.
-	else
-		Juno: That's {upgrade_cost("engine")} scrap. Come back richer.
-	=> juno_upgrades
-- {upgrade_label("tank")} [if not upgrade_maxed("tank")]
-	if buy_upgrade("tank")
-		Juno: Bigger tank, longer leash.
-	else
-		Juno: That's {upgrade_cost("tank")} scrap. Come back richer.
-	=> juno_upgrades
-- {upgrade_label("plating")} [if not upgrade_maxed("plating")]
-	if buy_upgrade("plating")
-		Juno: Bolted on some plate. Rocks can try their luck.
-	else
-		Juno: That's {upgrade_cost("plating")} scrap. Come back richer.
-	=> juno_upgrades
-- {upgrade_label("tires")} [if not upgrade_maxed("tires")]
-	if buy_upgrade("tires")
-		Juno: Wide tires. Sand's less of an enemy now.
-	else
-		Juno: That's {upgrade_cost("tires")} scrap. Come back richer.
-	=> juno_upgrades
-- Nothing for now.
-	=> juno_menu
 
 ~ ilse_reunion
 Ilse: Is that... Marten? MARTEN.

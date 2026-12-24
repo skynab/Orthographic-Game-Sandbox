@@ -22,11 +22,14 @@ extends Node
 @onready var pause_menu: Control = $UI/PauseMenu
 @onready var options_menu: Control = $UI/OptionsMenu
 @onready var epilogue: Control = $UI/Epilogue
+@onready var garage: Control = $UI/Garage
 
 ## After the epilogue, where the saved game picks up.
 const AFTER_ENDING_LEVEL := "res://scenes/world/hubs/outpost.tscn"
 
 var _ending_pending := &""
+## [file, section, partner] to go back to once the garage closes; empty if none.
+var _garage_request: Array = []
 
 var _level_index := 0
 
@@ -43,6 +46,10 @@ func _ready() -> void:
 	EventBus.game_ended.connect(_on_game_ended)
 	EventBus.dialog_ended.connect(func(_id: StringName) -> void: _play_ending.call_deferred())
 	epilogue.finished.connect(_after_epilogue)
+	EventBus.garage_requested.connect(func(section: String) -> void:
+		_garage_request = [Dialogue.current_file(), section, Dialogue.partner])
+	EventBus.dialog_ended.connect(func(_id: StringName) -> void: _open_garage.call_deferred())
+	garage.closed.connect(_after_garage)
 	var args := OS.get_cmdline_user_args()
 	if "--self-check" in args:
 		_self_check.call_deferred()
@@ -88,6 +95,22 @@ func _process(_delta: float) -> void:
 			GameState.new_game()
 		_level_index = (_level_index + 1) % debug_levels.size()
 		SceneLoader.change_level.call_deferred(debug_levels[_level_index])
+
+
+func _open_garage() -> void:
+	if _garage_request.is_empty() or Dialogue.is_active or garage.visible:
+		return
+	pause_menu.enabled = false
+	garage.open()
+
+
+func _after_garage() -> void:
+	pause_menu.enabled = true
+	var request := _garage_request
+	_garage_request = []
+	if request.size() == 3 and request[1] != "":
+		var partner: Node3D = request[2] if is_instance_valid(request[2]) else null
+		Dialogue.start(request[0], request[1], partner)
 
 
 func _on_game_ended(ending: StringName) -> void:

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"injectors"
+display_name = "Clean injectors"
+description = "The engine burns 10% less fuel per level."
+costs = PackedInt32Array(45, 75)
+stats = {&"fuel_use": 0.1}
+branch = "fuel"
+tier = 1
+requires = {&"tank": 1}
+fitted_line = "Clean as a whistle. She sips now."

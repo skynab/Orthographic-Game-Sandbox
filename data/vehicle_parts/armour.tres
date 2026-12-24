@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"armour"
+display_name = "Armoured cab"
+description = "+40 hull, and rubble and rocks wear the hull 60% less."
+costs = PackedInt32Array(100)
+stats = {&"max_hull": 40.0, &"terrain_damage": 0.6}
+branch = "hull"
+tier = 2
+requires = {&"plating": 2, &"plow": 1}
+part = &"salvage_plate"
+fitted_line = "The Tern's plate. She'd like being useful again."

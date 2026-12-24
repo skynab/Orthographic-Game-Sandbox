@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/zones/rooks_cut.tscn" id="31_cut"]
 [ext_resource type="Script" path="res://scripts/ui/epilogue.gd" id="32_epilogue"]
 [ext_resource type="PackedScene" path="res://scenes/world/zones/spillway.tscn" id="33_spillway"]
+[ext_resource type="Script" path="res://scripts/ui/garage.gd" id="34_garage"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/world/combat_arena.tscn" id="2_room"]
@@ -137,6 +138,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("15_pause")
+
+[node name="Garage" type="Control" parent="UI"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("34_garage")
 
 [node name="Epilogue" type="Control" parent="UI"]
 process_mode = 3

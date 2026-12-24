@@ -53,6 +53,11 @@ func start(path: String, title: String = "start", talking_to: Node3D = null) -> 
 	return true
 
 
+## The file the current conversation is in ("" if none).
+func current_file() -> String:
+	return _runner.dialogue.path if _runner else ""
+
+
 ## Show the next line (the UI calls this when the player advances).
 func advance() -> void:
 	if is_active and not _runner.is_waiting_for_choice():

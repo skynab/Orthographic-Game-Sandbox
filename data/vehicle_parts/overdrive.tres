@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"overdrive"
+display_name = "Overdrive gearbox"
+description = "A fifth gear: +10% top speed and 25% quicker off the line."
+costs = PackedInt32Array(90)
+stats = {&"top_speed": 0.1, &"accel": 0.25}
+branch = "drive"
+tier = 2
+requires = {&"engine": 2, &"tires": 1}
+part = &"salvage_gearbox"
+fitted_line = "Fifth gear. Try not to find out what's past it."

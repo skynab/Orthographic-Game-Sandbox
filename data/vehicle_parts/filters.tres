@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"filters"
+display_name = "Storm filters"
+description = "Dust storms no longer make the engine burn extra fuel."
+costs = PackedInt32Array(50)
+stats = {&"storm_filter": 1.0}
+branch = "workshop"
+tier = 1
+requires = {&"field_kit": 1}
+fitted_line = "Dust filters in. Storms can howl all they like."

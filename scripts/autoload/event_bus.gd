@@ -12,6 +12,8 @@ signal arrived(level: Node)
 signal toast(text: String)
 signal quest_changed(quest: StringName, stage: int)
 signal crew_changed
+## Dialogue asked for the garage screen (see DialogueContext.open_garage).
+signal garage_requested(return_section: String)
 ## The story's over (ending id: depot, towns, free_road); the epilogue follows.
 signal game_ended(ending: StringName)
 

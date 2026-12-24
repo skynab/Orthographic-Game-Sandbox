@@ -7,6 +7,9 @@ var items: Dictionary = {}
 var quests: Dictionary = {}
 var upgrades: Dictionary = {}
 
+## Upgrade branches, in garage order (UpgradeData.branch).
+const BRANCHES := ["drive", "hull", "fuel", "workshop"]
+
 
 func _ready() -> void:
 	items = _load_dir("res://data/items")
@@ -31,7 +34,10 @@ func upgrade_list() -> Array[UpgradeData]:
 	var list: Array[UpgradeData] = []
 	for value in upgrades.values():
 		list.append(value)
-	list.sort_custom(func(a: UpgradeData, b: UpgradeData) -> bool: return a.sort_order < b.sort_order)
+	list.sort_custom(func(a: UpgradeData, b: UpgradeData) -> bool:
+		var ba := BRANCHES.find(a.branch)
+		var bb := BRANCHES.find(b.branch)
+		return ba < bb or (ba == bb and a.tier < b.tier))
 	return list
 
 

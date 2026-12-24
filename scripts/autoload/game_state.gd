@@ -254,13 +254,41 @@ func upgrade_cost(upgrade: StringName) -> int:
 	return data.costs[level]
 
 
-## Pay for and fit the next level. False if maxed or you can't afford it.
+## What's stopping you fitting the next level (other than scrap): a list of
+## short reasons such as "Engine tune 2", "a gearbox (salvage)", "Juno aboard".
+## Empty when it can be fitted (or it's maxed).
+func upgrade_missing(upgrade: StringName) -> PackedStringArray:
+	var missing := PackedStringArray()
+	var data := Database.upgrade(upgrade)
+	if data == null or upgrade_level(upgrade) >= data.max_level():
+		return missing
+	for need: StringName in data.requires:
+		if upgrade_level(need) < int(data.requires[need]):
+			var other := Database.upgrade(need)
+			missing.append("%s %d" % [other.display_name if other else String(need), int(data.requires[need])])
+	if data.part != &"" and upgrade_level(upgrade) == 0 and item_count(data.part) <= 0:
+		var item := Database.item(data.part)
+		missing.append(item.display_name if item else String(data.part))
+	if data.crew != &"" and not in_crew(data.crew):
+		missing.append("%s in the crew" % _character_name(data.crew))
+	return missing
+
+
+## Pay for and fit the next level. False if it's maxed, locked or you can't
+## afford it. The first level uses up its salvage part.
 func buy_upgrade(upgrade: StringName) -> bool:
 	var cost := upgrade_cost(upgrade)
-	if cost < 0 or not take_scrap(cost):
+	if cost < 0 or not upgrade_missing(upgrade).is_empty() or scrap < cost:
 		return false
-	upgrades[upgrade] = upgrade_level(upgrade) + 1
 	var data := Database.upgrade(upgrade)
+	take_scrap(cost)
+	if data.part != &"" and upgrade_level(upgrade) == 0:
+		take_item(data.part)
+	upgrades[upgrade] = upgrade_level(upgrade) + 1
+	if data.stats.has(&"max_fuel"):
+		crawler_fuel += float(data.stats[&"max_fuel"])
+	if data.stats.has(&"max_hull"):
+		crawler_hull += float(data.stats[&"max_hull"])
 	EventBus.toast.emit("Fitted: %s %d/%d" % [data.display_name, upgrade_level(upgrade), data.max_level()])
 	return true
 
@@ -270,9 +298,14 @@ func upgrade_bonus(stat: StringName) -> float:
 	var total := 0.0
 	for id in upgrades:
 		var data := Database.upgrade(id)
-		if data and data.stat == stat:
-			total += data.per_level * upgrades[id]
+		if data and data.stats.has(stat):
+			total += float(data.stats[stat]) * upgrades[id]
 	return total
+
+
+## Scrap from caches and stashes, with the scrap magnet's bonus.
+func give_found_scrap(amount: int) -> void:
+	give_scrap(roundi(amount * (1.0 + upgrade_bonus(&"scrap_bonus"))))
 
 
 # --- Saving ------------------------------------------------------------------------

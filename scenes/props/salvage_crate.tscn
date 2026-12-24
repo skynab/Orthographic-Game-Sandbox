@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/pickup.gd" id="1_pickup"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="2_interact"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="3_toon"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wood"]
+render_priority = 0
+shader = ExtResource("3_toon")
+shader_parameter/albedo = Color(0.46, 0.4, 0.34, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_stripe"]
+render_priority = 0
+shader = ExtResource("3_toon")
+shader_parameter/albedo = Color(0.9, 0.7, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crate"]
+material = SubResource("ShaderMaterial_wood")
+size = Vector3(1.1, 0.7, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stripe"]
+material = SubResource("ShaderMaterial_stripe")
+size = Vector3(1.14, 0.12, 0.84)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
+radius = 1.4
+
+[node name="SalvageCrate" type="Node3D"]
+script = ExtResource("1_pickup")
+reward = 3
+amount = 1
+prompt = "Search the salvage crate"
+
+[node name="Crate" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.35, 0)
+mesh = SubResource("BoxMesh_crate")
+
+[node name="Stripe" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("2_interact")
+prompt_height = 1.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("SphereShape3D_reach")

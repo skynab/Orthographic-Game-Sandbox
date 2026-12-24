@@ -1,5 +1,6 @@
 [gd_scene format=3]
 [ext_resource type="Texture2D" path="res://assets/textures/ground_noise.tres" id="ground_noise"]
+[ext_resource type="PackedScene" path="res://scenes/props/salvage_crate.tscn" id="salvage_crate"]
 
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="1_toon"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -380,3 +381,9 @@ position = Vector3(-13.5, 0, 15.5)
 rotation_degrees = Vector3(0, -90, 0)
 script = ExtResource("21_spawn")
 id = "arrival"
+
+[node name="Salvage" parent="." instance=ExtResource("salvage_crate")]
+position = Vector3(-20, 0, -14)
+id = "track_gearbox"
+item = &"salvage_gearbox"
+prompt = "Search the old pit crate"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"reserve"
+display_name = "Reserve can"
+description = "When the tank runs dry, a reserve can tops it up with 25 fuel. Refills with the tank."
+costs = PackedInt32Array(60)
+stats = {&"reserve_fuel": 25.0}
+branch = "fuel"
+tier = 2
+requires = {&"tank": 2, &"injectors": 1}
+fitted_line = "Reserve can's strapped on. Don't tell me when you use it."

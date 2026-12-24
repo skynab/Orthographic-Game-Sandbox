@@ -122,6 +122,12 @@ func upgrade_label(upgrade: String) -> String:
 	return "%s %d/%d (%d scrap)" % [data.display_name, level + 1, data.max_level(), data.costs[level]]
 
 
+## Open Juno's garage screen once this conversation closes; afterwards the
+## conversation picks up again at `return_section` (in the same file), if given.
+func open_garage(return_section: String = "") -> void:
+	EventBus.garage_requested.emit(return_section)
+
+
 func buy_upgrade(upgrade: String) -> bool:
 	return GameState.buy_upgrade(StringName(upgrade))
 
@@ -171,10 +177,11 @@ func complete_quest(quest: String) -> void:
 	GameState.complete_quest(StringName(quest))
 
 
-## Ambush: ram the barricade. Plating softens it; with Sable aboard, she clears
-## the way and it costs nothing. Returns the hull lost.
+## Ambush: ram the barricade. Plating softens it; with Sable aboard (or the ram
+## plow fitted) it costs nothing. Returns the hull lost.
 func ram_through() -> int:
-	var damage := 0 if GameState.in_crew(&"sable") else maxi(8, 25 - GameState.upgrade_level(&"plating") * 7)
+	var free := GameState.in_crew(&"sable") or GameState.upgrade_bonus(&"ram_free") > 0.0
+	var damage := 0 if free else maxi(8, 25 - GameState.upgrade_level(&"plating") * 7)
 	GameState.crawler_hull = maxf(GameState.crawler_hull - damage, 0.0)
 	if damage > 0:
 		EventBus.toast.emit("-%d hull" % damage)
