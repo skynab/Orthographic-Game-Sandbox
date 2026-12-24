@@ -66,6 +66,16 @@ first time you need them.
    - Nell's job, **The Drowned Light:** Wreckers hold the lighthouse island. Turn
      both tide valves to open the lighthouse, then light the lamp. Her charts make
      the shallows far cheaper to cross.
+   - Her second job, **The Dredger:** the Wreckers' dredger is tearing out the old
+     city's foundations. Fight through their yard up the north causeway, and stop
+     the **Dredger** in the dock basin. It's a boss with three phases:
+     - a claw sweep across a marked red wedge (get behind it, or dash through)
+     - mud barrages
+     - a slam when you're close
+     - charges that stun it if it hits a wall
+     - packs of scrap rats
+
+     Beating it ends the ambushes in the Reach.
 8. **On the road.**
    - **Fuel and hull:** watch both. Sand drinks fuel, and rubble and rocks dent the
      hull.
@@ -80,7 +90,7 @@ first time you need them.
 
 **F2** cycles levels: the outpost, the overworld, the Pump Station, the arena, the
 movement course, the original render test room, the Tern, the Cut, the Spillway, the
-Reach, Lowmarket and the Drowned Light. **F3** shows a debug readout.
+Reach, Lowmarket, the Drowned Light and the Dredge Yard. **F3** shows a debug readout.
 
 Everything you see and hear is generated in code: low-poly models built at
 runtime, chiptune music and sound effects synthesized at startup. There are no

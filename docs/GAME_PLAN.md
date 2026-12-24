@@ -550,8 +550,18 @@ Known gaps:
   - A renderer hitch is fixed: the first transparent thing on screen after none
     cost about 20 ms.
 
-Still to do: a check on a real Steam Deck, and more of the Reach (a second job, a
-zone or two further in) if it plays well.
+- **The Dredger, a second boss** (20 checks):
+  - Nell's second job leads to the Dredge Yard, a Wrecker camp and a drained dock
+    basin that locks for the fight.
+  - **The Dredger** is a tracked salvage machine with three phases. It has two new
+    attacks, a claw sweep across a telegraphed wedge and a mud barrage, and borrows
+    the Sump Engine's slam, charge (wall stun) and summon.
+  - Bosses now share a BossModel base.
+  - Beating it ends ambushes in the Reach.
+  - A fix came with it: ground telegraphs sat under thicker floor decals and were
+    hidden on the Spillway's crest and in the basin.
+
+Still to do: a check on a real Steam Deck.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
   multiple endings driven by flags and affinity, settings/accessibility (remapping,
