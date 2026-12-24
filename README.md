@@ -159,6 +159,19 @@ run it with `--headless -- --self-check`. It loads every data file, dialogue and
 prints a report, and exits 0 if everything is fine. Run it with `-- --new-game` to
 skip the title screen.
 
+## Tests
+
+`tests/playthrough.tscn` plays the main story from a new game to an ending, through
+the game's own conversations, stops, puzzle and fights (the courier can't be hurt,
+and fights are won by force). It checks the story's wiring at each step:
+
+```powershell
+& "path\to\Godot_v4.6.2-stable_win64_console.exe" --headless --audio-driver Dummy --path . --fixed-fps 60 res://tests/playthrough.tscn
+```
+
+It prints a line per check and ends with `PLAYTHROUGH OK` (exit code 0), or
+`PLAYTHROUGH FAILED: n`. Exported builds leave `tests/` out.
+
 ## Adding content
 
 - **Items:** `data/items/*.tres` (`ItemData`).
