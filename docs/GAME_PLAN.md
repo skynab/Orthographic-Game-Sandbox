@@ -569,6 +569,22 @@ Known gaps:
   - It goes to any stop you've visited on the current map.
   - It costs the drive's fuel, so upgrades help, and skips road events.
 
+- **Polish** (12 checks):
+  - A Map page in the pause menu. It shows the current region with roads, terrain,
+    obstacles and stops, and where you are, driving or on foot.
+  - The HUD and other overlays hide under paused screens.
+  - Prompts name your actual bindings.
+  - The economy now has a repeatable source of scrap, the Rust Pit purse:
+
+| Scrap | Amount |
+|---|---|
+| One-off rewards before the ending (jobs, side jobs, caches, the wreck) | about 690 |
+| Ambush stashes (until Rook and the Wreckers are dealt with) | 25 each |
+| Rust Pit rematches | 20 each (25 with the scrap magnet) |
+| The Depot's ending | 300 |
+| The whole upgrade tree | 925 |
+| Running costs | a full tank is 10, a full repair 15, a med-kit 15 |
+
 Still to do: a check on a real Steam Deck.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,

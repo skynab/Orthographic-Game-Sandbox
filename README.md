@@ -21,7 +21,8 @@ first time you need them.
      scrap, and once the gate is open she'll join your crew.
    - **Wen**, at the radio booth, hands out the Depot's jobs.
 2. **Job one: The North Road.** Drive out and deliver the Depot's package to
-   **Rust Pit** (three waves of scrappers).
+   **Rust Pit** (three waves of scrappers). Come back any time to fight the pit
+   again; every clear after the first pays a small purse of scrap.
 3. **Job two: Pressure Drop.** Pick up a medical crate from Wen and take it to the
    **Pump Station** in the north-west.
    - Fight through the yard and the pump hall.
@@ -116,7 +117,7 @@ in `user://audio_cache`.
 | Get out at a stop / investigate | E (when slow) | B |
 | Next level (debug) | F2 | |
 | Debug readout | F3 | |
-| Pause menu (status, items, journal, crew, fast travel, options, save/load) | Esc | Start |
+| Pause menu (status, items, journal, map, crew, fast travel, options, save/load) | Esc | Start |
 | Toggle pixel snap (debug) | F1 | |
 
 **How the fight works:**
