@@ -584,7 +584,7 @@ Known gaps:
 | Rust Pit rematches | 20 each (25 with the scrap magnet) |
 | The Depot's ending | 300 |
 | Road chases (roof gun; until ambushes end) | 25 stash + 5 a raider, so 40 each |
-| The whole upgrade tree | 1,125 |
+| The whole upgrade tree | 1,195 |
 | Freight (repeatable, two crates at a time) | 11 to 32 a crate by distance; fragile ×1.6 |
 | Running costs | a full tank is 10, a full repair 15, a med-kit 15 |
 
@@ -672,6 +672,17 @@ Known gaps:
     lights have no 1/d falloff and the headlights point steeply down.
   - At night the ambush odds go up (raiders like the dark). Dispatch (or the
     crew) calls dusk once an evening. The HUD and Status page show the time.
+
+- **The winch and river crossings** (18 checks, `tests/winch.tscn`), the last
+  upgrade from the vehicle plan:
+  - A sixth garage branch, Rig, with the winch (70 scrap). Six columns fit after
+    "Overdrive gearbox" became "Overdrive".
+  - Two cable crossings over the Dustway's river, north and south of its one
+    bridge. Stop at a landing and the Crawler hauls itself across (no driving,
+    collisions or pausing mid-river). The Test Track to the Spillway is about
+    150 m that way, against 280 m by the bridge.
+  - Without the winch the post says what it's for. No winching mid-chase. The
+    map draws the crossings, solid orange once you have a winch.
 
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 

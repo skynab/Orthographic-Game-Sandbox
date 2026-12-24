@@ -65,6 +65,8 @@ var camera_look_ahead := Vector3.ZERO
 var focused_interactable: Interactable
 ## The roof gun (shown once the upgrade is fitted; manned in a road chase).
 var roof_gun: RoofGun
+## Being winched across a river (WinchCrossing): no driving, no collisions.
+var is_hauled := false
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _time := 0.0
@@ -112,6 +114,25 @@ func arrive_at(xform: Transform3D) -> void:
 	forward_speed = 0.0
 	lateral_speed = 0.0
 	reset_physics_interpolation()
+
+
+## A WinchCrossing takes over: it moves the Crawler itself until end_haul().
+func begin_haul() -> void:
+	is_hauled = true
+	velocity = Vector3.ZERO
+	forward_speed = 0.0
+	lateral_speed = 0.0
+	throttle = 0.0
+	focused_interactable = null  # no stale "[E] Winch across" while hauling
+	$CollisionShape3D.set_deferred("disabled", true)
+	set_physics_process(false)
+
+
+func end_haul() -> void:
+	is_hauled = false
+	$CollisionShape3D.set_deferred("disabled", false)
+	set_physics_process(true)
+	_interact_block_until = _time + 0.4
 
 
 func is_limping() -> bool:

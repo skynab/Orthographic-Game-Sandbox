@@ -50,8 +50,8 @@ first time you need them.
      won't like it), fight him and his crew, or, if Sable trusts you enough, let her
      talk him down. Fight or talk, the ambushes stop.
 6. **Juno's garage.** Ask Juno at Marrow Gate to upgrade the Crawler and her
-   garage screen opens: fourteen upgrades in five branches (Drive, Hull, Fuel,
-   Workshop, Arms), up to three tiers each.
+   garage screen opens: fifteen upgrades in six branches (Drive, Hull, Fuel,
+   Workshop, Arms, Rig), up to three tiers each.
    - Each tier needs the one above it.
    - The top Drive, Hull and Workshop upgrades also need a salvage part. There's a
      crate of salvage at the Old Test Track, one at the Pump Station and one at the
@@ -63,6 +63,9 @@ first time you need them.
      raider buggies come up behind and try to ram you while you drive and shoot.
      Wreck them all for their stash, or outrun them. With Sable aboard, her perch
      lets her pick them off too.
+   - **The winch** (the garage's Rig column) hauls the Crawler across the
+     Dustway's river at two cable crossings, north and south, where there's no
+     bridge: big shortcuts to the far bank. Not with raiders chasing you.
    - **Day and night.** The clock moves as you drive (an hour per 450 m, about
      eight minutes of driving a day; fast travel takes its time too). Dusk turns
      the road warm, then blue and dark; the Crawler's headlights come on, stops
@@ -208,8 +211,9 @@ It prints a line per check and ends with `PLAYTHROUGH OK` (exit code 0), or
 
 `tests/edge_cases.tscn` covers dying in every fight zone (and mid-boss), and the
 Depot's ending. `tests/road_chase.tscn` covers the roof gun and road chases, and
-`tests/freight.tscn` the freight boards and deliveries, and `tests/day_night.tscn`
-the road clock, lighting and headlights. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+`tests/freight.tscn` the freight boards and deliveries, `tests/day_night.tscn`
+the road clock, lighting and headlights, and `tests/winch.tscn` the winch
+crossings. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

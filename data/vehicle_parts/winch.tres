@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"winch"
+display_name = "Winch"
+description = "A cable winch on the nose. Stop at a winch post by the river and haul the Crawler across: shortcuts where there's no bridge."
+costs = PackedInt32Array(70)
+stats = {&"winch": 1.0}
+branch = "rig"
+tier = 0
+fitted_line = "It pulls the Crawler across rivers. It also pulls fences down. Don't ask how I know."

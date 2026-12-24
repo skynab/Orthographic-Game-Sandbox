@@ -102,7 +102,9 @@ func _process(_delta: float) -> void:
 
 
 func _can_open() -> bool:
-	return enabled and SceneLoader.current_level != null and not SceneLoader.is_traveling
+	var crawler := get_tree().get_first_node_in_group("crawler") as Crawler
+	var hauled := crawler != null and crawler.is_hauled  # mid-river: no saving inside the bank walls
+	return enabled and SceneLoader.current_level != null and not SceneLoader.is_traveling and not hauled
 
 
 func _on_chosen(index: int) -> void:

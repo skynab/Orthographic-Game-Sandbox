@@ -8,7 +8,7 @@ var quests: Dictionary = {}
 var upgrades: Dictionary = {}
 
 ## Upgrade branches, in garage order (UpgradeData.branch).
-const BRANCHES := ["drive", "hull", "fuel", "workshop", "arms"]
+const BRANCHES := ["drive", "hull", "fuel", "workshop", "arms", "rig"]
 
 
 func _ready() -> void:

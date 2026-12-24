@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="e7"]
 [ext_resource type="Script" path="res://scripts/world/chatter_trigger.gd" id="e8"]
 [ext_resource type="Script" path="res://scripts/world/talk_spot.gd" id="e9"]
+[ext_resource type="Script" path="res://scripts/world/winch_crossing.gd" id="winch_script"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -3354,3 +3355,15 @@ position = Vector3(166, 0, -10)
 rotation_degrees = Vector3(0, 100, 0)
 script = ExtResource("e7")
 id = "from_reach"
+
+[node name="WinchCrossings" type="Node3D" parent="."]
+
+[node name="WinchSouth" type="Node3D" parent="WinchCrossings"]
+position = Vector3(20, 0, 72)
+script = ExtResource("winch_script")
+display_name = "South winch"
+
+[node name="WinchNorth" type="Node3D" parent="WinchCrossings"]
+position = Vector3(20, 0, -88)
+script = ExtResource("winch_script")
+display_name = "North winch"

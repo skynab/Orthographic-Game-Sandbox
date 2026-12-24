@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"overdrive"
-display_name = "Overdrive gearbox"
+display_name = "Overdrive"
 description = "A fifth gear: +10% top speed and 25% quicker off the line."
 costs = PackedInt32Array(90)
 stats = {&"top_speed": 0.1, &"accel": 0.25}

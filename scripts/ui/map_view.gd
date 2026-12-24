@@ -69,7 +69,7 @@ static func cached(path: String) -> Dictionary:
 ## Read an overworld's layout. Works on a live level or a fresh instance (its
 ## groups sit at the scene root, so local positions are map positions).
 static func extract(level: Node) -> Dictionary:
-	var data := {"bounds": Rect2(), "background": Color(0.4, 0.34, 0.28), "patches": [], "solids": [], "stops": [], "name": ""}
+	var data := {"bounds": Rect2(), "background": Color(0.4, 0.34, 0.28), "patches": [], "solids": [], "stops": [], "winches": [], "name": ""}
 	var region: Variant = level.get(&"region_name")
 	if region is String:
 		data.name = region
@@ -110,6 +110,14 @@ static func extract(level: Node) -> Dictionary:
 			if stop:
 				data.stops.append({"name": stop.display_name, "pos": Vector2(stop.position.x, stop.position.z),
 						"appear_flag": stop.appear_flag, "exit_spawn": stop.exit_spawn, "zone_scene": stop.zone_scene})
+	var winches := level.get_node_or_null("WinchCrossings")
+	if winches:
+		for child in winches.get_children():
+			var crossing := child as WinchCrossing
+			if crossing:
+				var a := crossing.transform * Vector3(-crossing.half_span, 0, 0)
+				var b := crossing.transform * Vector3(crossing.half_span, 0, 0)
+				data.winches.append([Vector2(a.x, a.z), Vector2(b.x, b.z)])
 	return data
 
 
@@ -145,6 +153,17 @@ func _draw() -> void:
 			draw_circle(to_screen.call(solid.pos), maxf(float(solid.radius) * scale, 1.5), SOLID)
 		else:
 			_draw_box(solid, scale, offset, SOLID)
+	# Winch crossings: a dashed cable, solid once the Crawler has a winch.
+	var winch := GameState.upgrade_level(&"winch") > 0
+	for ends: Array in _data.get("winches", []):
+		var a: Vector2 = to_screen.call(ends[0])
+		var b: Vector2 = to_screen.call(ends[1])
+		if winch:
+			draw_line(a, b, HUD_FREIGHT, 2.0)
+		else:
+			draw_dashed_line(a, b, DIM_LABEL, 1.0, 3.0)
+		draw_circle(a, 1.5, HUD_FREIGHT if winch else DIM_LABEL)
+		draw_circle(b, 1.5, HUD_FREIGHT if winch else DIM_LABEL)
 	for stop: Dictionary in _data.stops:
 		if stop.appear_flag != &"" and not GameState.is_flag_set(stop.appear_flag):
 			continue
