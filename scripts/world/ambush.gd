@@ -5,6 +5,8 @@ extends Node3D
 
 ## Read by AudioManager on level load.
 @export var music_track := &"combat"
+## Read by AudioManager on level load: the region's ambient bed.
+@export var ambience := &"wind"
 @export var loot := 25
 
 @onready var director: WaveDirector = $WaveDirector

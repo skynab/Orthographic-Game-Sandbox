@@ -6,6 +6,8 @@ extends Node3D
 
 ## Read by AudioManager on level load.
 @export var music_track := &"station"
+## Read by AudioManager on level load: the region's ambient bed.
+@export var ambience := &"wind"
 @export_file("*.dlg") var dialogue_file := "res://data/dialogue/side.dlg"
 ## Ambient section played on the first arrival ("" for none).
 @export var arrival_section := ""

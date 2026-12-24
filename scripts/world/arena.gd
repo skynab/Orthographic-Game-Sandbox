@@ -6,6 +6,8 @@ extends Node3D
 
 ## Read by AudioManager on level load.
 @export var music_track := &"combat"
+## Read by AudioManager on level load: the region's ambient bed.
+@export var ambience := &"wind"
 @export var restart_delay := 1.5
 ## Scrap for clearing the pit again (the first clear is the Depot's delivery).
 ## A steady, repeatable source once the one-off rewards run out.

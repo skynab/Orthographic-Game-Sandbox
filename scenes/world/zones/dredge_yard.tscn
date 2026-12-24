@@ -132,6 +132,7 @@ radius = 1.3
 [node name="DredgeYard" type="Node3D"]
 script = ExtResource("e1")
 music_track = &"reach"
+ambience = &"water"
 dialogue_file = "res://data/dialogue/reach.dlg"
 arrival_section = "yard_arrive"
 

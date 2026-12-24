@@ -31,6 +31,7 @@ const RECIPES := {
 	&"enemy_hurt": [[0.0, 0.08, S, 260.0, 140.0, 0.2, 0.001, 0.04, 0.25], [0.0, 0.05, N, 5000.0, 2000.0, 0.2, 0.001, 0.02, 0.5]],
 	&"enemy_die": [[0.0, 0.32, N, 3000.0, 300.0, 0.3, 0.002, 0.12, 0.5], [0.0, 0.3, S, 220.0, 40.0, 0.22, 0.002, 0.12, 0.5]],
 	&"impact": [[0.0, 0.06, N, 5000.0, 2000.0, 0.18, 0.001, 0.02, 0.5]],
+	&"step": [[0.0, 0.045, N, 1600.0, 500.0, 0.14, 0.001, 0.015, 0.5]],
 	&"thump": [[0.0, 0.2, N, 900.0, 200.0, 0.3, 0.001, 0.08, 0.5], [0.0, 0.22, I, 110.0, 50.0, 0.34, 0.001, 0.1, 0.5]],
 	&"whistle": [[0.75, 0.42, I, 1900.0, 700.0, 0.1, 0.02, 0.05, 0.5]],
 	&"clank": [[0.0, 0.12, S, 1300.0, 1100.0, 0.2, 0.001, 0.05, 0.25], [0.0, 0.1, S, 1960.0, 1800.0, 0.12, 0.001, 0.04, 0.5], [0.0, 0.04, N, 8000.0, 8000.0, 0.18, 0.001, 0.015, 0.5]],
@@ -65,6 +66,29 @@ static func build_all() -> Dictionary:
 			noise_seed += 7
 		streams[id] = ChipSynth.to_stream(buf)
 	return streams
+
+
+## Ambient beds, one per region: seamless loops played quietly under the music.
+## Each is a steady noise floor (so the loop point can't be heard) plus a few
+## swells: wind gusts for the Dustway, lapping water and drips for the Reach.
+const AMBIENCE_SECONDS := 6.0
+
+
+static func build_ambience() -> Dictionary:
+	var out := {}
+	var wind := ChipSynth.buffer(AMBIENCE_SECONDS)
+	ChipSynth.add_tone(wind, 0.0, AMBIENCE_SECONDS, N, 260.0, 260.0, 0.05, 0.0001, 0.0, 0.5, 3)
+	for gust: Array in [[0.4, 2.2, 380.0, 620.0], [2.9, 1.8, 520.0, 300.0], [4.2, 1.6, 300.0, 480.0]]:
+		ChipSynth.add_tone(wind, gust[0], gust[1], N, gust[2], gust[3], 0.06, gust[1] * 0.45, 0.0, 0.5, int(gust[2]))
+	out[&"wind"] = ChipSynth.to_stream(wind, true)
+	var water := ChipSynth.buffer(AMBIENCE_SECONDS)
+	ChipSynth.add_tone(water, 0.0, AMBIENCE_SECONDS, N, 140.0, 140.0, 0.05, 0.0001, 0.0, 0.5, 5)
+	for lap: Array in [[0.2, 1.4], [1.9, 1.2], [3.4, 1.5], [4.8, 1.0]]:
+		ChipSynth.add_tone(water, lap[0], lap[1], N, 220.0, 120.0, 0.05, lap[1] * 0.4, 0.0, 0.5, int(lap[0] * 100) + 9)
+	for drip: Array in [[0.9, 1400.0], [2.6, 1700.0], [4.1, 1250.0], [5.3, 1550.0]]:
+		ChipSynth.add_tone(water, drip[0], 0.09, I, drip[1], drip[1] * 0.6, 0.06, 0.002, 0.03, 0.5)
+	out[&"water"] = ChipSynth.to_stream(water, true)
+	return out
 
 
 static func build_engine() -> AudioStreamWAV:

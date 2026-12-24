@@ -19,6 +19,10 @@ var blips_played := 0
 ## name -> AudioStreamWAV
 var sfx: Dictionary = {}
 var engine_stream: AudioStreamWAV
+## Region ambience (see SfxBank.build_ambience), chosen by a level's `ambience`.
+var ambience: Dictionary = {}
+var _ambience_player: AudioStreamPlayer
+const AMBIENCE_DB := -16.0
 ## The track that should be playing (even if it's still rendering).
 var current_track := &""
 
@@ -52,6 +56,11 @@ func _ready() -> void:
 		add_child(player)
 	sfx = SfxBank.build_all()
 	engine_stream = SfxBank.build_engine()
+	ambience = SfxBank.build_ambience()
+	_ambience_player = AudioStreamPlayer.new()
+	_ambience_player.bus = &"SFX"
+	_ambience_player.volume_db = AMBIENCE_DB
+	add_child(_ambience_player)
 	EventBus.level_changed.connect(_on_level_changed)
 	_render_thread = Thread.new()
 	_render_thread.start(_render_music)
@@ -60,7 +69,7 @@ func _ready() -> void:
 ## Silence everything (before quitting: a stream still playing at exit is
 ## reported as a leak, and stopping takes the audio thread a frame or two).
 func stop_all() -> void:
-	for player in _players + [_blip_player, _music_a, _music_b]:
+	for player in _players + [_blip_player, _music_a, _music_b, _ambience_player]:
 		if player:
 			player.stop()
 			player.stream = null
@@ -142,6 +151,27 @@ func _crossfade(fade: float) -> void:
 func _on_level_changed(level: Node) -> void:
 	var track: Variant = level.get(&"music_track") if level else null
 	play_music(StringName(track) if track is String or track is StringName else &"")
+	var bed: Variant = level.get(&"ambience") if level else null
+	play_ambience(StringName(bed) if bed is String or bed is StringName else &"")
+
+
+## Loop a region's ambient bed ("" for silence). Carries on if it's already playing.
+func play_ambience(id: StringName) -> void:
+	var stream: AudioStream = ambience.get(id)
+	if stream == null:
+		_ambience_player.stop()
+		return
+	if _ambience_player.stream == stream and _ambience_player.playing:
+		return
+	_ambience_player.stream = stream
+	_ambience_player.play()
+
+
+func current_ambience() -> StringName:
+	for id: StringName in ambience:
+		if _ambience_player.playing and _ambience_player.stream == ambience[id]:
+			return id
+	return &""
 
 
 ## Background thread: render (or load from cache) every track.

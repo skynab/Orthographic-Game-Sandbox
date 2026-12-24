@@ -192,6 +192,7 @@ script = ExtResource("e1")
 music_track = &"reach"
 dialogue_file = "res://data/dialogue/reach.dlg"
 region_name = "The Drowned Reach"
+ambience = &"water"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_1")

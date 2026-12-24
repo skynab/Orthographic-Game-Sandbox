@@ -25,8 +25,11 @@ func receive(info: DamageInfo) -> bool:
 		return false
 	if owner and owner.has_method(&"blocks_hit") and owner.blocks_hit(info):
 		last_blocked = true
+		Burst.spawn(global_position + Vector3.UP * 1.0, Color(1.0, 0.72, 0.3), 5, 4.0, 0.08, 0.25)
 		return false
 	if health == null or not health.take_damage(info):
 		return false
+	var sparks := Color(1.0, 0.35, 0.3) if owner is Player else Color(1.0, 0.78, 0.3)
+	Burst.spawn(global_position + Vector3.UP * 0.9, sparks, 6, 5.0, 0.1, 0.3)
 	hit.emit(info)
 	return true

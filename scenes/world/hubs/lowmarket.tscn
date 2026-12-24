@@ -107,6 +107,7 @@ shader_parameter/albedo = Color(0.62, 0.3, 0.22, 1)
 [node name="Lowmarket" type="Node3D"]
 script = ExtResource("e1")
 music_track = &"market"
+ambience = &"water"
 dialogue_file = "res://data/dialogue/reach.dlg"
 arrival_section = "lowmarket_arrive"
 

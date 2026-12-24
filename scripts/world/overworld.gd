@@ -7,6 +7,8 @@ extends Node3D
 
 ## Read by AudioManager on level load.
 @export var music_track := &"road"
+## Read by AudioManager on level load: the region's ambient bed.
+@export var ambience := &"wind"
 ## Shown on the pause menu's map.
 @export var region_name := "The Dustway"
 ## Read by PixelCamera on level load.

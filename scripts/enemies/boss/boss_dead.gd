@@ -26,6 +26,9 @@ func physics_update(delta: float) -> void:
 	if _t >= _next_pop and _t < duration - 0.5:
 		_next_pop = _t + 0.25
 		GameFeel.flash(enemy.visual, Color(1, 0.9, 0.6, 1), 0.08)
+		var spot := enemy.global_position + Vector3(randf_range(-1.5, 1.5), randf_range(1.0, 2.5), randf_range(-1.5, 1.5))
+		Burst.spawn(spot, Color(1.0, 0.7, 0.3), 8, 7.0, 0.16, 0.5)
+		Burst.spawn(spot, Color(0.3, 0.28, 0.3), 6, 6.0, 0.22, 0.9)
 		GameFeel.shake(4.0)
 		AudioManager.play_sfx(&"impact", 0.0, 0.6)
 	enemy.visual.scale = Vector3.ONE * (1.0 - 0.6 * clampf((_t - (duration - 0.6)) / 0.6, 0.0, 1.0))
