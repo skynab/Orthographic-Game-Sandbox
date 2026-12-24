@@ -52,6 +52,11 @@ if has_flag("lamp_lit") and quest_stage("drowned_light") < 0
 	do start_quest("drowned_light")
 	do set_quest_stage("drowned_light", 3)
 	=> nell_reward
+if quest_stage("dredger") == 2
+	=> nell_dredger_reward
+if quest_stage("dredger") >= 0 and not is_quest_done("dredger")
+	Nell: The yard's at the end of the north causeway. Stop that machine, courier.
+	=> nell_menu
 if is_quest_done("drowned_light")
 	Nell: The light's burning, courier, and the boats come home on time. That's your doing.
 	=> nell_menu
@@ -80,6 +85,18 @@ else
 	- Not my fight.
 		Nell: Nobody's, it seems. Ask me again when it is.
 	=> nell_menu
+- Anything else need doing? [if is_quest_done("drowned_light") and quest_stage("dredger") < 0]
+	Nell: Since you ask. Feel that? The deck shakes, every night.
+	Nell: The Wreckers have a dredger up the north causeway, ripping out the old foundations for scrap.
+	Nell: Pull out enough piles and Lowmarket goes under. Stop that machine, and they lose the only thing that pays them.
+	- I'll stop it.
+		do start_quest("dredger")
+		do set_flag("yard_known")
+		do add_affinity("nell", 1)
+		Nell: Their yard's at the end of the north causeway. Take your whole crew.
+	- Not yet.
+		Nell: The deck will keep shaking. Come back when you're ready.
+	=> nell_menu
 - Who are the Wreckers?
 	Nell: Salvagers who stopped asking whose salvage it was. Guns, mortars, rats on chains.
 	if has_flag("rook_talked")
@@ -99,6 +116,16 @@ do give_scrap(90)
 do grant_perk("charts")
 do add_affinity("nell", 2)
 Nell: Drive the marked lines and the shallows won't drink you dry.
+=> nell_menu
+
+~ nell_dredger_reward
+Nell: The shaking stopped last night. First quiet night in a month.
+Nell: A hundred and twenty scrap, and the Wreckers' word that they're done here. Rather, their silence.
+do complete_quest("dredger")
+do give_scrap(120)
+do grant_perk("wreckers")
+do add_affinity("nell", 2)
+Nell: Lowmarket owes you, courier. That's not a small thing to owe out here.
 => nell_menu
 
 ~ otto
@@ -182,3 +209,17 @@ The lamp works. Old, but intact: a burner, a chain, and a lens as tall as you.
 	The burner catches with a deep whump. Light pours out over the drowned city.
 	Juno: Look at that. Look at it! [if in_crew("juno")]
 - Not yet.
+
+# --- The Dredge Yard (Nell's second job) ---------------------------------------------
+
+~ yard_arrive
+Sable: Wreckers' camp. And past that gate, listen. That grinding. [if in_crew("sable")]
+Juno: That's a dredger. A big one. It's chewing the old city's piles like bread. [if in_crew("juno")]
+
+~ dredger_wakes
+Sable: Get around the claw! [if in_crew("sable")]
+Juno: Make it hit the walls. Machines that size don't stop easily. [if in_crew("juno")]
+
+~ dredger_down
+Juno: It's scrap. Good scrap. Don't tell Nell I said that. [if in_crew("juno")]
+Sable: That's the Wreckers' payday gone. They'll scatter now. [if in_crew("sable")]

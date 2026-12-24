@@ -104,14 +104,14 @@ target_desired_distance = 1.0
 radius = 1.5
 
 [node name="Telegraph" type="Node3D" parent="."]
-position = Vector3(0, 0.03, 0)
+position = Vector3(0, 0.09, 0)
 
 [node name="Strip" type="MeshInstance3D" parent="Telegraph"]
 cast_shadow = 0
 mesh = SubResource("BoxMesh_6")
 
 [node name="Ring" type="Node3D" parent="."]
-position = Vector3(0, 0.04, 0)
+position = Vector3(0, 0.09, 0)
 visible = false
 
 [node name="Mesh" type="MeshInstance3D" parent="Ring"]

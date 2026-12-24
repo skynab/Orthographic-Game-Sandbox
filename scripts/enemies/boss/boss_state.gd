@@ -1,9 +1,9 @@
 class_name BossState
 extends EnemyState
-## Base for the Sump Engine's states: shared access to its model, ring
-## marker and hitboxes, and the attack order for its current phase.
+## Base for boss states (the Sump Engine, the Dredger): shared access to the
+## model, ring marker and hitboxes, and the boss's current phase.
 
-@onready var model: SumpEngine = owner.get_node("Visual/Model")
+@onready var model: BossModel = owner.get_node("Visual/Model")
 @onready var ring: Node3D = owner.get_node("Ring")
 @onready var slam_hitbox: Hitbox = owner.get_node("SlamHitbox")
 @onready var charge_hitbox: Hitbox = owner.get_node("Visual/ChargeHitbox")

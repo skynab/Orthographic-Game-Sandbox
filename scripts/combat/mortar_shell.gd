@@ -24,8 +24,9 @@ var _scorch: MeshInstance3D
 
 func _ready() -> void:
 	add_to_group("mortar_shell")
-	_ring = _disc(radius, 0.012, Color(1.0, 0.25, 0.2, 0.35))
-	_fill = _disc(radius, 0.02, Color(1.0, 0.3, 0.2, 0.5))
+	# Above the thickest floor decals (puddles, crusts, a dam's concrete: up to 6 cm).
+	_ring = _disc(radius, 0.085, Color(1.0, 0.25, 0.2, 0.35))
+	_fill = _disc(radius, 0.095, Color(1.0, 0.3, 0.2, 0.5))
 	_fill.scale = Vector3(0.05, 1.0, 0.05)
 	var shell_mesh := CylinderMesh.new()
 	shell_mesh.top_radius = 0.06
@@ -90,7 +91,7 @@ func _explode() -> void:
 	_ring.queue_free()
 	_fill.queue_free()
 	_shell.queue_free()
-	_scorch = _disc(radius * 0.7, 0.015, Color(0.08, 0.06, 0.05, 0.5))
+	_scorch = _disc(radius * 0.7, 0.085, Color(0.08, 0.06, 0.05, 0.5))
 	var sphere := SphereMesh.new()
 	sphere.radius = 1.0
 	sphere.height = 1.4

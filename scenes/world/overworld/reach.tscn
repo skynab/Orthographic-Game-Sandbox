@@ -93,82 +93,98 @@ size = Vector3(7, 3, 82.6042)
 [sub_resource type="BoxShape3D" id="BoxShape3D_17"]
 size = Vector3(7, 3, 75.9638)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_18"]
-render_priority = 0
-shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.18, 0.2, 0.24, 1)
+[sub_resource type="BoxShape3D" id="BoxShape3D_18"]
+size = Vector3(7, 3, 79.111)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_19"]
 render_priority = 0
 shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.44, 0.47, 0.5, 1)
+shader_parameter/albedo = Color(0.18, 0.2, 0.24, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_20"]
 render_priority = 0
 shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.42, 0.46, 0.42, 1)
+shader_parameter/albedo = Color(0.44, 0.47, 0.5, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_21"]
 render_priority = 0
 shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.6, 0.32, 0.24, 1)
+shader_parameter/albedo = Color(0.42, 0.46, 0.42, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_22"]
 render_priority = 0
 shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.3, 0.24, 0.2, 1)
+shader_parameter/albedo = Color(0.6, 0.32, 0.24, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_23"]
 render_priority = 0
 shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.5, 0.42, 0.34, 1)
+shader_parameter/albedo = Color(0.3, 0.24, 0.2, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_24"]
 render_priority = 0
 shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.46, 0.36, 0.26, 1)
+shader_parameter/albedo = Color(0.5, 0.42, 0.34, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_25"]
 render_priority = 0
 shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.38, 0.36, 0.3, 1)
+shader_parameter/albedo = Color(0.46, 0.36, 0.26, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_26"]
 render_priority = 0
 shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.86, 0.84, 0.8, 1)
+shader_parameter/albedo = Color(0.38, 0.36, 0.3, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_27"]
 render_priority = 0
 shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.7, 0.24, 0.2, 1)
+shader_parameter/albedo = Color(0.86, 0.84, 0.8, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_28"]
 render_priority = 0
 shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.7, 0.24, 0.2, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_29"]
+render_priority = 0
+shader = ExtResource("e2")
 shader_parameter/albedo = Color(0.3, 0.3, 0.34, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_29"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_30"]
 shading_mode = 0
 albedo_color = Color(1, 0.92, 0.6, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_30"]
-material = SubResource("StandardMaterial3D_29")
+[sub_resource type="BoxMesh" id="BoxMesh_31"]
+material = SubResource("StandardMaterial3D_30")
 size = Vector3(2.2, 1.4, 2.2)
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_31"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_32"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.72, 0.56, 0.22, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_33"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.42, 0.36, 0.3, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_34"]
 radius = 3.5
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_32"]
+[sub_resource type="SphereShape3D" id="SphereShape3D_35"]
 radius = 3.5
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_33"]
+[sub_resource type="SphereShape3D" id="SphereShape3D_36"]
 radius = 3.5
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_34"]
+[sub_resource type="SphereShape3D" id="SphereShape3D_37"]
+radius = 3.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_38"]
 size = Vector3(10, 3, 30)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_35"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_39"]
 size = Vector3(20, 3, 20)
 
 [node name="Reach" type="Node3D"]
@@ -415,6 +431,28 @@ rotation_degrees = Vector3(0, 119.539, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/RoadZone4"]
 shape = SubResource("BoxShape3D_17")
 
+[node name="Causeway5" type="CSGBox3D" parent="Roads"]
+position = Vector3(10, 0.06, 58)
+rotation_degrees = Vector3(0, 56.3099, 0)
+size = Vector3(7, 0.12, 79.111)
+material = SubResource("ShaderMaterial_12")
+
+[node name="CausewayEdge5" type="CSGBox3D" parent="Roads"]
+position = Vector3(10, 0.03, 58)
+rotation_degrees = Vector3(0, 56.3099, 0)
+size = Vector3(8.4, 0.06, 79.111)
+material = SubResource("ShaderMaterial_13")
+
+[node name="RoadZone5" type="Area3D" parent="Terrain"]
+position = Vector3(10, 1.5, 58)
+script = ExtResource("e4")
+terrain = &"road"
+zone_priority = 3
+rotation_degrees = Vector3(0, 56.3099, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/RoadZone5"]
+shape = SubResource("BoxShape3D_18")
+
 [node name="Tower0" type="CSGBox3D" parent="Towers"]
 position = Vector3(-114.7, 6.68206, 80.7)
 rotation_degrees = Vector3(-1.73234, 24.9108, 2.81571)
@@ -425,49 +463,49 @@ material = SubResource("ShaderMaterial_13")
 [node name="Tower0Windows0" type="CSGBox3D" parent="Towers/Tower0"]
 position = Vector3(0, -4.78206, 0)
 size = Vector3(9.59003, 0.5, 7.00815)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower0Windows1" type="CSGBox3D" parent="Towers/Tower0"]
 position = Vector3(0, -1.78206, 0)
 size = Vector3(9.59003, 0.5, 7.00815)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower0Windows2" type="CSGBox3D" parent="Towers/Tower0"]
 position = Vector3(0, 1.21794, 0)
 size = Vector3(9.59003, 0.5, 7.00815)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower0Windows3" type="CSGBox3D" parent="Towers/Tower0"]
 position = Vector3(0, 4.21794, 0)
 size = Vector3(9.59003, 0.5, 7.00815)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower1" type="CSGBox3D" parent="Towers"]
 position = Vector3(31.7, 6.94402, -86)
 rotation_degrees = Vector3(3.89332, 88.1974, -1.44893)
 use_collision = true
 size = Vector3(10, 14.5, 5.1)
-material = SubResource("ShaderMaterial_19")
+material = SubResource("ShaderMaterial_20")
 
 [node name="Tower1Windows0" type="CSGBox3D" parent="Towers/Tower1"]
 position = Vector3(0, -5.04402, 0)
 size = Vector3(10.0692, 0.5, 5.17167)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower1Windows1" type="CSGBox3D" parent="Towers/Tower1"]
 position = Vector3(0, -2.04402, 0)
 size = Vector3(10.0692, 0.5, 5.17167)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower1Windows2" type="CSGBox3D" parent="Towers/Tower1"]
 position = Vector3(0, 0.955978, 0)
 size = Vector3(10.0692, 0.5, 5.17167)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower1Windows3" type="CSGBox3D" parent="Towers/Tower1"]
 position = Vector3(0, 3.95598, 0)
 size = Vector3(10.0692, 0.5, 5.17167)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower2" type="CSGBox3D" parent="Towers"]
 position = Vector3(114, 2.36503, 74.6)
@@ -479,19 +517,19 @@ material = SubResource("ShaderMaterial_13")
 [node name="Tower2Windows0" type="CSGBox3D" parent="Towers/Tower2"]
 position = Vector3(0, -0.465031, 0)
 size = Vector3(5.3775, 0.5, 9.00157)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower3" type="CSGBox3D" parent="Towers"]
 position = Vector3(119.7, 2.69344, -30.9)
 rotation_degrees = Vector3(-2.85129, 81.0745, -2.57806)
 use_collision = true
 size = Vector3(7.8, 6, 5.1)
-material = SubResource("ShaderMaterial_19")
+material = SubResource("ShaderMaterial_20")
 
 [node name="Tower3Windows0" type="CSGBox3D" parent="Towers/Tower3"]
 position = Vector3(0, -0.793444, 0)
 size = Vector3(7.8562, 0.5, 5.17269)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower4" type="CSGBox3D" parent="Towers"]
 position = Vector3(94.4, 6.6389, 74.6)
@@ -503,44 +541,44 @@ material = SubResource("ShaderMaterial_13")
 [node name="Tower4Windows0" type="CSGBox3D" parent="Towers/Tower4"]
 position = Vector3(0, -4.7389, 0)
 size = Vector3(8.12103, 0.5, 5.99045)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower4Windows1" type="CSGBox3D" parent="Towers/Tower4"]
 position = Vector3(0, -1.7389, 0)
 size = Vector3(8.12103, 0.5, 5.99045)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower4Windows2" type="CSGBox3D" parent="Towers/Tower4"]
 position = Vector3(0, 1.2611, 0)
 size = Vector3(8.12103, 0.5, 5.99045)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower4Windows3" type="CSGBox3D" parent="Towers/Tower4"]
 position = Vector3(0, 4.2611, 0)
 size = Vector3(8.12103, 0.5, 5.99045)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower5" type="CSGBox3D" parent="Towers"]
 position = Vector3(124.7, 4.49209, -34)
 rotation_degrees = Vector3(1.8257, 38.3098, 1.95553)
 use_collision = true
 size = Vector3(5.1, 9.6, 5.7)
-material = SubResource("ShaderMaterial_19")
+material = SubResource("ShaderMaterial_20")
 
 [node name="Tower5Windows0" type="CSGBox3D" parent="Towers/Tower5"]
 position = Vector3(0, -2.59209, 0)
 size = Vector3(5.18832, 0.5, 5.75475)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower5Windows1" type="CSGBox3D" parent="Towers/Tower5"]
 position = Vector3(0, 0.407914, 0)
 size = Vector3(5.18832, 0.5, 5.75475)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower5Windows2" type="CSGBox3D" parent="Towers/Tower5"]
 position = Vector3(0, 3.40791, 0)
 size = Vector3(5.18832, 0.5, 5.75475)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower6" type="CSGBox3D" parent="Towers"]
 position = Vector3(33.2, 6.23575, -91.7)
@@ -552,49 +590,49 @@ material = SubResource("ShaderMaterial_13")
 [node name="Tower6Windows0" type="CSGBox3D" parent="Towers/Tower6"]
 position = Vector3(0, -4.33575, 0)
 size = Vector3(7.39874, 0.5, 5.96165)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower6Windows1" type="CSGBox3D" parent="Towers/Tower6"]
 position = Vector3(0, -1.33575, 0)
 size = Vector3(7.39874, 0.5, 5.96165)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower6Windows2" type="CSGBox3D" parent="Towers/Tower6"]
 position = Vector3(0, 1.66425, 0)
 size = Vector3(7.39874, 0.5, 5.96165)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower6Windows3" type="CSGBox3D" parent="Towers/Tower6"]
 position = Vector3(0, 4.66425, 0)
 size = Vector3(7.39874, 0.5, 5.96165)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower7" type="CSGBox3D" parent="Towers"]
 position = Vector3(-32.1, 5.7493, -35.2)
 rotation_degrees = Vector3(-3.31747, 47.6068, 0.809804)
 use_collision = true
 size = Vector3(9.5, 12.1, 7.1)
-material = SubResource("ShaderMaterial_19")
+material = SubResource("ShaderMaterial_20")
 
 [node name="Tower7Windows0" type="CSGBox3D" parent="Towers/Tower7"]
 position = Vector3(0, -3.8493, 0)
 size = Vector3(9.55412, 0.5, 7.14629)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower7Windows1" type="CSGBox3D" parent="Towers/Tower7"]
 position = Vector3(0, -0.849302, 0)
 size = Vector3(9.55412, 0.5, 7.14629)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower7Windows2" type="CSGBox3D" parent="Towers/Tower7"]
 position = Vector3(0, 2.1507, 0)
 size = Vector3(9.55412, 0.5, 7.14629)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower7Windows3" type="CSGBox3D" parent="Towers/Tower7"]
 position = Vector3(0, 5.1507, 0)
 size = Vector3(9.55412, 0.5, 7.14629)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower8" type="CSGBox3D" parent="Towers"]
 position = Vector3(-34, 5.59977, -57.4)
@@ -606,44 +644,44 @@ material = SubResource("ShaderMaterial_13")
 [node name="Tower8Windows0" type="CSGBox3D" parent="Towers/Tower8"]
 position = Vector3(0, -3.69977, 0)
 size = Vector3(7.26694, 0.5, 8.74711)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower8Windows1" type="CSGBox3D" parent="Towers/Tower8"]
 position = Vector3(0, -0.699768, 0)
 size = Vector3(7.26694, 0.5, 8.74711)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower8Windows2" type="CSGBox3D" parent="Towers/Tower8"]
 position = Vector3(0, 2.30023, 0)
 size = Vector3(7.26694, 0.5, 8.74711)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower9" type="CSGBox3D" parent="Towers"]
 position = Vector3(107.4, 5.72023, 86.3)
 rotation_degrees = Vector3(2.46331, 56.0417, 2.30121)
 use_collision = true
 size = Vector3(6.2, 12, 6.9)
-material = SubResource("ShaderMaterial_19")
+material = SubResource("ShaderMaterial_20")
 
 [node name="Tower9Windows0" type="CSGBox3D" parent="Towers/Tower9"]
 position = Vector3(0, -3.82023, 0)
 size = Vector3(6.32422, 0.5, 6.96623)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower9Windows1" type="CSGBox3D" parent="Towers/Tower9"]
 position = Vector3(0, -0.820234, 0)
 size = Vector3(6.32422, 0.5, 6.96623)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower9Windows2" type="CSGBox3D" parent="Towers/Tower9"]
 position = Vector3(0, 2.17977, 0)
 size = Vector3(6.32422, 0.5, 6.96623)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower9Windows3" type="CSGBox3D" parent="Towers/Tower9"]
 position = Vector3(0, 5.17977, 0)
 size = Vector3(6.32422, 0.5, 6.96623)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower10" type="CSGBox3D" parent="Towers"]
 position = Vector3(119.6, 2.35512, 78.8)
@@ -655,24 +693,24 @@ material = SubResource("ShaderMaterial_13")
 [node name="Tower10Windows0" type="CSGBox3D" parent="Towers/Tower10"]
 position = Vector3(0, -0.455121, 0)
 size = Vector3(6.15158, 0.5, 5.90126)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower11" type="CSGBox3D" parent="Towers"]
 position = Vector3(39.2, 4.12103, 32.1)
 rotation_degrees = Vector3(1.77277, 74.0341, -0.422101)
 use_collision = true
 size = Vector3(7.5, 8.8, 5.6)
-material = SubResource("ShaderMaterial_19")
+material = SubResource("ShaderMaterial_20")
 
 [node name="Tower11Windows0" type="CSGBox3D" parent="Towers/Tower11"]
 position = Vector3(0, -2.22103, 0)
 size = Vector3(7.54393, 0.5, 5.68982)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower11Windows1" type="CSGBox3D" parent="Towers/Tower11"]
 position = Vector3(0, 0.778971, 0)
 size = Vector3(7.54393, 0.5, 5.68982)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower12" type="CSGBox3D" parent="Towers"]
 position = Vector3(133.1, 6.6686, -28)
@@ -684,49 +722,49 @@ material = SubResource("ShaderMaterial_13")
 [node name="Tower12Windows0" type="CSGBox3D" parent="Towers/Tower12"]
 position = Vector3(0, -4.7686, 0)
 size = Vector3(7.56909, 0.5, 9.93343)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower12Windows1" type="CSGBox3D" parent="Towers/Tower12"]
 position = Vector3(0, -1.7686, 0)
 size = Vector3(7.56909, 0.5, 9.93343)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower12Windows2" type="CSGBox3D" parent="Towers/Tower12"]
 position = Vector3(0, 1.2314, 0)
 size = Vector3(7.56909, 0.5, 9.93343)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower12Windows3" type="CSGBox3D" parent="Towers/Tower12"]
 position = Vector3(0, 4.2314, 0)
 size = Vector3(7.56909, 0.5, 9.93343)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower13" type="CSGBox3D" parent="Towers"]
 position = Vector3(47.2, 5.83848, 25.8)
 rotation_degrees = Vector3(2.26965, 6.45475, 0.0783552)
 use_collision = true
 size = Vector3(8.2, 12.3, 5.9)
-material = SubResource("ShaderMaterial_19")
+material = SubResource("ShaderMaterial_20")
 
 [node name="Tower13Windows0" type="CSGBox3D" parent="Towers/Tower13"]
 position = Vector3(0, -3.93848, 0)
 size = Vector3(8.3285, 0.5, 5.96504)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower13Windows1" type="CSGBox3D" parent="Towers/Tower13"]
 position = Vector3(0, -0.938481, 0)
 size = Vector3(8.3285, 0.5, 5.96504)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower13Windows2" type="CSGBox3D" parent="Towers/Tower13"]
 position = Vector3(0, 2.06152, 0)
 size = Vector3(8.3285, 0.5, 5.96504)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower13Windows3" type="CSGBox3D" parent="Towers/Tower13"]
 position = Vector3(0, 5.06152, 0)
 size = Vector3(8.3285, 0.5, 5.96504)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower14" type="CSGBox3D" parent="Towers"]
 position = Vector3(85.1, 6.97626, -86.9)
@@ -738,191 +776,191 @@ material = SubResource("ShaderMaterial_13")
 [node name="Tower14Windows0" type="CSGBox3D" parent="Towers/Tower14"]
 position = Vector3(0, -5.07626, 0)
 size = Vector3(7.07646, 0.5, 9.74041)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower14Windows1" type="CSGBox3D" parent="Towers/Tower14"]
 position = Vector3(0, -2.07626, 0)
 size = Vector3(7.07646, 0.5, 9.74041)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower14Windows2" type="CSGBox3D" parent="Towers/Tower14"]
 position = Vector3(0, 0.923738, 0)
 size = Vector3(7.07646, 0.5, 9.74041)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower14Windows3" type="CSGBox3D" parent="Towers/Tower14"]
 position = Vector3(0, 3.92374, 0)
 size = Vector3(7.07646, 0.5, 9.74041)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower15" type="CSGBox3D" parent="Towers"]
 position = Vector3(64, 3.71613, 46.4)
 rotation_degrees = Vector3(2.37994, 62.2404, -2.08762)
 use_collision = true
 size = Vector3(6.4, 8, 7.9)
-material = SubResource("ShaderMaterial_19")
+material = SubResource("ShaderMaterial_20")
 
 [node name="Tower15Windows0" type="CSGBox3D" parent="Towers/Tower15"]
 position = Vector3(0, -1.81613, 0)
 size = Vector3(6.47722, 0.5, 8.01695)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="Tower15Windows1" type="CSGBox3D" parent="Towers/Tower15"]
 position = Vector3(0, 1.18387, 0)
 size = Vector3(6.47722, 0.5, 8.01695)
-material = SubResource("ShaderMaterial_18")
+material = SubResource("ShaderMaterial_19")
 
 [node name="MarketHouse0" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-30, 2.9, 56)
 use_collision = true
 size = Vector3(6, 3, 5)
-material = SubResource("ShaderMaterial_20")
+material = SubResource("ShaderMaterial_21")
 
 [node name="MarketRoof0" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-30, 4.5, 56)
 size = Vector3(6.6, 0.2, 5.6)
-material = SubResource("ShaderMaterial_21")
+material = SubResource("ShaderMaterial_22")
 
 [node name="MarketStilt0_-1_-1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-32.7, 0.7, 53.8)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt0_-1_1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-32.7, 0.7, 58.2)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt0_1_-1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-27.3, 0.7, 53.8)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt0_1_1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-27.3, 0.7, 58.2)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketHouse1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-18, 3.2, 60)
 use_collision = true
 size = Vector3(7, 3.6, 5)
-material = SubResource("ShaderMaterial_23")
+material = SubResource("ShaderMaterial_24")
 
 [node name="MarketRoof1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-18, 5.1, 60)
 size = Vector3(7.6, 0.2, 5.6)
-material = SubResource("ShaderMaterial_21")
+material = SubResource("ShaderMaterial_22")
 
 [node name="MarketStilt1_-1_-1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-21.2, 0.7, 57.8)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt1_-1_1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-21.2, 0.7, 62.2)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt1_1_-1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-14.8, 0.7, 57.8)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt1_1_1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-14.8, 0.7, 62.2)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketHouse2" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-8, 2.8, 54)
 use_collision = true
 size = Vector3(5, 2.8, 5)
-material = SubResource("ShaderMaterial_20")
+material = SubResource("ShaderMaterial_21")
 
 [node name="MarketRoof2" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-8, 4.3, 54)
 size = Vector3(5.6, 0.2, 5.6)
-material = SubResource("ShaderMaterial_21")
+material = SubResource("ShaderMaterial_22")
 
 [node name="MarketStilt2_-1_-1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-10.2, 0.7, 51.8)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt2_-1_1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-10.2, 0.7, 56.2)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt2_1_-1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-5.8, 0.7, 51.8)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt2_1_1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-5.8, 0.7, 56.2)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketHouse3" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-26, 2.9, 66)
 use_collision = true
 size = Vector3(5, 3, 4)
-material = SubResource("ShaderMaterial_23")
+material = SubResource("ShaderMaterial_24")
 
 [node name="MarketRoof3" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-26, 4.5, 66)
 size = Vector3(5.6, 0.2, 4.6)
-material = SubResource("ShaderMaterial_21")
+material = SubResource("ShaderMaterial_22")
 
 [node name="MarketStilt3_-1_-1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-28.2, 0.7, 64.3)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt3_-1_1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-28.2, 0.7, 67.7)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt3_1_-1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-23.8, 0.7, 64.3)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketStilt3_1_1" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-23.8, 0.7, 67.7)
 use_collision = true
 size = Vector3(0.3, 1.4, 0.3)
-material = SubResource("ShaderMaterial_22")
+material = SubResource("ShaderMaterial_23")
 
 [node name="MarketDeck" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(-19, 1.35, 60)
 size = Vector3(30, 0.15, 16)
-material = SubResource("ShaderMaterial_24")
+material = SubResource("ShaderMaterial_25")
 
 [node name="LightIsland" type="CSGCylinder3D" parent="Landmarks"]
 position = Vector3(120, 0.05, -60)
 radius = 14
 height = 0.1
 sides = 16
-material = SubResource("ShaderMaterial_25")
+material = SubResource("ShaderMaterial_26")
 
 [node name="LightBase" type="CSGCylinder3D" parent="Landmarks"]
 position = Vector3(120, 1.5, -60)
@@ -938,19 +976,19 @@ use_collision = true
 radius = 2.4
 height = 12
 sides = 12
-material = SubResource("ShaderMaterial_26")
+material = SubResource("ShaderMaterial_27")
 
 [node name="LightBand" type="CSGCylinder3D" parent="Landmarks"]
 position = Vector3(120, 10, -60)
 radius = 2.45
 height = 2
 sides = 12
-material = SubResource("ShaderMaterial_27")
+material = SubResource("ShaderMaterial_28")
 
 [node name="LightRoom" type="CSGBox3D" parent="Landmarks"]
 position = Vector3(120, 16, -60)
 size = Vector3(3.6, 2, 3.6)
-material = SubResource("ShaderMaterial_28")
+material = SubResource("ShaderMaterial_29")
 
 [node name="Lamp" type="Node3D" parent="Landmarks"]
 position = Vector3(120, 16, -60)
@@ -959,13 +997,41 @@ flag = &"lamp_lit"
 
 [node name="Glow" type="MeshInstance3D" parent="Landmarks/Lamp"]
 cast_shadow = 0
-mesh = SubResource("BoxMesh_30")
+mesh = SubResource("BoxMesh_31")
 
 [node name="Light" type="OmniLight3D" parent="Landmarks/Lamp"]
 light_color = Color(1, 0.9, 0.6, 1)
 light_energy = 6.0
 omni_range = 40.0
 shadow_enabled = false
+
+[node name="YardCrane0" type="CSGBox3D" parent="Landmarks"]
+position = Vector3(54, 4.5, 90)
+use_collision = true
+size = Vector3(1, 9, 1)
+material = SubResource("ShaderMaterial_32")
+
+[node name="YardBoom0" type="CSGBox3D" parent="Landmarks"]
+position = Vector3(51.5, 9, 90)
+size = Vector3(6, 0.6, 0.6)
+material = SubResource("ShaderMaterial_32")
+
+[node name="YardCrane1" type="CSGBox3D" parent="Landmarks"]
+position = Vector3(60, 3.5, 84)
+use_collision = true
+size = Vector3(1, 7, 1)
+material = SubResource("ShaderMaterial_32")
+
+[node name="YardBoom1" type="CSGBox3D" parent="Landmarks"]
+position = Vector3(57.5, 7, 84)
+size = Vector3(6, 0.6, 0.6)
+material = SubResource("ShaderMaterial_32")
+
+[node name="YardShed" type="CSGBox3D" parent="Landmarks"]
+position = Vector3(58, 1.5, 94)
+use_collision = true
+size = Vector3(8, 3, 5)
+material = SubResource("ShaderMaterial_33")
 
 [node name="Causeway" type="Node3D" parent="Stops"]
 position = Vector3(-144, 0, -2)
@@ -981,7 +1047,7 @@ prompt_height = 3.5
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stops/Causeway/Interactable"]
 position = Vector3(0, 1, 0)
-shape = SubResource("SphereShape3D_31")
+shape = SubResource("SphereShape3D_34")
 
 [node name="CausewayExit" type="Marker3D" parent="Stops"]
 position = Vector3(-134, 0, -2)
@@ -1002,7 +1068,7 @@ prompt_height = 3.5
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stops/Lowmarket/Interactable"]
 position = Vector3(0, 1, 0)
-shape = SubResource("SphereShape3D_32")
+shape = SubResource("SphereShape3D_35")
 
 [node name="LowmarketExit" type="Marker3D" parent="Stops"]
 position = Vector3(-20, 0, 38)
@@ -1023,13 +1089,35 @@ prompt_height = 3.5
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stops/DrownedLight/Interactable"]
 position = Vector3(0, 1, 0)
-shape = SubResource("SphereShape3D_33")
+shape = SubResource("SphereShape3D_36")
 
 [node name="DrownedLightExit" type="Marker3D" parent="Stops"]
 position = Vector3(100, 0, -42)
 rotation_degrees = Vector3(0, 135, 0)
 script = ExtResource("e8")
 id = "drowned_light"
+
+[node name="DredgeYard" type="Node3D" parent="Stops"]
+position = Vector3(46, 0, 84)
+script = ExtResource("e6")
+display_name = "The Dredge Yard"
+appear_flag = &"yard_known"
+zone_scene = "res://scenes/world/zones/dredge_yard.tscn"
+zone_spawn = "arrival"
+
+[node name="Interactable" type="Area3D" parent="Stops/DredgeYard"]
+script = ExtResource("e7")
+prompt_height = 3.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stops/DredgeYard/Interactable"]
+position = Vector3(0, 1, 0)
+shape = SubResource("SphereShape3D_37")
+
+[node name="DredgeYardExit" type="Marker3D" parent="Stops"]
+position = Vector3(38, 0, 76)
+rotation_degrees = Vector3(0, 225, 0)
+script = ExtResource("e8")
+id = "dredge_yard"
 
 [node name="EnterReach" type="Area3D" parent="Chatter"]
 position = Vector3(-118, 1.5, 2)
@@ -1038,7 +1126,7 @@ dialogue_file = "res://data/dialogue/reach.dlg"
 section = "enter_reach"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Chatter/EnterReach"]
-shape = SubResource("BoxShape3D_34")
+shape = SubResource("BoxShape3D_38")
 
 [node name="NearLight" type="Area3D" parent="Chatter"]
 position = Vector3(80, 1.5, -30)
@@ -1047,7 +1135,7 @@ dialogue_file = "res://data/dialogue/reach.dlg"
 section = "near_light"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Chatter/NearLight"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_39")
 
 [node name="Reeds1" parent="Decor" instance=ExtResource("e10")]
 position = Vector3(-77.4, 0, -60.3)
@@ -1516,3 +1604,4 @@ rotation_degrees = Vector3(0, -90, 0)
 [node name="RoadEvents" type="Node" parent="." node_paths=PackedStringArray("environment")]
 script = ExtResource("e16")
 environment = NodePath("../WorldEnvironment")
+ambush_perk = &"wreckers"

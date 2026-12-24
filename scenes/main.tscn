@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/overworld/reach.tscn" id="35_reach"]
 [ext_resource type="PackedScene" path="res://scenes/world/hubs/lowmarket.tscn" id="36_lowmarket"]
 [ext_resource type="PackedScene" path="res://scenes/world/zones/drowned_light.tscn" id="37_light"]
+[ext_resource type="PackedScene" path="res://scenes/world/zones/dredge_yard.tscn" id="38_yard"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/world/combat_arena.tscn" id="2_room"]
@@ -39,7 +40,7 @@ size = Vector2(2, 2)
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
 start_level = ExtResource("10_outpost")
-debug_levels = Array[PackedScene]([ExtResource("10_outpost"), ExtResource("14_overworld"), ExtResource("18_station"), ExtResource("2_room"), ExtResource("7_course"), ExtResource("8_test"), ExtResource("30_tern"), ExtResource("31_cut"), ExtResource("33_spillway"), ExtResource("35_reach"), ExtResource("36_lowmarket"), ExtResource("37_light")])
+debug_levels = Array[PackedScene]([ExtResource("10_outpost"), ExtResource("14_overworld"), ExtResource("18_station"), ExtResource("2_room"), ExtResource("7_course"), ExtResource("8_test"), ExtResource("30_tern"), ExtResource("31_cut"), ExtResource("33_spillway"), ExtResource("35_reach"), ExtResource("36_lowmarket"), ExtResource("37_light"), ExtResource("38_yard")])
 
 [node name="PixelView" type="SubViewportContainer" parent="."]
 process_priority = 100

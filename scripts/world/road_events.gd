@@ -13,6 +13,8 @@ extends Node
 @export_file("*.tscn") var ambush_scene := "res://scenes/world/zones/ambush.tscn"
 @export var storm_time := 25.0
 @export var environment: WorldEnvironment
+## The perk that ends ambushes on this map (the Dustway: Rook's Cut cleared).
+@export var ambush_perk := &"open_road"
 
 ## Metres left until the next event.
 var distance_left := 0.0
@@ -67,7 +69,7 @@ func _pick() -> String:
 	if not GameState.in_crew(&"sable") and not GameState.is_flag_set(&"sable_gone"):
 		return "hitchhiker"
 	var pool := ["ambush", "ambush", "trader", "storm"]
-	if GameState.has_perk(&"open_road"):
+	if GameState.has_perk(ambush_perk):
 		pool = ["trader", "storm", "trader"]
 	return pool[_rng.randi() % pool.size()]
 

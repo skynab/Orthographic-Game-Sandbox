@@ -1,11 +1,8 @@
 class_name SumpEngine
-extends Node3D
+extends BossModel
 ## The Pump Station boss's body: a hulking pump machine built from boxes and
 ## cylinders at runtime. Faces -Z. `lift` (0..1) raises it for a slam, `glow`
 ## (0..1) brightens its core; the pistons pump with its speed.
-
-var lift := 0.0
-var glow := 0.3
 
 var _body: Node3D
 var _legs: Array[Node3D] = []

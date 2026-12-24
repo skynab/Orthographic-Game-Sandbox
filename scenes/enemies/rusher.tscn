@@ -109,7 +109,7 @@ target_desired_distance = 0.6
 radius = 0.5
 
 [node name="Telegraph" type="Node3D" parent="."]
-position = Vector3(0, 0.03, 0)
+position = Vector3(0, 0.09, 0)
 
 [node name="Strip" type="MeshInstance3D" parent="Telegraph"]
 cast_shadow = 0

@@ -1,0 +1,491 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/dredge_yard.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/world/self_baking_navigation.gd" id="e2"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e3"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground_noise.tres" id="e4"]
+[ext_resource type="Script" path="res://scripts/world/flag_door.gd" id="e5"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/dredger.tscn" id="e6"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/turret.tscn" id="e7"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/rusher.tscn" id="e8"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/gunner.tscn" id="e9"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/swarmer.tscn" id="e10"]
+[ext_resource type="Script" path="res://scripts/world/pickup.gd" id="e11"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="e12"]
+[ext_resource type="PackedScene" path="res://scenes/props/lamppost.tscn" id="e13"]
+[ext_resource type="PackedScene" path="res://scenes/props/tent.tscn" id="e14"]
+[ext_resource type="PackedScene" path="res://scenes/props/barrelblue.tscn" id="e15"]
+[ext_resource type="PackedScene" path="res://scenes/props/pipes.tscn" id="e16"]
+[ext_resource type="PackedScene" path="res://scenes/props/pebbles.tscn" id="e17"]
+[ext_resource type="PackedScene" path="res://scenes/vehicle/parked_crawler.tscn" id="e18"]
+[ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="e19"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="e20"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.46, 0.54, 0.6, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.48, 0.5, 0.62, 1)
+ambient_light_energy = 0.55
+reflected_light_source = 1
+tonemap_mode = 0
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_2"]
+cell_size = 0.25
+agent_radius = 0.5
+agent_height = 1.5
+agent_max_climb = 0.25
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.28, 0.44, 0.5, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.42, 0.4, 0.34, 1)
+shader_parameter/world_detail = true
+shader_parameter/detail_texture = ExtResource("e4")
+shader_parameter/detail_strength = 0.16
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.32, 0.31, 0.28, 1)
+shader_parameter/world_detail = true
+shader_parameter/detail_texture = ExtResource("e4")
+shader_parameter/detail_strength = 0.16
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.38, 0.38, 0.4, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.46, 0.46, 0.46, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.42, 0.34, 0.26, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_9"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.5, 0.4, 0.3, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_10"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.24, 0.22, 0.2, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+size = Vector3(6, 2.8, 0.6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_12"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.4, 0.36, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_13"]
+material = SubResource("ShaderMaterial_12")
+size = Vector3(6, 2.8, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_14"]
+size = Vector3(20, 3, 4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_15"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.5, 0.42, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_16"]
+material = SubResource("ShaderMaterial_15")
+size = Vector3(0.8, 0.7, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_17"]
+material = SubResource("ShaderMaterial_15")
+size = Vector3(0.86, 0.08, 0.66)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_18"]
+radius = 1.3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_19"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.7, 0.3, 0.26, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_20"]
+material = SubResource("ShaderMaterial_19")
+size = Vector3(0.8, 0.7, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_21"]
+material = SubResource("ShaderMaterial_19")
+size = Vector3(0.86, 0.08, 0.66)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_22"]
+radius = 1.3
+
+[node name="DredgeYard" type="Node3D"]
+script = ExtResource("e1")
+music_track = &"reach"
+dialogue_file = "res://data/dialogue/reach.dlg"
+arrival_section = "yard_arrive"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)
+light_color = Color(0.95, 0.92, 0.84, 1)
+light_energy = 1.05
+shadow_enabled = true
+shadow_bias = 0.05
+directional_shadow_mode = 0
+directional_shadow_max_distance = 60.0
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_2")
+script = ExtResource("e2")
+
+[node name="Sea" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(0, -1, -8)
+size = Vector3(100, 0.1, 100)
+material = SubResource("ShaderMaterial_3")
+
+[node name="Ground" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(0, -0.5, -8)
+use_collision = true
+size = Vector3(46, 1, 62)
+material = SubResource("ShaderMaterial_4")
+
+[node name="BasinFloor" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(0, 0.02, -22)
+size = Vector3(44, 0.04, 32)
+material = SubResource("ShaderMaterial_5")
+
+[node name="DockWest" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(-23.4, 1.2, -8)
+use_collision = true
+size = Vector3(1.2, 2.4, 62)
+material = SubResource("ShaderMaterial_6")
+
+[node name="DockEast" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(23.4, 1.2, -8)
+use_collision = true
+size = Vector3(1.2, 2.4, 62)
+material = SubResource("ShaderMaterial_6")
+
+[node name="DockNorth" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(0, 1.2, -39.4)
+use_collision = true
+size = Vector3(48, 2.4, 1.2)
+material = SubResource("ShaderMaterial_6")
+
+[node name="DockSouth" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(0, 0.5, 23.4)
+use_collision = true
+size = Vector3(48, 1, 1.2)
+material = SubResource("ShaderMaterial_6")
+
+[node name="GateWallW" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(-13, 1.2, -6)
+use_collision = true
+size = Vector3(20, 2.4, 1.2)
+material = SubResource("ShaderMaterial_6")
+
+[node name="GateWallE" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(13, 1.2, -6)
+use_collision = true
+size = Vector3(20, 2.4, 1.2)
+material = SubResource("ShaderMaterial_6")
+
+[node name="Pile0" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(-10, 1, -18)
+use_collision = true
+size = Vector3(1.6, 2, 1.6)
+material = SubResource("ShaderMaterial_7")
+
+[node name="Pile1" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(10, 1, -18)
+use_collision = true
+size = Vector3(1.6, 2, 1.6)
+material = SubResource("ShaderMaterial_7")
+
+[node name="Pile2" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(-10, 1, -30)
+use_collision = true
+size = Vector3(1.6, 2, 1.6)
+material = SubResource("ShaderMaterial_7")
+
+[node name="Pile3" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(10, 1, -30)
+use_collision = true
+size = Vector3(1.6, 2, 1.6)
+material = SubResource("ShaderMaterial_7")
+
+[node name="Crates0" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(-13, 0.7, 8)
+rotation_degrees = Vector3(0, 10, 0)
+use_collision = true
+size = Vector3(4, 1.4, 3)
+material = SubResource("ShaderMaterial_8")
+
+[node name="Crates1" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(12, 0.6, 12)
+rotation_degrees = Vector3(0, -15, 0)
+use_collision = true
+size = Vector3(3, 1.2, 4)
+material = SubResource("ShaderMaterial_9")
+
+[node name="Crates2" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(-6, 0.6, 2)
+rotation_degrees = Vector3(0, 30, 0)
+use_collision = true
+size = Vector3(2.4, 1.2, 2.4)
+material = SubResource("ShaderMaterial_8")
+
+[node name="Crates3" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(15, 0.5, 0)
+rotation_degrees = Vector3(0, 0, 0)
+use_collision = true
+size = Vector3(3, 1, 2)
+material = SubResource("ShaderMaterial_9")
+
+[node name="DredgeScar" type="CSGBox3D" parent="NavigationRegion3D"]
+position = Vector3(0, 0.03, -28)
+size = Vector3(10, 0.04, 6)
+material = SubResource("ShaderMaterial_10")
+
+[node name="BasinGate" type="AnimatableBody3D" parent="."]
+position = Vector3(0, 1.4, -6)
+script = ExtResource("e5")
+open_when = PackedStringArray()
+closed_while = &"dredger_fight"
+reopen_when = &"dredger_cleared"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BasinGate"]
+shape = SubResource("BoxShape3D_11")
+
+[node name="Mesh" type="MeshInstance3D" parent="BasinGate"]
+mesh = SubResource("BoxMesh_13")
+
+[node name="BossTrigger" type="Area3D" parent="."]
+position = Vector3(0, 1, -11)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BossTrigger"]
+shape = SubResource("BoxShape3D_14")
+
+[node name="Add1" type="Marker3D" parent="." groups=["boss_adds"]]
+position = Vector3(-16, 0, -14)
+
+[node name="Add2" type="Marker3D" parent="." groups=["boss_adds"]]
+position = Vector3(16, 0, -14)
+
+[node name="Add3" type="Marker3D" parent="." groups=["boss_adds"]]
+position = Vector3(-16, 0, -33)
+
+[node name="Add4" type="Marker3D" parent="." groups=["boss_adds"]]
+position = Vector3(16, 0, -33)
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Dredger" parent="Enemies" instance=ExtResource("e6")]
+position = Vector3(0, 0, -28)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Turret1" parent="Enemies" instance=ExtResource("e7")]
+position = Vector3(6, 0, 1)
+rotation_degrees = Vector3(0, 200, 0)
+start_idle = true
+
+[node name="Rusher1" parent="Enemies" instance=ExtResource("e8")]
+position = Vector3(-8, 0, 6)
+rotation_degrees = Vector3(0, 170, 0)
+start_idle = true
+
+[node name="Rusher2" parent="Enemies" instance=ExtResource("e8")]
+position = Vector3(9, 0, 9)
+rotation_degrees = Vector3(0, 190, 0)
+start_idle = true
+
+[node name="Gunner1" parent="Enemies" instance=ExtResource("e9")]
+position = Vector3(-15, 0, -1)
+rotation_degrees = Vector3(0, 160, 0)
+start_idle = true
+
+[node name="Swarmer1" parent="Enemies" instance=ExtResource("e10")]
+position = Vector3(14, 0, 4)
+rotation_degrees = Vector3(0, 19, 0)
+start_idle = true
+
+[node name="Swarmer2" parent="Enemies" instance=ExtResource("e10")]
+position = Vector3(15, 0, 5)
+rotation_degrees = Vector3(0, 146, 0)
+start_idle = true
+
+[node name="Swarmer3" parent="Enemies" instance=ExtResource("e10")]
+position = Vector3(13.4, 0, 5.6)
+rotation_degrees = Vector3(0, 356, 0)
+start_idle = true
+
+[node name="Swarmer4" parent="Enemies" instance=ExtResource("e10")]
+position = Vector3(15.6, 0, 3.6)
+rotation_degrees = Vector3(0, 73, 0)
+start_idle = true
+
+[node name="Strongbox" type="Node3D" parent="."]
+position = Vector3(0, 0, -36)
+script = ExtResource("e11")
+id = "dredger_strongbox"
+reward = 0
+amount = 40
+prompt = "Open the Wreckers' strongbox"
+
+[node name="Box" type="MeshInstance3D" parent="Strongbox"]
+position = Vector3(0, 0.35, 0)
+mesh = SubResource("BoxMesh_16")
+
+[node name="Lid" type="MeshInstance3D" parent="Strongbox"]
+position = Vector3(0, 0.74, 0)
+mesh = SubResource("BoxMesh_17")
+
+[node name="Interactable" type="Area3D" parent="Strongbox"]
+script = ExtResource("e12")
+prompt_height = 1.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Strongbox/Interactable"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("SphereShape3D_18")
+
+[node name="Medkit" type="Node3D" parent="."]
+position = Vector3(-18, 0, 16)
+script = ExtResource("e11")
+id = "yard_medkit"
+reward = 1
+amount = 1
+prompt = "Search the first-aid box"
+
+[node name="Box" type="MeshInstance3D" parent="Medkit"]
+position = Vector3(0, 0.35, 0)
+mesh = SubResource("BoxMesh_20")
+
+[node name="Lid" type="MeshInstance3D" parent="Medkit"]
+position = Vector3(0, 0.74, 0)
+mesh = SubResource("BoxMesh_21")
+
+[node name="Interactable" type="Area3D" parent="Medkit"]
+script = ExtResource("e12")
+prompt_height = 1.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Medkit/Interactable"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("SphereShape3D_22")
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Lamp0" parent="Decor" instance=ExtResource("e13")]
+position = Vector3(-18, 0, 12)
+
+[node name="Lamp1" parent="Decor" instance=ExtResource("e13")]
+position = Vector3(18, 0, 18)
+
+[node name="Lamp2" parent="Decor" instance=ExtResource("e13")]
+position = Vector3(-4, 0, -5)
+
+[node name="Lamp3" parent="Decor" instance=ExtResource("e13")]
+position = Vector3(4, 0, -5)
+
+[node name="Tent" parent="Decor" instance=ExtResource("e14")]
+position = Vector3(-16, 0, 6)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="Barrels" parent="Decor" instance=ExtResource("e15")]
+position = Vector3(17, 0, -2)
+
+[node name="Pipes" parent="Decor" instance=ExtResource("e16")]
+position = Vector3(-19, 0, -26)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Pebbles0" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(4.15, 0, 6.1)
+rotation_degrees = Vector3(0, 263, 0)
+
+[node name="Pebbles1" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(14.8, 0, 2.63)
+rotation_degrees = Vector3(0, 222, 0)
+
+[node name="Pebbles2" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(-4.75, 0, 26.78)
+rotation_degrees = Vector3(0, 139, 0)
+
+[node name="Pebbles3" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(18.56, 0, 18.99)
+rotation_degrees = Vector3(0, 151, 0)
+
+[node name="Pebbles4" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(5.19, 0, 27.34)
+rotation_degrees = Vector3(0, 299, 0)
+
+[node name="Pebbles5" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(6.47, 0, 8.39)
+rotation_degrees = Vector3(0, 31, 0)
+
+[node name="Pebbles6" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(-17.05, 0, 6.87)
+rotation_degrees = Vector3(0, 331, 0)
+
+[node name="Pebbles7" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(1.21, 0, 11.26)
+rotation_degrees = Vector3(0, 85, 0)
+
+[node name="Pebbles8" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(-7.58, 0, 21.08)
+rotation_degrees = Vector3(0, 137, 0)
+
+[node name="Pebbles9" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(4.39, 0, 26.27)
+rotation_degrees = Vector3(0, 282, 0)
+
+[node name="Pebbles10" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(16.77, 0, 12.8)
+rotation_degrees = Vector3(0, 185, 0)
+
+[node name="Pebbles11" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(19.6, 0, 5.7)
+rotation_degrees = Vector3(0, 42, 0)
+
+[node name="Pebbles12" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(-5.96, 0, 8.12)
+rotation_degrees = Vector3(0, 340, 0)
+
+[node name="Pebbles13" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(9.71, 0, 4.15)
+rotation_degrees = Vector3(0, 157, 0)
+
+[node name="Pebbles14" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(-16.42, 0, 1.97)
+rotation_degrees = Vector3(0, 226, 0)
+
+[node name="Pebbles15" parent="Decor" instance=ExtResource("e17")]
+position = Vector3(-16.56, 0, 16.32)
+rotation_degrees = Vector3(0, 63, 0)
+
+[node name="ParkedCrawler" parent="." instance=ExtResource("e18")]
+position = Vector3(8, 0, 20)
+rotation_degrees = Vector3(0, 90, 0)
+overworld_spawn = "dredge_yard"
+overworld_scene = "res://scenes/world/overworld/reach.tscn"
+
+[node name="Arrival" type="Marker3D" parent="."]
+position = Vector3(0, 0, 18)
+script = ExtResource("e19")
+id = "arrival"
+
+[node name="Player" parent="." instance=ExtResource("e20")]
+position = Vector3(0, 0, 18)
