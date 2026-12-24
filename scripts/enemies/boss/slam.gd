@@ -16,6 +16,7 @@ func enter(_msg: Dictionary) -> void:
 	_t = 0.0
 	_slammed = false
 	ring.visible = true
+	(ring.get_child(0) as MeshInstance3D).material_override = Settings.warning_material()
 	ring.scale = Vector3.ONE * radius
 	AudioManager.play_sfx(&"telegraph", -2.0, 0.6)
 

@@ -5,8 +5,11 @@ extends Node3D
 ## view, then it bursts. The blast hurts every Hurtbox in `radius` (the player,
 ## and other enemies too: lure them in). A dash still passes through it.
 
+## The blast radius shells use unless told otherwise (shooters aim around it).
+const BLAST_RADIUS := 1.7
+
 @export var fuse := 1.2
-@export var radius := 1.7
+@export var radius := BLAST_RADIUS
 @export var damage := 2
 @export var knockback := 9.0
 
@@ -26,8 +29,11 @@ func _ready() -> void:
 	add_to_group("mortar_shell")
 	fuse *= Settings.windup_scale()
 	# Above the thickest floor decals (puddles, crusts, a dam's concrete: up to 6 cm).
-	_ring = _disc(radius, 0.085, Color(1.0, 0.25, 0.2, 0.35))
-	_fill = _disc(radius, 0.095, Color(1.0, 0.3, 0.2, 0.5))
+	var ring_color := Settings.warning_color(Color(1.0, 0.25, 0.2, 0.35))
+	if Settings.high_contrast:
+		ring_color = Color(ring_color.darkened(0.55), 0.85)  # the fill grows over it in full yellow
+	_ring = _disc(radius, 0.085, ring_color)
+	_fill = _disc(radius, 0.095, Settings.warning_color(Color(1.0, 0.3, 0.2, 0.5)))
 	_fill.scale = Vector3(0.05, 1.0, 0.05)
 	var shell_mesh := CylinderMesh.new()
 	shell_mesh.top_radius = 0.06

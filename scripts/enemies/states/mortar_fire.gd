@@ -38,7 +38,7 @@ func _lob() -> void:
 	var spot := _aim
 	if _fired > 0:
 		var angle := _rng.randf() * TAU
-		var clear := MortarShell.new().radius + 0.6  # just outside the first blast
+		var clear := MortarShell.BLAST_RADIUS + 0.6  # just outside the first blast
 		spot += Vector3(cos(angle), 0.0, sin(angle)) * _rng.randf_range(clear, clear + scatter)
 	_fired += 1
 	var shell := MortarShell.new()

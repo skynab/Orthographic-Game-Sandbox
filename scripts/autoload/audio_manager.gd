@@ -58,6 +58,16 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	# Stop everything first: streams still playing at quit are reported as leaks.
+	for player in _players + [_blip_player, _music_a, _music_b]:
+		if player:
+			player.stop()
+			player.stream = null
+	for engine in get_tree().get_nodes_in_group("crawler"):
+		for child in engine.get_children():
+			if child is AudioStreamPlayer:
+				child.stop()
+				child.stream = null
 	_abort_render = true
 	if _render_thread and _render_thread.is_started():
 		_render_thread.wait_to_finish()

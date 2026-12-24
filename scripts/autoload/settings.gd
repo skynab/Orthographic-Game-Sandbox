@@ -39,6 +39,12 @@ var fullscreen := false
 var assist_health := false
 ## Assist: enemies (and bosses, and shells) take half as long again to wind up.
 var assist_windups := false
+## Attack warnings (telegraph strips, boss rings, the sweep wedge, mortar
+## circles) in one bright, opaque yellow instead of reds, oranges and pinks.
+var high_contrast := false
+
+const HIGH_CONTRAST := Color(1.0, 0.95, 0.15)
+static var _warning_material: StandardMaterial3D
 
 const ASSIST_HEALTH := 3
 const ASSIST_WINDUP := 1.5
@@ -58,6 +64,23 @@ func _ready() -> void:
 ## Multiplier on every enemy wind-up and warning (1, or 1.5 with the assist).
 func windup_scale() -> float:
 	return ASSIST_WINDUP if assist_windups else 1.0
+
+
+## A warning's colour: as designed, or the high-contrast yellow.
+func warning_color(designed: Color) -> Color:
+	return Color(HIGH_CONTRAST, maxf(designed.a, 0.85)) if high_contrast else designed
+
+
+## For opaque warning meshes: a shared high-contrast material, or null (keep
+## the mesh's own) when the option is off.
+func warning_material() -> StandardMaterial3D:
+	if not high_contrast:
+		return null
+	if _warning_material == null:
+		_warning_material = StandardMaterial3D.new()
+		_warning_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_warning_material.albedo_color = HIGH_CONTRAST
+	return _warning_material
 
 
 ## The player's health pips, with the assist.
@@ -90,6 +113,7 @@ func save_settings() -> void:
 	config.set_value("gameplay", "reduce_flashing", reduce_flashing)
 	config.set_value("gameplay", "assist_health", assist_health)
 	config.set_value("gameplay", "assist_windups", assist_windups)
+	config.set_value("gameplay", "high_contrast", high_contrast)
 	config.set_value("gameplay", "text_speed", text_speed_index)
 	config.set_value("display", "fullscreen", fullscreen)
 	for entry in REBINDABLE:
@@ -111,6 +135,7 @@ func load_settings() -> void:
 		reduce_flashing = config.get_value("gameplay", "reduce_flashing", reduce_flashing)
 		assist_health = config.get_value("gameplay", "assist_health", assist_health)
 		assist_windups = config.get_value("gameplay", "assist_windups", assist_windups)
+		high_contrast = config.get_value("gameplay", "high_contrast", high_contrast)
 		text_speed_index = clampi(config.get_value("gameplay", "text_speed", text_speed_index), 0, TEXT_SPEEDS.size() - 1)
 		fullscreen = config.get_value("display", "fullscreen", fullscreen)
 		for entry in REBINDABLE:
@@ -131,6 +156,7 @@ func reset_all() -> void:
 	reduce_flashing = false
 	assist_health = false
 	assist_windups = false
+	high_contrast = false
 	text_speed_index = 1
 	fullscreen = false
 	reset_controls()

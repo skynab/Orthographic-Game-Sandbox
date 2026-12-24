@@ -58,6 +58,7 @@ func enter(_msg: Dictionary) -> void:
 	enemy.face(_direction, 0.0, true)
 	_fan.visible = true
 	_fan.rotation.y = Player.yaw_of(_direction)
+	(_fan.material_override as StandardMaterial3D).albedo_color = Settings.warning_color(Color(1.0, 0.3, 0.22, 0.4))
 	AudioManager.play_sfx(&"telegraph", -2.0, 0.65)
 
 

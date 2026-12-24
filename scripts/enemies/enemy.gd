@@ -188,7 +188,8 @@ func face(direction: Vector3, delta: float, instant := false) -> void:
 func show_telegraph(direction: Vector3, length: float, width: float) -> void:
 	telegraph.visible = true
 	telegraph.rotation.y = Player.yaw_of(direction)
-	var strip := telegraph.get_child(0) as Node3D
+	var strip := telegraph.get_child(0) as MeshInstance3D
+	strip.material_override = Settings.warning_material()
 	strip.scale = Vector3(width, 1.0, length)
 	strip.position = Vector3(0.0, 0.0, -length / 2.0 - 0.3)
 
