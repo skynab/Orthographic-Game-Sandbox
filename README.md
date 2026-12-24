@@ -88,7 +88,8 @@ first time you need them.
      drive straight to any stop you've visited on this map. It costs the fuel the
      drive would, and nothing happens on the way.
    - **Old Test Track:** still there if you want the movement course.
-9. **Saving.** The game saves on its own whenever you arrive somewhere and when you
+9. **Saving.** There are three save slots: pick one when you start a new game,
+   or load one from the title. The game saves on its own whenever you arrive somewhere and when you
    close the window, and you can save from the pause menu. Continue puts you back
    exactly where you were.
 
@@ -186,7 +187,8 @@ It prints a line per check and ends with `PLAYTHROUGH OK` (exit code 0), or
 - the Free Road ending
 
 `tests/edge_cases.tscn` covers dying in every fight zone (and mid-boss), and the
-Depot's ending. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
+Depot's ending. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 
 ```powershell

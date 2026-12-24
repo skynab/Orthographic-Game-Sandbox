@@ -596,6 +596,11 @@ Known gaps:
   - `tests/perf.tscn`: every level at a 60 fps average on the dev machine, worst
     frame 43.
 
+- **Three save slots**, and a gamepad-only test (`tests/gamepad.tscn`, 25 checks).
+  It found that B couldn't back out of any menu, and that B in the garage fitted
+  upgrades instead of leaving. Both are fixed, which matters for the Deck. The map
+  key (M, Tab, or Back/View on a gamepad) opens the Map page.
+
 Still to do: a check on a real Steam Deck.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
