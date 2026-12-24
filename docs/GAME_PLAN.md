@@ -608,6 +608,13 @@ Known gaps:
     the end of some test runs. When it has been caught, it's sound streams still
     held by the audio thread. It's harmless.
 
+- **A game-feel pass:**
+  - hit sparks and shield clank sparks
+  - scrap debris on deaths and boss death throes
+  - footsteps
+  - regional ambient beds (wind in the Dustway, water in the Reach), synthesized
+    like everything else
+
 Still to do: a check on a real Steam Deck.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,

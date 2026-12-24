@@ -98,7 +98,8 @@ movement course, the original render test room, the Tern, the Cut, the Spillway,
 Reach, Lowmarket, the Drowned Light and the Dredge Yard. **F3** shows a debug readout.
 
 Everything you see and hear is generated in code: low-poly models built at
-runtime, chiptune music and sound effects synthesized at startup. There are no
+runtime, and chiptune music, sound effects and ambient beds (wind, water)
+synthesized at startup. There are no
 art or audio files. The music is rendered once on a background thread and cached
 in `user://audio_cache`.
 
