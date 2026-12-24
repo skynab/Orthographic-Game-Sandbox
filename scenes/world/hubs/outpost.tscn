@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://data/characters/juno.tres" id="8_juno"]
 [ext_resource type="PackedScene" path="res://scenes/vehicle/parked_crawler.tscn" id="20_parked"]
 [ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="21_spawn"]
+[ext_resource type="Script" path="res://scripts/world/freight_board.gd" id="fb_script"]
 
 [sub_resource type="Environment" id="Environment_outpost"]
 background_mode = 1
@@ -537,3 +538,9 @@ dialogue_file = "res://data/dialogue/outpost.dlg"
 start_title = "marten_home"
 appear_flag = &"marten_home"
 barks = PackedStringArray("Hinges. Always the hinges.")
+
+[node name="FreightBoard" type="Node3D" parent="."]
+position = Vector3(-7.2, 0, -8.55)
+rotation_degrees = Vector3(0, 0, 0)
+script = ExtResource("fb_script")
+hub = &"marrow_gate"

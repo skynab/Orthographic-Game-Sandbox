@@ -585,6 +585,7 @@ Known gaps:
 | The Depot's ending | 300 |
 | Road chases (roof gun; until ambushes end) | 25 stash + 5 a raider, so 40 each |
 | The whole upgrade tree | 1,125 |
+| Freight (repeatable, two crates at a time) | 11 to 32 a crate by distance; fragile ×1.6 |
 | Running costs | a full tank is 10, a full repair 15, a med-kit 15 |
 
 - **Assist options:** extra health, and slower wind-ups across every enemy and
@@ -634,6 +635,21 @@ Known gaps:
   - Fixes that came with it: the Options pages ran off the bottom of the screen
     (rows are tighter, and the list scrolls with the selection), and toasts now
     sit on a dark plate so they read over the stop markers at the screen edge.
+
+- **Courier freight** (28 checks, `tests/freight.tscn`), the "cargo slots for
+  jobs" from the vehicle plan:
+  - Freight boards at Marrow Gate and Lowmarket each post three contracts, only
+    to stops you've been to (never the board's own hub). Take one through the
+    board's conversation; the deck holds two crates, and you can hand one back.
+  - Stopping at a crate's stop delivers it. Pay is 5 + 0.06 per metre (straight
+    line, through the causeway across maps); fragile goods pay 1.6×, but each
+    crash, ram or raider hit takes 20% off, down to 40%.
+  - The crates sit on the Crawler's deck (orange, banded red if fragile), driven
+    or parked. The HUD lists them under the objective, the stops they're bound
+    for are orange with a crate mark, the map marks them, and the Status page
+    lists them. Cargo and offers are saved.
+  - Freight is a steady, small income that doesn't run out when ambushes end.
+    Fuel for a run costs a few scrap, so short runs barely pay; long ones do.
 
 Still to do: a check on a real Steam Deck.
 

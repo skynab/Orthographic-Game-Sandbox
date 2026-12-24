@@ -13,6 +13,8 @@ const BANNER_TIME := 2.2
 const FUEL_COLOR := Color(1.0, 0.72, 0.3)
 const HULL_COLOR := Color(0.66, 0.74, 0.82)
 const STOP_COLOR := Color(1.0, 0.95, 0.8)
+## Freight: the cargo list, and stops you're carrying something to.
+const FREIGHT_COLOR := Color(0.98, 0.62, 0.28)
 ## Keep stop markers this far inside the screen edge.
 const EDGE_MARGIN := 18.0
 const TOAST_TIME := 3.0
@@ -69,6 +71,8 @@ func _draw() -> void:
 		_draw_crawler(crawler)
 		_draw_scrap(Vector2(8, 54))
 		_draw_stops()
+		if not Dialogue.is_active:
+			_draw_cargo(Vector2(8, 66 + 11 * _objective_lines() + 8))
 	_draw_toasts()
 	_draw_boss()
 	if not Dialogue.is_active and (player or crawler):
@@ -97,6 +101,35 @@ func _draw_objective(at: Vector2) -> void:
 		var pos := at + Vector2(8, i * 11)
 		draw_string(_font, pos + Vector2(1, 1), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, BORDER_COLOR)
 		draw_string(_font, pos, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 1, 1, 0.85))
+
+
+func _objective_lines() -> int:
+	var step := current_objective()
+	return 0 if step.is_empty() else mini(_wrap(step, 210.0, 9).size(), 3)
+
+
+## Freight on the deck: where each crate goes and what it pays now.
+func _draw_cargo(at: Vector2) -> void:
+	if GameState.cargo.is_empty():
+		return
+	draw_string(_font, at + Vector2(1, 1), "CARGO", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, BORDER_COLOR)
+	draw_string(_font, at, "CARGO", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, FREIGHT_COLOR)
+	for i in GameState.cargo.size():
+		var crate: Dictionary = GameState.cargo[i]
+		var line := "%s > %s  %d" % [crate.goods, Freight.stop_name(crate.to), Freight.pay_now(crate)]
+		if crate.get("fragile", false):
+			line += "  (%d%%)" % roundi(float(crate.condition) * 100.0)
+		var pos := at + Vector2(0, 11 * (i + 1))
+		draw_rect(Rect2(pos + Vector2(0, -6), Vector2(5, 5)), FREIGHT_COLOR)
+		draw_string(_font, pos + Vector2(9, 1), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, BORDER_COLOR)
+		draw_string(_font, pos + Vector2(8, 0), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 1, 1, 0.85))
+
+
+func _is_freight_stop(stop: PointOfInterest) -> bool:
+	for crate in GameState.cargo:
+		if str(crate.to) == stop.exit_spawn:
+			return true
+	return false
 
 
 func current_objective() -> String:
@@ -195,18 +228,32 @@ func _draw_stops() -> void:
 	for node in get_tree().get_nodes_in_group("poi"):
 		var stop := node as PointOfInterest
 		var at := cam.unproject_position(stop.global_position + Vector3.UP * 5.0) + view.global_position
+		var freight := _is_freight_stop(stop)
+		var color := FREIGHT_COLOR if freight else STOP_COLOR
 		if bounds.has_point(at):
-			_draw_label(stop.display_name, at, STOP_COLOR)
+			_draw_label(stop.display_name, at, color)
+			if freight:
+				_draw_crate_mark(at, stop.display_name, 9)
 			continue
 		var center := bounds.get_center()
 		var direction := (at - center).normalized()
 		var edge := _edge_point(bounds, center, direction)
 		var distance := roundi(crawler.global_position.distance_to(stop.global_position)) if crawler else 0
-		_draw_arrow(edge, direction)
+		_draw_arrow(edge, direction, color)
 		var text := "%s %dm" % [stop.display_name, distance]
 		var text_size := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
 		var label_at := (edge - direction * 14.0).clamp(bounds.position + text_size / 2.0, bounds.end - text_size / 2.0)
-		_draw_label(text, label_at, STOP_COLOR, 8)
+		_draw_label(text, label_at, color, 8)
+		if freight:
+			_draw_crate_mark(label_at, text, 8)
+
+
+## A little crate left of a stop's label: you're carrying freight there.
+func _draw_crate_mark(center: Vector2, text: String, font_size: int) -> void:
+	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var corner := (center + Vector2(-width / 2.0 - 9.0, -4.0)).round()
+	draw_rect(Rect2(corner + Vector2(1, 1), Vector2(6, 6)), BORDER_COLOR)
+	draw_rect(Rect2(corner, Vector2(6, 6)), FREIGHT_COLOR)
 
 
 func _edge_point(bounds: Rect2, from: Vector2, direction: Vector2) -> Vector2:
@@ -216,10 +263,10 @@ func _edge_point(bounds: Rect2, from: Vector2, direction: Vector2) -> Vector2:
 	return from + direction * minf(tx, tz)
 
 
-func _draw_arrow(tip: Vector2, direction: Vector2) -> void:
+func _draw_arrow(tip: Vector2, direction: Vector2, color: Color = STOP_COLOR) -> void:
 	var side := Vector2(-direction.y, direction.x)
 	var points := PackedVector2Array([tip, tip - direction * 8.0 + side * 4.0, tip - direction * 8.0 - side * 4.0])
-	draw_colored_polygon(points, STOP_COLOR)
+	draw_colored_polygon(points, color)
 
 
 func _draw_label(text: String, center: Vector2, color: Color, font_size: int = 9) -> void:

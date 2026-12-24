@@ -56,5 +56,7 @@ func _update_presence() -> void:
 
 func _on_interacted(_by: Node) -> void:
 	visit()
+	if exit_spawn != "":
+		Freight.deliver_at(StringName(exit_spawn))
 	if not zone_scene.is_empty():
 		SceneLoader.travel(zone_scene, zone_spawn)

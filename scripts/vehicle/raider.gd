@@ -207,6 +207,7 @@ func _check_contact() -> void:
 		return
 	if mode == Mode.SWERVE:
 		_damage_crawler(ram_damage)
+		Freight.jolt()
 		target.velocity += -away * 5.0
 		GameFeel.shake(4.0)
 		AudioManager.play_sfx(&"crash", 0.0)

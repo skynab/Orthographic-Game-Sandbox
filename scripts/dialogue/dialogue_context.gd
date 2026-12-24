@@ -185,6 +185,7 @@ func ram_through() -> int:
 	GameState.crawler_hull = maxf(GameState.crawler_hull - damage, 0.0)
 	if damage > 0:
 		EventBus.toast.emit("-%d hull" % damage)
+		Freight.jolt()
 	return damage
 
 
@@ -196,6 +197,51 @@ func fight_ambush() -> void:
 ## Ambush: man the roof gun (RoadEvents starts the chase once the conversation ends).
 func start_chase() -> void:
 	GameState.set_flag(&"chase_pending")
+
+
+# --- Freight (the boards at Marrow Gate and Lowmarket) ---
+
+func offer_open(index: int) -> bool:
+	return index < Freight.offers(Freight.current_hub).size()
+
+
+func offer_label(index: int) -> String:
+	var list := Freight.offers(Freight.current_hub)
+	if index >= list.size():
+		return ""
+	var offer: Dictionary = list[index]
+	return "%s%s to %s: %d scrap" % [offer.goods, " (fragile)" if offer.fragile else "", Freight.stop_name(offer.to), int(offer.pay)]
+
+
+func take_offer(index: int) -> bool:
+	return Freight.take(Freight.current_hub, index)
+
+
+func cargo_count() -> int:
+	return GameState.cargo.size()
+
+
+func cargo_full() -> bool:
+	return Freight.is_full()
+
+
+func has_cargo(index: int) -> bool:
+	return index < GameState.cargo.size()
+
+
+func cargo_label(index: int) -> String:
+	if index >= GameState.cargo.size():
+		return ""
+	var crate: Dictionary = GameState.cargo[index]
+	return "%s for %s" % [crate.goods, Freight.stop_name(crate.to)]
+
+
+func hand_back(index: int) -> void:
+	Freight.hand_back(index)
+
+
+func freight_delivered() -> int:
+	return int(GameState.get_flag(&"freight_delivered", 0))
 
 
 func buy_fuel(amount: float, cost: int) -> bool:

@@ -23,6 +23,10 @@ var crew: Array[StringName] = []
 ## upgrade id -> level bought
 var upgrades: Dictionary = {}
 
+## Freight on the Crawler's deck (Freight): goods, to, pay, fragile, condition, from.
+var cargo: Array[Dictionary] = []
+## Hub id (String) -> its board's open contracts.
+var freight_offers: Dictionary = {}
 var crawler_fuel := CRAWLER_BASE_FUEL
 var crawler_hull := CRAWLER_BASE_HULL
 var crawler_max_fuel: float:
@@ -319,6 +323,8 @@ func reset() -> void:
 	quests.clear()
 	crew.clear()
 	upgrades.clear()
+	cargo.clear()
+	freight_offers.clear()
 	scrap = 0
 	crawler_fuel = CRAWLER_BASE_FUEL
 	crawler_hull = CRAWLER_BASE_HULL
@@ -337,6 +343,7 @@ func to_dict() -> Dictionary:
 		"quests": quests.duplicate(true),
 		"crew": Array(crew).map(func(id: StringName) -> String: return String(id)),
 		"upgrades": upgrades.duplicate(true),
+		"freight": {"cargo": cargo.duplicate(true), "offers": freight_offers.duplicate(true)},
 		"crawler": {"fuel": crawler_fuel, "hull": crawler_hull},
 		"player": {"health": player_health, "medkits": player_medkits, "ammo": player_ammo},
 		"play_time": play_time,
@@ -355,6 +362,10 @@ func from_dict(data: Dictionary) -> void:
 	upgrades = _int_dict(data.get("upgrades", {}))
 	for id in data.get("crew", []):
 		crew.append(StringName(id))
+	var freight: Dictionary = data.get("freight", {})
+	for crate: Dictionary in freight.get("cargo", []):
+		cargo.append(crate)
+	freight_offers = (freight.get("offers", {}) as Dictionary).duplicate(true)
 	var crawler: Dictionary = data.get("crawler", {})
 	crawler_fuel = minf(float(crawler.get("fuel", crawler_max_fuel)), crawler_max_fuel)
 	crawler_hull = minf(float(crawler.get("hull", crawler_max_hull)), crawler_max_hull)

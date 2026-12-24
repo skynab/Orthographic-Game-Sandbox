@@ -1,0 +1,33 @@
+# Freight boards at Marrow Gate and Lowmarket (Freight, FreightBoard).
+# Offers and crates fill in from the board's hub; see DialogueContext.
+
+~ board
+if not has_flag("freight_explained")
+	do set_flag("freight_explained")
+	A board of contracts, signed in grease. Take a crate, drive it to its stop, get paid when you stop there.
+	Fragile goods pay more, but every crash knocks their price down.
+if not offer_open(0) and not has_cargo(0)
+	Nothing pinned up for anywhere you've been yet. Get some miles under the Crawler first.
+elif cargo_full()
+	The Crawler's deck is full: {cargo_label(0)}, and {cargo_label(1)}.
+elif cargo_count() == 1
+	On the deck: {cargo_label(0)}.
+=> board_menu
+
+~ board_menu
+- {offer_label(0)} [if offer_open(0) and not cargo_full()]
+	do take_offer(0)
+	=> board_menu
+- {offer_label(1)} [if offer_open(1) and not cargo_full()]
+	do take_offer(1)
+	=> board_menu
+- {offer_label(2)} [if offer_open(2) and not cargo_full()]
+	do take_offer(2)
+	=> board_menu
+- Hand back the {cargo_label(0)}. [if has_cargo(0)]
+	do hand_back(0)
+	=> board_menu
+- Hand back the {cargo_label(1)}. [if has_cargo(1)]
+	do hand_back(1)
+	=> board_menu
+- Leave it.

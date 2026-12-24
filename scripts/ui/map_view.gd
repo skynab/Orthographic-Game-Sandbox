@@ -6,6 +6,7 @@ extends Control
 ## then the stops (filled once visited) and you: an arrow for the Crawler on the
 ## map, or a ring at the stop whose zone you're in on foot.
 
+const HUD_FREIGHT := Color(0.98, 0.62, 0.28)
 const LABEL_COLOR := Color(1.0, 0.95, 0.8)
 const DIM_LABEL := Color(0.75, 0.72, 0.66)
 const SOLID := Color(0.12, 0.11, 0.13)
@@ -159,6 +160,12 @@ func _draw() -> void:
 		text_at.x = clampf(text_at.x, 2.0, size.x - width - 2.0)
 		draw_string(_font, text_at + Vector2(1, 1), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0, 0, 0, 0.7))
 		draw_string(_font, text_at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, LABEL_COLOR if visited else DIM_LABEL)
+		# Freight bound here: a crate beside the dot.
+		for crate in GameState.cargo:
+			if str(crate.to) == String(stop.exit_spawn):
+				draw_rect(Rect2(at + Vector2(5, -2), Vector2(6, 6)), Color(0, 0, 0, 0.7))
+				draw_rect(Rect2(at + Vector2(4, -3), Vector2(6, 6)), HUD_FREIGHT)
+				break
 	if _you != Vector2.INF:
 		var at: Vector2 = to_screen.call(_you)
 		if is_nan(_you_heading):

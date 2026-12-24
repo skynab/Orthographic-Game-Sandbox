@@ -63,6 +63,12 @@ first time you need them.
      raider buggies come up behind and try to ram you while you drive and shoot.
      Wreck them all for their stash, or outrun them. With Sable aboard, her perch
      lets her pick them off too.
+   - **Freight.** The boards at Marrow Gate and Lowmarket post paid deliveries to
+     stops you've already been to. The deck holds two crates. Stop at a crate's
+     stop to deliver it; pay goes by distance, and runs across the causeway pay
+     most. Fragile goods pay more, but every crash or ram knocks a fifth off
+     their price, down to 40%. Cargo shows on the HUD, the Status page and the
+     map, and the stops it's bound for are marked in orange.
 7. **The Drowned Reach.** At the Dustway's east edge, past the salt flats, a
    causeway crosses into a second region: a half-drowned city.
    - The shallows are slow and drink fuel, so keep to the causeway roads.
@@ -195,7 +201,8 @@ It prints a line per check and ends with `PLAYTHROUGH OK` (exit code 0), or
 - the Free Road ending
 
 `tests/edge_cases.tscn` covers dying in every fight zone (and mid-boss), and the
-Depot's ending. `tests/road_chase.tscn` covers the roof gun and road chases. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+Depot's ending. `tests/road_chase.tscn` covers the roof gun and road chases, and
+`tests/freight.tscn` the freight boards and deliveries. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

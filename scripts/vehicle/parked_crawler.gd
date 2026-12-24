@@ -15,6 +15,7 @@ extends StaticBody3D
 func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	$CrewCamp.enabled = show_crew
+	$Model/Body.add_child(FreightCrates.new())
 
 
 func _on_interacted(_by: Node) -> void:

@@ -88,6 +88,7 @@ func _ready() -> void:
 	roof_gun.name = "RoofGun"
 	roof_gun.position = Vector3(0, 2.2, -0.8)
 	_body.add_child(roof_gun)
+	_body.add_child(FreightCrates.new())
 	_engine = AudioStreamPlayer.new()
 	_engine.stream = AudioManager.engine_stream
 	_engine.volume_db = -18.0
@@ -223,6 +224,7 @@ func _check_impacts(pushed: Vector3) -> void:
 		GameState.crawler_hull = maxf(GameState.crawler_hull - (worst - impact_threshold) * impact_damage * soften, 0.0)
 		GameFeel.shake(clampf(worst * 0.4, 2.0, 7.0))
 		AudioManager.play_sfx(&"crash", 0.0)
+		Freight.jolt()
 
 
 ## Fuel burned per metre right now, with the weather, the governor and upgrades.

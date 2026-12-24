@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/vehicle/parked_crawler.tscn" id="e13"]
 [ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="e14"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="e15"]
+[ext_resource type="Script" path="res://scripts/world/freight_board.gd" id="fb_script"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -395,3 +396,9 @@ id = "arrival"
 
 [node name="Player" parent="." instance=ExtResource("e15")]
 position = Vector3(-13, 0, 9)
+
+[node name="FreightBoard" type="Node3D" parent="."]
+position = Vector3(-9.5, 0, 7.2)
+rotation_degrees = Vector3(0, 0, 0)
+script = ExtResource("fb_script")
+hub = &"lowmarket"
