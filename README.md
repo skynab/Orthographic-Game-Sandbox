@@ -110,6 +110,12 @@ in `user://audio_cache`.
   bullets included, and turns slowly. Get behind it, or break its guard with the
   third hit of a combo. After its hammer smash it's open while it recovers.
 - **Swarmers** (small, orange): packs of four. Fast, but one hit each.
+- **Turret** (a gun on a sandbag ring): it can't move and turns slowly. It draws a
+  sight line, then fires a five-shot burst that follows you, but not fast enough to
+  keep up with a dash or a sideways run. Get close and circle it.
+- **Mortar** (olive coat, a tube on his back): he hangs back and fires over walls.
+  Red circles show where his three shells will land, about a second later. Step
+  out, or dash through the blast. The shells hurt his own side too.
 
 ## Options and accessibility
 

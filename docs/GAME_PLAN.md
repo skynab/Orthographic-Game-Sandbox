@@ -527,8 +527,19 @@ Known gaps:
   - Juno's garage screen shows the tree, with costs, locks and what each upgrade
     still needs, and works with keyboard, gamepad or mouse.
 
-Still to do: more regions and zones, a check on a real Steam Deck, and more enemy
-types (the plan's ranged turret and mortar ideas).
+- **Turret and mortar enemies** (19 checks):
+  - **The turret** is fixed. It traverses slowly, and its burst sweeps after you
+    slowly.
+  - **The mortar** fires indirectly. Ground rings mark where shells land, and the
+    blasts also hit enemies.
+  - Both appear in Rust Pit, ambushes, the Pump Station, Rook's Cut and the
+    Spillway.
+  - Two fixes came with this work. An enemy placed with a rotation now faces that
+    way; before, the Pump Station brute and the Sump Engine boss had their models
+    and telegraphs turned wrong. And an enemy's facing now follows its model, so slow
+    turners (the brute's shield) can really be flanked.
+
+Still to do: more regions and zones, and a check on a real Steam Deck.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
   multiple endings driven by flags and affinity, settings/accessibility (remapping,
