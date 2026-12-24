@@ -539,7 +539,19 @@ Known gaps:
     and telegraphs turned wrong. And an enemy's facing now follows its model, so slow
     turners (the brute's shield) can really be flanked.
 
-Still to do: more regions and zones, and a check on a real Steam Deck.
+- **A second region, the Drowned Reach** (25 checks):
+  - A new overworld map past a causeway at the Dustway's east edge: shallows
+    terrain, drowned towers, causeway roads, and its own music, radio and crew
+    chatter.
+  - **Lowmarket**, a second hub with a fuel barge.
+  - **The Drowned Light**, a lighthouse zone with a valve-and-door puzzle and a
+    lamp that lights on the map too, plus Nell's job and a perk for the shallows.
+  - Ambushes return you to whichever map you left.
+  - A renderer hitch is fixed: the first transparent thing on screen after none
+    cost about 20 ms.
+
+Still to do: a check on a real Steam Deck, and more of the Reach (a second job, a
+zone or two further in) if it plays well.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
   multiple endings driven by flags and affinity, settings/accessibility (remapping,

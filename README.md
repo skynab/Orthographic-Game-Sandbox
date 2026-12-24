@@ -58,7 +58,15 @@ first time you need them.
    - The field kit needs Juno in your crew.
    - Among the upgrades: an overdrive, a ram plow that makes ramming ambushes free,
      a reserve fuel can, storm filters and a scrap magnet.
-7. **On the road.**
+7. **The Drowned Reach.** At the Dustway's east edge, past the salt flats, a
+   causeway crosses into a second region: a half-drowned city.
+   - The shallows are slow and drink fuel, so keep to the causeway roads.
+   - **Lowmarket**, a market on stilts, has Nell the harbourmaster, and Otto, who
+     sells fuel, repairs and med-kits off a floating barge.
+   - Nell's job, **The Drowned Light:** Wreckers hold the lighthouse island. Turn
+     both tide valves to open the lighthouse, then light the lamp. Her charts make
+     the shallows far cheaper to cross.
+8. **On the road.**
    - **Fuel and hull:** watch both. Sand drinks fuel, and rubble and rocks dent the
      hull.
    - **Road events:** things happen every few hundred metres: a hitchhiker, ambushes
@@ -66,12 +74,13 @@ first time you need them.
    - **The wreck:** a wrecked green truck by the road is worth stopping for.
    - **Getting out:** drive up slowly to a stop and press E.
    - **Old Test Track:** still there if you want the movement course.
-8. **Saving.** The game saves on its own whenever you arrive somewhere and when you
+9. **Saving.** The game saves on its own whenever you arrive somewhere and when you
    close the window, and you can save from the pause menu. Continue puts you back
    exactly where you were.
 
 **F2** cycles levels: the outpost, the overworld, the Pump Station, the arena, the
-movement course, the original render test room, the Tern, the Cut and the Spillway. **F3** shows a debug readout.
+movement course, the original render test room, the Tern, the Cut, the Spillway, the
+Reach, Lowmarket and the Drowned Light. **F3** shows a debug readout.
 
 Everything you see and hear is generated in code: low-poly models built at
 runtime, chiptune music and sound effects synthesized at startup. There are no
