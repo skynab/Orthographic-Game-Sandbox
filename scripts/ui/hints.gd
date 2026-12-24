@@ -18,6 +18,7 @@ const TEXT := {
 	&"shield": "Shielded: hit it from behind, or break the guard with a combo finisher",
 	&"crew": "Your crew wait by the parked Crawler. {interact}: talk to them",
 	&"mortar": "Red circles mark incoming shells: get clear, or {dash} through the blast",
+	&"travel": "{pause}, then Travel: drive straight to any stop you've visited (it costs the fuel)",
 }
 const NAME_RE := "\\{([a-z_]+)\\}"
 
@@ -62,6 +63,8 @@ func _process(delta: float) -> void:
 func _check_triggers() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	var crawler := get_tree().get_first_node_in_group("crawler") as Crawler
+	if crawler and current == &"" and _clock > 4.0 and FastTravel.destinations(get_tree()).size() >= 2:
+		show_hint(&"travel")
 	if player:
 		if _clock > 1.5:
 			show_hint(&"move")

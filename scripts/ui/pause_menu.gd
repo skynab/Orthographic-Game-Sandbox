@@ -1,18 +1,23 @@
 extends Control
 ## Esc / Start pauses the game. The left column picks a page; the right panel
-## shows it: Status (you and the Crawler), Items, Journal (jobs), Crew. Then
-## Save, Load (the last save), Title (save and leave) and Quit (save and exit).
+## shows it: Status (you and the Crawler), Items, Journal (jobs), Crew, Travel
+## (fast travel, from the Crawler: the left column becomes the destinations).
+## Then Save, Load (the last save), Title (save and leave) and Quit.
 
 signal title_requested
 signal quit_requested
 signal options_requested
 
-const PAGES := ["Resume", "Status", "Items", "Journal", "Crew", "Options", "Save", "Load", "Quit to title", "Quit game"]
+const PAGES := ["Resume", "Status", "Items", "Journal", "Crew", "Travel", "Options", "Save", "Load", "Quit to title", "Quit game"]
 
 ## Main turns this off on the title screen.
 var enabled := true
 var _suspended := false
 var _resumed_frame := -1
+
+## Fast travel destinations while the left column lists them (else empty).
+var _destinations: Array[Dictionary] = []
+var _traveling_menu := false
 
 var _menu: MenuList
 var _page: Label
@@ -34,8 +39,28 @@ func open() -> void:
 	visible = true
 	get_tree().paused = true
 	_footer.text = ""
-	_menu.selected = 0
+	_show_pages(0)
+
+
+func _show_pages(selected: int) -> void:
+	_traveling_menu = false
+	_destinations.clear()
+	_menu.selected = selected
 	_menu.set_items(PackedStringArray(PAGES))
+	_on_selection_changed(selected)
+
+
+## The left column becomes the list of places to drive to.
+func _show_destinations() -> void:
+	_traveling_menu = true
+	_destinations = FastTravel.destinations(get_tree())
+	var labels := PackedStringArray()
+	for destination in _destinations:
+		labels.append(String(destination.name))
+	labels.append("Back")
+	_menu.selected = 0
+	_menu.set_items(labels)
+	_on_selection_changed(0)
 
 
 func close() -> void:
@@ -55,6 +80,10 @@ func set_active(on: bool) -> void:
 func _process(_delta: float) -> void:
 	if _suspended or Engine.get_process_frames() == _resumed_frame:
 		return
+	if visible and _traveling_menu and Input.is_action_just_pressed("ui_cancel"):
+		_show_pages(PAGES.find("Travel"))
+		_menu.lock()
+		return
 	if Input.is_action_just_pressed("pause") or (visible and Input.is_action_just_pressed("ui_cancel")):
 		if visible:
 			close()
@@ -67,9 +96,23 @@ func _can_open() -> bool:
 
 
 func _on_chosen(index: int) -> void:
+	if _traveling_menu:
+		if index >= _destinations.size():
+			_show_pages(PAGES.find("Travel"))
+		elif FastTravel.go(_destinations[index]):
+			close()
+		else:
+			_footer.text = "Not enough fuel to get there."
+		return
 	match PAGES[index]:
 		"Resume":
 			close()
+		"Travel":
+			var reason := FastTravel.blocked_reason(get_tree())
+			if reason.is_empty():
+				_show_destinations()
+			else:
+				_footer.text = reason
 		"Options":
 			options_requested.emit()
 		"Save":
@@ -88,7 +131,20 @@ func _on_chosen(index: int) -> void:
 
 
 func _on_selection_changed(index: int) -> void:
+	if _traveling_menu:
+		if index >= _destinations.size():
+			_page.text = "Back to the menu."
+			return
+		var destination := _destinations[index]
+		var enough := GameState.crawler_fuel >= float(destination.fuel)
+		_page.text = "%s\n\n%d m away. The drive takes %d fuel; you have %d.%s" % [
+			destination.name, roundi(destination.distance), ceili(float(destination.fuel)), floori(GameState.crawler_fuel),
+			"" if enough else "\n\nNot enough fuel to get there."]
+		return
 	match PAGES[index]:
+		"Travel":
+			var reason := FastTravel.blocked_reason(get_tree())
+			_page.text = "Drive straight to a stop you've visited on this map. It costs the fuel the drive would, and nothing happens on the way." if reason.is_empty() else reason
 		"Status":
 			_page.text = _status_page()
 		"Items":

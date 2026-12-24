@@ -11,6 +11,9 @@ extends Node3D
 @export var appear_flag := &""
 ## Replaces "Stop at <name>" (e.g. "Cross into the Drowned Reach").
 @export var prompt_text := ""
+## The SpawnPoint (on this map) where the Crawler waits after this stop: where
+## you come back out, and where fast travel puts you. "" = no fast travel here.
+@export var exit_spawn := ""
 
 @onready var interactable: Interactable = $Interactable
 
@@ -20,6 +23,25 @@ func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	EventBus.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: _update_presence())
 	_update_presence()
+	_visit_if_here.call_deferred()
+
+
+## Stopped here (or set off from here) at least once: fast travel offers it.
+func is_visited() -> bool:
+	return exit_spawn != "" and GameState.is_flag_set(StringName("visited_" + exit_spawn))
+
+
+func visit() -> void:
+	if exit_spawn != "" and not is_visited():
+		GameState.set_flag(StringName("visited_" + exit_spawn))
+
+
+## Arriving on the map at this stop (driving out of its zone) counts as a visit.
+func _visit_if_here() -> void:
+	await get_tree().physics_frame
+	var crawler := get_tree().get_first_node_in_group("crawler") as Node3D
+	if visible and crawler and crawler.global_position.distance_to(global_position) < 14.0:
+		visit()
 
 
 func _update_presence() -> void:
@@ -33,5 +55,6 @@ func _update_presence() -> void:
 
 
 func _on_interacted(_by: Node) -> void:
+	visit()
 	if not zone_scene.is_empty():
 		SceneLoader.travel(zone_scene, zone_spawn)

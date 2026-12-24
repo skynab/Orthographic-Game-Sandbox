@@ -1440,6 +1440,7 @@ script = ExtResource("e5")
 display_name = "Marrow Gate"
 zone_scene = "res://scenes/world/hubs/outpost.tscn"
 zone_spawn = "north_road"
+exit_spawn = "marrow_gate"
 
 [node name="Interactable" type="Area3D" parent="Stops/MarrowGate"]
 script = ExtResource("e6")
@@ -1461,6 +1462,7 @@ script = ExtResource("e5")
 display_name = "Rust Pit"
 zone_scene = "res://scenes/world/combat_arena.tscn"
 zone_spawn = "arrival"
+exit_spawn = "rust_pit"
 
 [node name="Interactable" type="Area3D" parent="Stops/RustPit"]
 script = ExtResource("e6")
@@ -1482,6 +1484,7 @@ script = ExtResource("e5")
 display_name = "Old Test Track"
 zone_scene = "res://scenes/world/movement_course.tscn"
 zone_spawn = "arrival"
+exit_spawn = "test_track"
 
 [node name="Interactable" type="Area3D" parent="Stops/TestTrack"]
 script = ExtResource("e6")
@@ -3152,6 +3155,7 @@ script = ExtResource("e5")
 display_name = "Pump Station"
 zone_scene = "res://scenes/world/zones/pump_station.tscn"
 zone_spawn = "arrival"
+exit_spawn = "pump_station"
 
 [node name="Interactable" type="Area3D" parent="Stops/PumpStation"]
 script = ExtResource("e6")
@@ -3202,6 +3206,7 @@ display_name = "The Tern"
 zone_scene = "res://scenes/world/zones/tern_wreck.tscn"
 zone_spawn = "arrival"
 appear_flag = &"tern_known"
+exit_spawn = "tern"
 
 [node name="Interactable" type="Area3D" parent="Stops/Tern"]
 script = ExtResource("e6")
@@ -3224,6 +3229,7 @@ display_name = "The Cut"
 zone_scene = "res://scenes/world/zones/rooks_cut.tscn"
 zone_spawn = "arrival"
 appear_flag = &"cut_known"
+exit_spawn = "the_cut"
 
 [node name="Interactable" type="Area3D" parent="Stops/TheCut"]
 script = ExtResource("e6")
@@ -3289,6 +3295,7 @@ display_name = "The Spillway"
 zone_scene = "res://scenes/world/zones/spillway.tscn"
 zone_spawn = "arrival"
 appear_flag = &"spillway_known"
+exit_spawn = "spillway"
 
 [node name="Interactable" type="Area3D" parent="Stops/Spillway"]
 script = ExtResource("e6")
@@ -3332,6 +3339,7 @@ display_name = "The Causeway"
 zone_scene = "res://scenes/world/overworld/reach.tscn"
 zone_spawn = "causeway"
 prompt_text = "Cross into the Drowned Reach"
+exit_spawn = "from_reach"
 
 [node name="Interactable" type="Area3D" parent="Stops/Causeway"]
 script = ExtResource("e6")

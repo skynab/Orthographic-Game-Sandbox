@@ -1039,6 +1039,7 @@ script = ExtResource("e6")
 display_name = "The Causeway"
 zone_scene = "res://scenes/world/overworld/overworld.tscn"
 zone_spawn = "from_reach"
+exit_spawn = "causeway"
 prompt_text = "Cross back to the Dustway"
 
 [node name="Interactable" type="Area3D" parent="Stops/Causeway"]
@@ -1061,6 +1062,7 @@ script = ExtResource("e6")
 display_name = "Lowmarket"
 zone_scene = "res://scenes/world/hubs/lowmarket.tscn"
 zone_spawn = "arrival"
+exit_spawn = "lowmarket"
 
 [node name="Interactable" type="Area3D" parent="Stops/Lowmarket"]
 script = ExtResource("e7")
@@ -1082,6 +1084,7 @@ script = ExtResource("e6")
 display_name = "The Drowned Light"
 zone_scene = "res://scenes/world/zones/drowned_light.tscn"
 zone_spawn = "arrival"
+exit_spawn = "drowned_light"
 
 [node name="Interactable" type="Area3D" parent="Stops/DrownedLight"]
 script = ExtResource("e7")
@@ -1104,6 +1107,7 @@ display_name = "The Dredge Yard"
 appear_flag = &"yard_known"
 zone_scene = "res://scenes/world/zones/dredge_yard.tscn"
 zone_spawn = "arrival"
+exit_spawn = "dredge_yard"
 
 [node name="Interactable" type="Area3D" parent="Stops/DredgeYard"]
 script = ExtResource("e7")
