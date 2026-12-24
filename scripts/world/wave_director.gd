@@ -17,6 +17,10 @@ enum Phase { WAITING, FIGHTING, FINISHED, STOPPED }
 @export var swarmer_scene: PackedScene
 ## Per wave, same order as `waves`: x = brutes, y = swarm packs (4 each).
 @export var extras: Array[Vector2i] = []
+@export var turret_scene: PackedScene
+@export var mortar_scene: PackedScene
+## Per wave, same order as `waves`: x = turrets, y = mortars.
+@export var heavy: Array[Vector2i] = []
 const SWARM_SIZE := 4
 @export var start_delay := 1.5
 ## Off: waits for start() (a fight that begins on cue).
@@ -89,6 +93,15 @@ func _begin_wave() -> void:
 	for i in counts.y:
 		_spawn(gunner_scene, points[index % points.size()], index)
 		index += 1
+	var guns := heavy[wave - 1] if wave - 1 < heavy.size() else Vector2i.ZERO
+	for i in guns.x:
+		if turret_scene:
+			_spawn(turret_scene, points[index % points.size()], index)
+			index += 1
+	for i in guns.y:
+		if mortar_scene:
+			_spawn(mortar_scene, points[index % points.size()], index)
+			index += 1
 	var more := extras[wave - 1] if wave - 1 < extras.size() else Vector2i.ZERO
 	for i in more.x:
 		if brute_scene:

@@ -17,6 +17,7 @@ const TEXT := {
 	&"pause": "{pause}: pause menu, journal, options and saving",
 	&"shield": "Shielded: hit it from behind, or break the guard with a combo finisher",
 	&"crew": "Your crew wait by the parked Crawler. {interact}: talk to them",
+	&"mortar": "Red circles mark incoming shells: get clear, or {dash} through the blast",
 }
 const NAME_RE := "\\{([a-z_]+)\\}"
 
@@ -77,6 +78,11 @@ func _check_triggers() -> void:
 			show_hint(&"fight")
 		if near_shield and current == &"":
 			show_hint(&"shield")
+		if current == &"":
+			for shell in get_tree().get_nodes_in_group("mortar_shell"):
+				if (shell as Node3D).global_position.distance_to(player.global_position) < 9.0:
+					show_hint(&"mortar")
+					break
 		if not near_enemy and current == &"":
 			for node in get_tree().get_nodes_in_group("crew_camp"):
 				for npc: Node3D in (node as CrewCamp).members.values():

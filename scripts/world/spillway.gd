@@ -23,8 +23,10 @@ func _ready() -> void:
 		# Rook's crew take some of the guards on.
 		var waves: Array[Vector2i] = [Vector2i(2, 1), Vector2i(2, 2)]
 		var extras: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0)]
+		var guns: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 1)]
 		guards.waves = waves  # new arrays, not edits to the scene's shared ones
 		guards.extras = extras
+		guards.heavy = guns
 	_maybe_start_fight.call_deferred()
 
 

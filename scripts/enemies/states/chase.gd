@@ -12,7 +12,7 @@ func physics_update(delta: float) -> void:
 		enemy.steer(-enemy.direction_to_target(), enemy.move_speed, delta)
 		enemy.face(enemy.direction_to_target(), delta)
 		return
-	if distance <= enemy.attack_range and enemy.has_line_of_sight():
+	if distance <= enemy.attack_range and (not enemy.needs_line_of_sight or enemy.has_line_of_sight()):
 		machine.transition_to(&"Telegraph")
 		return
 	enemy.navigate_toward(enemy.target.global_position, enemy.move_speed, delta)

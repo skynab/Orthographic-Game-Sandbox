@@ -2,6 +2,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="brute_scene"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/swarmer.tscn" id="swarmer_scene"]
 [ext_resource type="PackedScene" path="res://scenes/props/salvage_crate.tscn" id="salvage_crate"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/turret.tscn" id="turret_scene"]
 
 [ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e1"]
 [ext_resource type="Texture2D" path="res://assets/textures/ground_noise.tres" id="e2"]
@@ -651,6 +652,11 @@ start_idle = true
 
 [node name="Swarmer4" parent="Enemies" instance=ExtResource("swarmer_scene")]
 position = Vector3(5.5, 0, 0.5)
+start_idle = true
+
+[node name="Turret1" parent="Enemies" instance=ExtResource("turret_scene")]
+position = Vector3(6, 0, -14)
+rotation_degrees = Vector3(0, 180, 0)
 start_idle = true
 
 [node name="SumpEngine" parent="Enemies" instance=ExtResource("e12")]

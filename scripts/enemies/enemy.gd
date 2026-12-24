@@ -18,6 +18,8 @@ signal defeated(enemy: Enemy)
 @export var attack_range := 3.0
 ## Back away if the target is closer than this (0 = never).
 @export var retreat_range := 0.0
+## Off for indirect fire (the mortar lobs shells over cover).
+@export var needs_line_of_sight := true
 ## Height of the eyes for line-of-sight checks.
 @export var eye_height := 0.9
 
@@ -67,6 +69,13 @@ var _guard_broken_until := 0.0
 func _ready() -> void:
 	add_to_group("enemy")
 	telegraph.visible = false
+	# A placed enemy's turn becomes its facing. The visual and the telegraph turn
+	# in the body's own space, so the body itself has to stay unrotated.
+	if absf(rotation.y) > 0.001:
+		var yaw := rotation.y
+		rotation.y = 0.0
+		facing = Vector3.FORWARD.rotated(Vector3.UP, yaw)
+		visual.rotation.y = yaw
 	if start_idle and state_machine.has_node("Idle"):
 		# StateMachine enters its current state when this node is ready.
 		state_machine.current = state_machine.get_node("Idle")
@@ -160,16 +169,19 @@ func brake(delta: float, rate: float = -1.0) -> void:
 	velocity.z = horizontal.z
 
 
+## Turn toward `direction` (at turn_speed, or at once). `facing` is where the
+## model actually points, so a slow turner (the brute's shield, a turret's
+## guns) really is slow to come round.
 func face(direction: Vector3, delta: float, instant := false) -> void:
 	direction.y = 0.0
 	if direction.length_squared() < 0.0001:
 		return
-	facing = direction.normalized()
-	var yaw := Player.yaw_of(facing)
+	var yaw := Player.yaw_of(direction.normalized())
 	if instant:
 		visual.rotation.y = yaw
 	else:
 		visual.rotation.y = lerp_angle(visual.rotation.y, yaw, 1.0 - exp(-turn_speed * delta))
+	facing = Vector3.FORWARD.rotated(Vector3.UP, visual.rotation.y)
 
 
 ## Show the ground marker for an attack in `direction`.
@@ -194,6 +206,8 @@ func set_windup(amount: float) -> void:
 		model.jaw_open = amount
 	elif model is Humanoid:
 		model.aiming = amount > 0.0
+	elif model is TurretModel:
+		model.windup = amount
 
 
 ## Called by the Hurtbox before damage: true if the shield stops this hit.

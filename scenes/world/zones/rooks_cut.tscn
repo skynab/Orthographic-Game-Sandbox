@@ -9,19 +9,21 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="e7"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/rusher.tscn" id="e8"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/gunner.tscn" id="e9"]
-[ext_resource type="PackedScene" path="res://scenes/props/tent.tscn" id="e10"]
-[ext_resource type="PackedScene" path="res://scenes/props/barrel.tscn" id="e11"]
-[ext_resource type="PackedScene" path="res://scenes/props/sandbags.tscn" id="e12"]
-[ext_resource type="PackedScene" path="res://scenes/props/lamppost.tscn" id="e13"]
-[ext_resource type="PackedScene" path="res://scenes/props/carwreck.tscn" id="e14"]
-[ext_resource type="PackedScene" path="res://scenes/props/signpost.tscn" id="e15"]
-[ext_resource type="PackedScene" path="res://scenes/props/pebbles.tscn" id="e16"]
-[ext_resource type="PackedScene" path="res://scenes/props/grasstuft.tscn" id="e17"]
-[ext_resource type="Script" path="res://scripts/world/pickup.gd" id="e18"]
-[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="e19"]
-[ext_resource type="PackedScene" path="res://scenes/vehicle/parked_crawler.tscn" id="e20"]
-[ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="e21"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="e22"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/turret.tscn" id="e10"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mortar.tscn" id="e11"]
+[ext_resource type="PackedScene" path="res://scenes/props/tent.tscn" id="e12"]
+[ext_resource type="PackedScene" path="res://scenes/props/barrel.tscn" id="e13"]
+[ext_resource type="PackedScene" path="res://scenes/props/sandbags.tscn" id="e14"]
+[ext_resource type="PackedScene" path="res://scenes/props/lamppost.tscn" id="e15"]
+[ext_resource type="PackedScene" path="res://scenes/props/carwreck.tscn" id="e16"]
+[ext_resource type="PackedScene" path="res://scenes/props/signpost.tscn" id="e17"]
+[ext_resource type="PackedScene" path="res://scenes/props/pebbles.tscn" id="e18"]
+[ext_resource type="PackedScene" path="res://scenes/props/grasstuft.tscn" id="e19"]
+[ext_resource type="Script" path="res://scripts/world/pickup.gd" id="e20"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="e21"]
+[ext_resource type="PackedScene" path="res://scenes/vehicle/parked_crawler.tscn" id="e22"]
+[ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="e23"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="e24"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -264,138 +266,143 @@ position = Vector3(2.5, 0, -14)
 rotation_degrees = Vector3(0, 190, 0)
 start_idle = true
 
-[node name="Gunner2" parent="Enemies" instance=ExtResource("e9")]
+[node name="Turret1" parent="Enemies" instance=ExtResource("e10")]
 position = Vector3(-5, 0, -14.5)
 rotation_degrees = Vector3(0, 170, 0)
 start_idle = true
 
+[node name="Mortar1" parent="Enemies" instance=ExtResource("e11")]
+position = Vector3(6, 0, -15.5)
+rotation_degrees = Vector3(0, 190, 0)
+start_idle = true
+
 [node name="Decor" type="Node3D" parent="."]
 
-[node name="Tent0" parent="Decor" instance=ExtResource("e10")]
+[node name="Tent0" parent="Decor" instance=ExtResource("e12")]
 position = Vector3(-6.5, 0, -6)
 rotation_degrees = Vector3(0, 231, 0)
 
-[node name="Barrel1" parent="Decor" instance=ExtResource("e11")]
+[node name="Barrel1" parent="Decor" instance=ExtResource("e13")]
 position = Vector3(7.5, 0, -7.5)
 rotation_degrees = Vector3(0, 286, 0)
 
-[node name="Barrel2" parent="Decor" instance=ExtResource("e11")]
+[node name="Barrel2" parent="Decor" instance=ExtResource("e13")]
 position = Vector3(-2.5, 0, -15.5)
 rotation_degrees = Vector3(0, 238, 0)
 
-[node name="Sandbags" parent="Decor" instance=ExtResource("e12")]
+[node name="Sandbags" parent="Decor" instance=ExtResource("e14")]
 position = Vector3(-1.5, 0, -12.5)
 
-[node name="Lamp" parent="Decor" instance=ExtResource("e13")]
+[node name="Lamp" parent="Decor" instance=ExtResource("e15")]
 position = Vector3(2.8, 0, -3.4)
 
-[node name="Wreck" parent="Decor" instance=ExtResource("e14")]
+[node name="Wreck" parent="Decor" instance=ExtResource("e16")]
 position = Vector3(-6, 0, 8)
 rotation_degrees = Vector3(0, 35, 0)
 
-[node name="Sign" parent="Decor" instance=ExtResource("e15")]
+[node name="Sign" parent="Decor" instance=ExtResource("e17")]
 position = Vector3(3.6, 0, 3)
 rotation_degrees = Vector3(0, -15, 0)
 
-[node name="Pebbles0" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles0" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(-5.58, 0, 12.16)
 rotation_degrees = Vector3(0, 243, 0)
 
-[node name="Pebbles1" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles1" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(-7.31, 0, -7.86)
 rotation_degrees = Vector3(0, 46, 0)
 
-[node name="Pebbles2" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles2" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(4.3, 0, 6)
 rotation_degrees = Vector3(0, 319, 0)
 
-[node name="Pebbles3" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles3" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(-8.73, 0, 1.14)
 rotation_degrees = Vector3(0, 30, 0)
 
-[node name="Pebbles4" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles4" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(-8.36, 0, 15.18)
 rotation_degrees = Vector3(0, 307, 0)
 
-[node name="Pebbles5" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles5" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(-8.46, 0, -1.44)
 rotation_degrees = Vector3(0, 225, 0)
 
-[node name="Pebbles6" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles6" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(-4.79, 0, -8.23)
 rotation_degrees = Vector3(0, 2, 0)
 
-[node name="Pebbles7" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles7" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(-3.99, 0, 19.91)
 rotation_degrees = Vector3(0, 42, 0)
 
-[node name="Pebbles8" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles8" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(3.74, 0, -7.39)
 rotation_degrees = Vector3(0, 117, 0)
 
-[node name="Pebbles9" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles9" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(-7.06, 0, -8.36)
 rotation_degrees = Vector3(0, 34, 0)
 
-[node name="Pebbles10" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles10" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(8.24, 0, 13.89)
 rotation_degrees = Vector3(0, 0, 0)
 
-[node name="Pebbles11" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles11" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(-5.16, 0, 17.08)
 rotation_degrees = Vector3(0, 26, 0)
 
-[node name="Pebbles12" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles12" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(-4.14, 0, -16.51)
 rotation_degrees = Vector3(0, 170, 0)
 
-[node name="Pebbles13" parent="Decor" instance=ExtResource("e16")]
+[node name="Pebbles13" parent="Decor" instance=ExtResource("e18")]
 position = Vector3(-8.73, 0, -3.6)
 rotation_degrees = Vector3(0, 60, 0)
 
-[node name="Grass0" parent="Decor" instance=ExtResource("e17")]
+[node name="Grass0" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(-6.58, 0, 8.28)
 rotation_degrees = Vector3(0, 5, 0)
 
-[node name="Grass1" parent="Decor" instance=ExtResource("e17")]
+[node name="Grass1" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(-7.92, 0, 11.88)
 rotation_degrees = Vector3(0, 90, 0)
 
-[node name="Grass2" parent="Decor" instance=ExtResource("e17")]
+[node name="Grass2" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(8.82, 0, -19.98)
 rotation_degrees = Vector3(0, 303, 0)
 
-[node name="Grass3" parent="Decor" instance=ExtResource("e17")]
+[node name="Grass3" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(-3.53, 0, 15.39)
 rotation_degrees = Vector3(0, 107, 0)
 
-[node name="Grass4" parent="Decor" instance=ExtResource("e17")]
+[node name="Grass4" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(-5.63, 0, 19.83)
 rotation_degrees = Vector3(0, 308, 0)
 
-[node name="Grass5" parent="Decor" instance=ExtResource("e17")]
+[node name="Grass5" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(8.81, 0, -11.47)
 rotation_degrees = Vector3(0, 132, 0)
 
-[node name="Grass6" parent="Decor" instance=ExtResource("e17")]
+[node name="Grass6" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(-8.83, 0, 4.41)
 rotation_degrees = Vector3(0, 151, 0)
 
-[node name="Grass7" parent="Decor" instance=ExtResource("e17")]
+[node name="Grass7" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(-5.24, 0, 5.46)
 rotation_degrees = Vector3(0, 7, 0)
 
-[node name="Grass8" parent="Decor" instance=ExtResource("e17")]
+[node name="Grass8" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(-6.23, 0, 16.34)
 rotation_degrees = Vector3(0, 312, 0)
 
-[node name="Grass9" parent="Decor" instance=ExtResource("e17")]
+[node name="Grass9" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(-4.51, 0, -12.41)
 rotation_degrees = Vector3(0, 322, 0)
 
 [node name="Cache" type="Node3D" parent="."]
 position = Vector3(-7.5, 0, 17)
-script = ExtResource("e18")
+script = ExtResource("e20")
 id = "cut_cache"
 reward = 0
 amount = 12
@@ -410,22 +417,22 @@ position = Vector3(0, 0.74, 0)
 mesh = SubResource("BoxMesh_14")
 
 [node name="Interactable" type="Area3D" parent="Cache"]
-script = ExtResource("e19")
+script = ExtResource("e21")
 prompt_height = 1.6
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Cache/Interactable"]
 position = Vector3(0, 0.5, 0)
 shape = SubResource("SphereShape3D_15")
 
-[node name="ParkedCrawler" parent="." instance=ExtResource("e20")]
+[node name="ParkedCrawler" parent="." instance=ExtResource("e22")]
 position = Vector3(4, 0, 18)
 rotation_degrees = Vector3(0, 180, 0)
 overworld_spawn = "the_cut"
 
 [node name="Arrival" type="Marker3D" parent="."]
 position = Vector3(0, 0, 14)
-script = ExtResource("e21")
+script = ExtResource("e23")
 id = "arrival"
 
-[node name="Player" parent="." instance=ExtResource("e22")]
+[node name="Player" parent="." instance=ExtResource("e24")]
 position = Vector3(0, 0, 14)

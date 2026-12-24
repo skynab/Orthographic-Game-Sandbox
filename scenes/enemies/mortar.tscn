@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/art/humanoid.gd" id="e2"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="e3"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="e4"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="e5"]
+[ext_resource type="Script" path="res://scripts/components/state_machine.gd" id="e6"]
+[ext_resource type="Script" path="res://scripts/enemies/states/spawn.gd" id="e7"]
+[ext_resource type="Script" path="res://scripts/enemies/states/idle.gd" id="e8"]
+[ext_resource type="Script" path="res://scripts/enemies/states/chase.gd" id="e9"]
+[ext_resource type="Script" path="res://scripts/enemies/states/telegraph.gd" id="e10"]
+[ext_resource type="Script" path="res://scripts/enemies/states/mortar_fire.gd" id="e11"]
+[ext_resource type="Script" path="res://scripts/enemies/states/recover.gd" id="e12"]
+[ext_resource type="Script" path="res://scripts/enemies/states/stagger.gd" id="e13"]
+[ext_resource type="Script" path="res://scripts/enemies/states/dead.gd" id="e14"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+radius = 0.4
+height = 1.5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2"]
+render_priority = 0
+shader = ExtResource("e3")
+shader_parameter/albedo = Color(0.28, 0.3, 0.26, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+material = SubResource("ShaderMaterial_2")
+top_radius = 0.1
+bottom_radius = 0.13
+height = 0.9
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = SubResource("ShaderMaterial_2")
+size = Vector3(0.5, 0.06, 0.5)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_5"]
+radius = 0.5
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6"]
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7"]
+material = SubResource("StandardMaterial3D_6")
+size = Vector3(1, 0.02, 1)
+
+[node name="Mortar" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("e1")
+move_speed = 2.6
+acceleration = 20.0
+turn_speed = 6.0
+attack_range = 15.0
+retreat_range = 6.0
+eye_height = 1.0
+knockback_scale = 1.1
+needs_line_of_sight = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("CapsuleShape3D_1")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" type="Node3D" parent="Visual"]
+script = ExtResource("e2")
+coat_color = Color(0.42, 0.46, 0.3, 1)
+pants_color = Color(0.28, 0.28, 0.22, 1)
+skin_color = Color(0.56, 0.44, 0.38, 1)
+accent_color = Color(1, 0.5, 0.2, 1)
+hat = 1
+hat_color = Color(0.32, 0.34, 0.24, 1)
+backpack = true
+
+[node name="Muzzle" type="Marker3D" parent="Visual"]
+position = Vector3(0.5, 0.8, -0.6)
+
+[node name="Tube" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 0.574, -0.819, 0, 0.819, 0.574, 0.5, 0.42, -0.35)
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Plate" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.5, 0.03, -0.12)
+mesh = SubResource("BoxMesh_4")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("e4")
+max_health = 3
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("e5")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_5")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.6
+radius = 0.4
+
+[node name="Telegraph" type="Node3D" parent="."]
+position = Vector3(0, 0.03, 0)
+
+[node name="Strip" type="MeshInstance3D" parent="Telegraph"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("e6")
+initial_state = NodePath("Spawn")
+
+[node name="Spawn" type="Node" parent="StateMachine"]
+script = ExtResource("e7")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("e8")
+notice_range = 12.0
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("e9")
+
+[node name="Telegraph" type="Node" parent="StateMachine"]
+script = ExtResource("e10")
+duration = 0.7
+track_fraction = 0.8
+marker_length = 0.6
+marker_width = 0.6
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("e11")
+
+[node name="Recover" type="Node" parent="StateMachine"]
+script = ExtResource("e12")
+duration = 1.6
+
+[node name="Stagger" type="Node" parent="StateMachine"]
+script = ExtResource("e13")
+duration = 0.3
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("e14")

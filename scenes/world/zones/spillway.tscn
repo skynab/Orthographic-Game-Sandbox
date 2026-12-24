@@ -15,16 +15,18 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="e13"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/swarmer.tscn" id="e14"]
 [ext_resource type="Script" path="res://scripts/world/wave_director.gd" id="e15"]
-[ext_resource type="Script" path="res://scripts/world/pickup.gd" id="e16"]
-[ext_resource type="PackedScene" path="res://scenes/props/lamppost.tscn" id="e17"]
-[ext_resource type="PackedScene" path="res://scenes/props/tent.tscn" id="e18"]
-[ext_resource type="PackedScene" path="res://scenes/props/barrelblue.tscn" id="e19"]
-[ext_resource type="PackedScene" path="res://scenes/props/pipes.tscn" id="e20"]
-[ext_resource type="PackedScene" path="res://scenes/props/signpost.tscn" id="e21"]
-[ext_resource type="PackedScene" path="res://scenes/props/pebbles.tscn" id="e22"]
-[ext_resource type="PackedScene" path="res://scenes/vehicle/parked_crawler.tscn" id="e23"]
-[ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="e24"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="e25"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/turret.tscn" id="e16"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mortar.tscn" id="e17"]
+[ext_resource type="Script" path="res://scripts/world/pickup.gd" id="e18"]
+[ext_resource type="PackedScene" path="res://scenes/props/lamppost.tscn" id="e19"]
+[ext_resource type="PackedScene" path="res://scenes/props/tent.tscn" id="e20"]
+[ext_resource type="PackedScene" path="res://scenes/props/barrelblue.tscn" id="e21"]
+[ext_resource type="PackedScene" path="res://scenes/props/pipes.tscn" id="e22"]
+[ext_resource type="PackedScene" path="res://scenes/props/signpost.tscn" id="e23"]
+[ext_resource type="PackedScene" path="res://scenes/props/pebbles.tscn" id="e24"]
+[ext_resource type="PackedScene" path="res://scenes/vehicle/parked_crawler.tscn" id="e25"]
+[ext_resource type="Script" path="res://scripts/world/spawn_point.gd" id="e26"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="e27"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -457,6 +459,9 @@ rusher_scene = ExtResource("e11")
 gunner_scene = ExtResource("e12")
 brute_scene = ExtResource("e13")
 swarmer_scene = ExtResource("e14")
+turret_scene = ExtResource("e16")
+mortar_scene = ExtResource("e17")
+heavy = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 1)])
 waves = Array[Vector2i]([Vector2i(3, 2), Vector2i(3, 3)])
 extras = Array[Vector2i]([Vector2i(1, 1), Vector2i(1, 1)])
 autostart = false
@@ -468,7 +473,7 @@ spawn_points = NodePath("../GuardSpawns")
 
 [node name="Cache" type="Node3D" parent="."]
 position = Vector3(15, 0, 14)
-script = ExtResource("e16")
+script = ExtResource("e18")
 id = "dam_cache"
 reward = 0
 amount = 20
@@ -492,7 +497,7 @@ shape = SubResource("SphereShape3D_23")
 
 [node name="Medkit" type="Node3D" parent="."]
 position = Vector3(-16, 0, -5)
-script = ExtResource("e16")
+script = ExtResource("e18")
 id = "dam_medkit"
 reward = 1
 amount = 1
@@ -516,106 +521,106 @@ shape = SubResource("SphereShape3D_27")
 
 [node name="Decor" type="Node3D" parent="."]
 
-[node name="Lamp0" parent="Decor" instance=ExtResource("e17")]
+[node name="Lamp0" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(-6, 0, -8)
 
-[node name="Lamp1" parent="Decor" instance=ExtResource("e17")]
+[node name="Lamp1" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(7, 0, -8)
 
-[node name="Lamp2" parent="Decor" instance=ExtResource("e17")]
+[node name="Lamp2" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(-15, 0, 12)
 
-[node name="Lamp3" parent="Decor" instance=ExtResource("e17")]
+[node name="Lamp3" parent="Decor" instance=ExtResource("e19")]
 position = Vector3(15, 0, -1)
 
-[node name="Tent" parent="Decor" instance=ExtResource("e18")]
+[node name="Tent" parent="Decor" instance=ExtResource("e20")]
 position = Vector3(14, 0, 4)
 rotation_degrees = Vector3(0, 200, 0)
 
-[node name="Barrels" parent="Decor" instance=ExtResource("e19")]
+[node name="Barrels" parent="Decor" instance=ExtResource("e21")]
 position = Vector3(-15, 0, -1)
 
-[node name="Pipes" parent="Decor" instance=ExtResource("e20")]
+[node name="Pipes" parent="Decor" instance=ExtResource("e22")]
 position = Vector3(-17, 0, -10)
 rotation_degrees = Vector3(0, 90, 0)
 
-[node name="Sign" parent="Decor" instance=ExtResource("e21")]
+[node name="Sign" parent="Decor" instance=ExtResource("e23")]
 position = Vector3(-3, 0, 20)
 rotation_degrees = Vector3(0, 10, 0)
 
-[node name="Pebbles0" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles0" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(-7.34, 0, -3.38)
 rotation_degrees = Vector3(0, 183, 0)
 
-[node name="Pebbles1" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles1" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(-2.99, 0, 0.35)
 rotation_degrees = Vector3(0, 220, 0)
 
-[node name="Pebbles2" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles2" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(10.76, 0, 2.5)
 rotation_degrees = Vector3(0, 336, 0)
 
-[node name="Pebbles3" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles3" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(8.94, 0, 1.83)
 rotation_degrees = Vector3(0, 188, 0)
 
-[node name="Pebbles4" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles4" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(18.04, 0, 2.04)
 rotation_degrees = Vector3(0, 242, 0)
 
-[node name="Pebbles5" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles5" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(11.08, 0, 4.92)
 rotation_degrees = Vector3(0, 83, 0)
 
-[node name="Pebbles6" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles6" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(-6.71, 0, 8.84)
 rotation_degrees = Vector3(0, 100, 0)
 
-[node name="Pebbles7" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles7" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(-2.81, 0, 1.9)
 rotation_degrees = Vector3(0, 293, 0)
 
-[node name="Pebbles8" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles8" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(-14.86, 0, 11.2)
 rotation_degrees = Vector3(0, 277, 0)
 
-[node name="Pebbles9" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles9" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(-7.42, 0, 7.77)
 rotation_degrees = Vector3(0, 281, 0)
 
-[node name="Pebbles10" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles10" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(11.21, 0, -0.2)
 rotation_degrees = Vector3(0, 168, 0)
 
-[node name="Pebbles11" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles11" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(1.73, 0, 11.72)
 rotation_degrees = Vector3(0, 303, 0)
 
-[node name="Pebbles12" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles12" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(-15.19, 0, -3.28)
 rotation_degrees = Vector3(0, 230, 0)
 
-[node name="Pebbles13" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles13" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(11.76, 0, 5.24)
 rotation_degrees = Vector3(0, 113, 0)
 
-[node name="Pebbles14" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles14" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(11.59, 0, 12.57)
 rotation_degrees = Vector3(0, 275, 0)
 
-[node name="Pebbles15" parent="Decor" instance=ExtResource("e22")]
+[node name="Pebbles15" parent="Decor" instance=ExtResource("e24")]
 position = Vector3(16.9, 0, -1.54)
 rotation_degrees = Vector3(0, 47, 0)
 
-[node name="ParkedCrawler" parent="." instance=ExtResource("e23")]
+[node name="ParkedCrawler" parent="." instance=ExtResource("e25")]
 position = Vector3(8, 0, 20)
 rotation_degrees = Vector3(0, 90, 0)
 overworld_spawn = "spillway"
 
 [node name="Arrival" type="Marker3D" parent="."]
 position = Vector3(0, 0, 18)
-script = ExtResource("e24")
+script = ExtResource("e26")
 id = "arrival"
 
-[node name="Player" parent="." instance=ExtResource("e25")]
+[node name="Player" parent="." instance=ExtResource("e27")]
 position = Vector3(0, 0, 18)
