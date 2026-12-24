@@ -561,6 +561,14 @@ Known gaps:
   - A fix came with it: ground telegraphs sat under thicker floor decals and were
     hidden on the Spillway's crest and in the basin.
 
+- **A full playthrough test** (`tests/playthrough.tscn`, 29 checks): new game to
+  an ending through the game's own conversations, stops, puzzle and fights. It
+  ends with `PLAYTHROUGH OK` or a failure count, and is the check to run after
+  any change.
+- **Fast travel** (16 checks): Pause > Travel from the Crawler.
+  - It goes to any stop you've visited on the current map.
+  - It costs the drive's fuel, so upgrades help, and skips road events.
+
 Still to do: a check on a real Steam Deck.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,

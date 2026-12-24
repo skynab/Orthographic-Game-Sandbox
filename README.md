@@ -83,6 +83,9 @@ first time you need them.
      (ram through, or get out and fight), a stranded trader, and dust storms.
    - **The wreck:** a wrecked green truck by the road is worth stopping for.
    - **Getting out:** drive up slowly to a stop and press E.
+   - **Fast travel:** from the Crawler, open the pause menu and pick **Travel** to
+     drive straight to any stop you've visited on this map. It costs the fuel the
+     drive would, and nothing happens on the way.
    - **Old Test Track:** still there if you want the movement course.
 9. **Saving.** The game saves on its own whenever you arrive somewhere and when you
    close the window, and you can save from the pause menu. Continue puts you back
@@ -113,7 +116,7 @@ in `user://audio_cache`.
 | Get out at a stop / investigate | E (when slow) | B |
 | Next level (debug) | F2 | |
 | Debug readout | F3 | |
-| Pause menu (status, items, journal, crew, options, save/load) | Esc | Start |
+| Pause menu (status, items, journal, crew, fast travel, options, save/load) | Esc | Start |
 | Toggle pixel snap (debug) | F1 | |
 
 **How the fight works:**
