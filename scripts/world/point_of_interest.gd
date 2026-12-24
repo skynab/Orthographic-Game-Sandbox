@@ -16,6 +16,8 @@ extends Node3D
 @export var exit_spawn := ""
 
 @onready var interactable: Interactable = $Interactable
+## A lamp that comes on at night (DayCycle), so stops can be found in the dark.
+var lamp: OmniLight3D
 
 
 func _ready() -> void:
@@ -24,6 +26,25 @@ func _ready() -> void:
 	EventBus.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: _update_presence())
 	_update_presence()
 	_visit_if_here.call_deferred()
+	lamp = OmniLight3D.new()
+	lamp.name = "NightLamp"
+	lamp.position = Vector3(0, 3.0, 0)
+	lamp.light_color = Color(1.0, 0.78, 0.45)
+	lamp.omni_range = 9.0
+	lamp.omni_attenuation = 0.0  # no 1/d falloff, or the toon bands never light
+	lamp.shadow_enabled = false
+	add_child(lamp)
+	_update_lamp()
+
+
+func _process(_delta: float) -> void:
+	_update_lamp()
+
+
+func _update_lamp() -> void:
+	var dark := DayCycle.darkness()
+	lamp.visible = visible and dark > 0.05
+	lamp.light_energy = 1.6 * dark
 
 
 ## Stopped here (or set off from here) at least once: fast travel offers it.

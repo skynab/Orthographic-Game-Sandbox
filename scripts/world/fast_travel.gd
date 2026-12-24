@@ -50,6 +50,7 @@ static func go(destination: Dictionary) -> bool:
 	if GameState.crawler_fuel < float(destination.fuel):
 		return false
 	GameState.crawler_fuel -= float(destination.fuel)
+	DayCycle.advance(float(destination.distance) * ROAD_FACTOR)
 	EventBus.toast.emit("Drove to %s (-%d fuel)" % [destination.name, ceili(float(destination.fuel))])
 	SceneLoader.travel(SceneLoader.current_level.scene_file_path, String(destination.spawn))
 	return true

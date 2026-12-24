@@ -266,6 +266,9 @@ func _animate(delta: float) -> void:
 	# Wind-up tell: the lamp flickers and the buggy leans toward the Crawler.
 	if mode == Mode.WIND_UP:
 		_set_lamp(fmod(_timer, 0.16) < 0.08)
+	elif DayCycle.darkness() > 0.05 and _lamp:
+		# At night the lamp glows dimly, so raiders can be seen coming.
+		_lamp.set_instance_shader_parameter(&"tint", Color(LAMP_LIT, 0.5 * DayCycle.darkness()))
 	var lean := -0.12 * side if mode == Mode.WIND_UP or mode == Mode.SWERVE else 0.0
 	_visual.rotation.z = lerpf(_visual.rotation.z, lean, 1.0 - exp(-8.0 * delta))
 

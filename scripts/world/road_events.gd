@@ -5,10 +5,14 @@ extends Node
 ## it as a conversation with the Crawler stopped:
 ## - the hitchhiker (Sable) comes first, until she's picked up
 ## - then a random pick of: an ambush (ram through, or get out and fight),
-##   a stranded trader, or a dust storm (fog and heavier fuel use for a while)
+##   a stranded trader, or a dust storm (fog and heavier fuel use for a while);
+##   at night, ambushes come more often
 ## An ambush fight travels to the ambush zone and returns here afterwards. With
 ## the roof gun fitted, an ambush can be a road chase instead (RoadChase); no
 ## other event rolls while one runs.
+
+## A dust storm's fog (DayCycle darkens it at night).
+const STORM_FOG := Color(0.78, 0.66, 0.5)
 
 @export_file("*.dlg") var dialogue_file := "res://data/dialogue/road.dlg"
 @export var interval := Vector2(260.0, 420.0)
@@ -91,6 +95,8 @@ func _pick() -> String:
 	if not GameState.in_crew(&"sable") and not GameState.is_flag_set(&"sable_gone"):
 		return "hitchhiker"
 	var pool := ["ambush", "ambush", "trader", "storm"]
+	if DayCycle.is_night():
+		pool.append("ambush")  # raiders like the dark
 	if GameState.has_perk(ambush_perk):
 		pool = ["trader", "storm", "trader"]
 	return pool[_rng.randi() % pool.size()]
@@ -115,6 +121,6 @@ func _set_fog(density: float) -> void:
 		return
 	var env := environment.environment
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.78, 0.66, 0.5)
+	env.fog_light_color = STORM_FOG.lerp(DayCycle.NIGHT_FOG, DayCycle.darkness())
 	var tween := create_tween()
 	tween.tween_property(env, "fog_density", density, 3.0)

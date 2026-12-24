@@ -118,6 +118,15 @@ Hollis: Hollis. Fuel merchant, currently a walking one. Buy a can? Twelve scrap 
 	do add_affinity("hollis", 2)
 - Drive on.
 
+# Day and night (DayCycle)
+~ dusk
+if in_crew("sable")
+	Sable: Sun's going. Raiders come out at night. So do I, usually.
+elif in_crew("juno")
+	Juno: Lights on! I rewired them. They might work. They'll work!
+else
+	Dispatch: Sun's going down, courier. Lights on, and watch the roadsides. Raiders like the dark.
+
 # Road chase barks (ambient, while you drive and shoot)
 ~ chase_start
 if in_crew("juno")

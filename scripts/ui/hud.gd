@@ -103,6 +103,11 @@ func _draw_objective(at: Vector2) -> void:
 		draw_string(_font, pos, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 1, 1, 0.85))
 
 
+## The road clock beside the gauges: "Day 2  21:40  Night".
+func clock_text() -> String:
+	return "Day %d  %s  %s" % [GameState.day, DayCycle.clock_text(), DayCycle.phase_name()]
+
+
 func _objective_lines() -> int:
 	var step := current_objective()
 	return 0 if step.is_empty() else mini(_wrap(step, 210.0, 9).size(), 3)
@@ -203,6 +208,7 @@ func _draw_crawler(crawler: Crawler) -> void:
 	var ground: String = Terrain.get_params(crawler.terrain).name
 	draw_string(_font, Vector2(8, 42), "%d km/h  %s" % [roundi(crawler.speed() * 3.6), ground],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 1, 1, 0.85))
+	draw_string(_font, Vector2(132, 18), clock_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 1, 1, 0.75))
 	if GameState.crawler_fuel <= 0.0:
 		_draw_centered("OUT OF FUEL", 60.0, 12, HEALTH_COLOR if blink else FUEL_COLOR)
 	elif GameState.crawler_hull <= 0.0:

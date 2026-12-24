@@ -3,7 +3,7 @@ extends Node3D
 ## zooms out here (camera_pixels_per_unit). The Depot radios a warning the
 ## first time fuel runs low after each fill-up, and crew members chat now and
 ## then while you drive (sections named "crew_<id>_<n>" in the road dialogue,
-## each played once).
+## each played once). Day turns to night as you drive (DayCycle).
 
 ## Read by AudioManager on level load.
 @export var music_track := &"road"
@@ -22,6 +22,10 @@ extends Node3D
 
 var _warned_low_fuel := false
 var _driven := 0.0
+
+
+func _ready() -> void:
+	add_child(DayCycle.new())
 
 
 func _physics_process(delta: float) -> void:

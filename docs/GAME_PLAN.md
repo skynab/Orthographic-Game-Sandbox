@@ -658,6 +658,21 @@ Known gaps:
   - Options > Rumble: Off / Low / Full, separate from screen shake. It only runs
     while you're playing on a gamepad, and stops when you pause or quit.
 
+- **Day and night on the road** (24 checks, `tests/day_night.tscn`), the
+  "headlights (night driving)" from the vehicle plan, built in rather than an
+  upgrade:
+  - A road clock (day and hour, saved) that moves only as you drive: 450 m an
+    hour, so a day is about eight minutes at the wheel. Fast travel moves it on
+    by the distance.
+  - Each road map's own lighting blends to a warm dusk (18:30 to 20:30), a blue
+    moonlit night, and back through dawn (04:30 to 06:30). Hubs and zones keep
+    their daytime light, so fights stay readable.
+  - The Crawler has two headlights, stops light lamps, and raiders' lamps glow.
+    The toon shader only bands light that hits square and strong enough, so the
+    lights have no 1/d falloff and the headlights point steeply down.
+  - At night the ambush odds go up (raiders like the dark). Dispatch (or the
+    crew) calls dusk once an evening. The HUD and Status page show the time.
+
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,

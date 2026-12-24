@@ -72,6 +72,8 @@ var _impact_cooldown := 0.0
 var _interact_block_until := 0.0
 var _dust_timer := 0.0
 var _rumble_timer := 0.0
+var _headlights: Array[SpotLight3D] = []
+var _lamps: Array[MeshInstance3D] = []
 var _reach_shape := SphereShape3D.new()
 var _stopped_time := 0.0
 var _repair_announced := false
@@ -90,6 +92,7 @@ func _ready() -> void:
 	roof_gun.position = Vector3(0, 2.2, -0.8)
 	_body.add_child(roof_gun)
 	_body.add_child(FreightCrates.new())
+	_build_headlights()
 	_engine = AudioStreamPlayer.new()
 	_engine.stream = AudioManager.engine_stream
 	_engine.volume_db = -18.0
@@ -335,6 +338,7 @@ func _animate(ground: Dictionary, delta: float) -> void:
 		_rumble_timer = 0.12
 		GameFeel.rumble(0.18 * clampf(absf(forward_speed) / max_speed, 0.3, 1.0), 0.14)
 
+	_update_headlights()
 	var dust: Color = ground.dust
 	_dust_timer -= delta
 	if dust.a > 0.0 and absf(forward_speed) > 5.0 and _dust_timer <= 0.0:
@@ -342,12 +346,50 @@ func _animate(ground: Dictionary, delta: float) -> void:
 		_spawn_dust(dust)
 
 
+## Two headlights by the lamps, lit by how dark it is (DayCycle).
+func _build_headlights() -> void:
+	for lamp_name in ["LampL", "LampR"]:
+		var lamp := _body.get_node_or_null(lamp_name) as MeshInstance3D
+		if lamp == null:
+			continue
+		_lamps.append(lamp)
+		var light := SpotLight3D.new()
+		light.name = "Headlight" + lamp_name.substr(4)
+		# High and angled down: the toon shader only bands light that hits the
+		# ground fairly square, so a low, flat beam would never show.
+		light.position = Vector3(lamp.position.x * 0.8, 2.4, lamp.position.z + 0.2)
+		light.rotation_degrees = Vector3(-38, 0, 0)
+		light.light_color = Color(1.0, 0.9, 0.68)
+		light.spot_range = 16.0
+		light.spot_angle = 30.0
+		light.spot_attenuation = 0.0  # no 1/d falloff, just the range edge
+		light.spot_angle_attenuation = 0.5
+		light.shadow_enabled = false
+		light.visible = false
+		_body.add_child(light)
+		_headlights.append(light)
+	_update_headlights()
+
+
+func headlights_on() -> bool:
+	return not _headlights.is_empty() and _headlights[0].visible
+
+
+func _update_headlights() -> void:
+	var dark := DayCycle.darkness()
+	for light in _headlights:
+		light.visible = dark > 0.05
+		light.light_energy = 2.6 * dark
+	for lamp in _lamps:
+		lamp.set_instance_shader_parameter(&"tint", Color(1.0, 0.92, 0.65, dark * 0.9))
+
+
 func _spawn_dust(color: Color) -> void:
 	var level := get_parent()
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = color
+	material.albedo_color = Color(color.darkened(0.6 * DayCycle.darkness()), color.a)  # unshaded, so dim it at night
 	var puff := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3.ONE * randf_range(0.5, 0.9)

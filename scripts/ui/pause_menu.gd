@@ -211,7 +211,7 @@ func _status_page() -> String:
 			line += " (fragile, %d%%)" % roundi(float(crate.condition) * 100.0)
 		lines.append(line)
 	lines.append("")
-	lines.append("Played %d min" % roundi(GameState.play_time / 60.0))
+	lines.append("Day %d, %s (%s)    Played %d min" % [GameState.day, DayCycle.clock_text(), DayCycle.phase_name().to_lower(), roundi(GameState.play_time / 60.0)])
 	return "\n".join(lines)
 
 

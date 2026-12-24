@@ -27,6 +27,9 @@ var upgrades: Dictionary = {}
 var cargo: Array[Dictionary] = []
 ## Hub id (String) -> its board's open contracts.
 var freight_offers: Dictionary = {}
+## The road clock (DayCycle): hours since midnight, and which day it is.
+var clock_hours := 8.0
+var day := 1
 var crawler_fuel := CRAWLER_BASE_FUEL
 var crawler_hull := CRAWLER_BASE_HULL
 var crawler_max_fuel: float:
@@ -325,6 +328,8 @@ func reset() -> void:
 	upgrades.clear()
 	cargo.clear()
 	freight_offers.clear()
+	clock_hours = 8.0
+	day = 1
 	scrap = 0
 	crawler_fuel = CRAWLER_BASE_FUEL
 	crawler_hull = CRAWLER_BASE_HULL
@@ -343,6 +348,7 @@ func to_dict() -> Dictionary:
 		"quests": quests.duplicate(true),
 		"crew": Array(crew).map(func(id: StringName) -> String: return String(id)),
 		"upgrades": upgrades.duplicate(true),
+		"clock": {"hours": clock_hours, "day": day},
 		"freight": {"cargo": cargo.duplicate(true), "offers": freight_offers.duplicate(true)},
 		"crawler": {"fuel": crawler_fuel, "hull": crawler_hull},
 		"player": {"health": player_health, "medkits": player_medkits, "ammo": player_ammo},
@@ -362,6 +368,9 @@ func from_dict(data: Dictionary) -> void:
 	upgrades = _int_dict(data.get("upgrades", {}))
 	for id in data.get("crew", []):
 		crew.append(StringName(id))
+	var clock: Dictionary = data.get("clock", {})
+	clock_hours = fposmod(float(clock.get("hours", 8.0)), 24.0)
+	day = maxi(int(clock.get("day", 1)), 1)
 	var freight: Dictionary = data.get("freight", {})
 	for crate: Dictionary in freight.get("cargo", []):
 		cargo.append(crate)
