@@ -63,6 +63,8 @@ var throttle := 0.0
 var steer := 0.0
 var camera_look_ahead := Vector3.ZERO
 var focused_interactable: Interactable
+## The roof gun (shown once the upgrade is fitted; manned in a road chase).
+var roof_gun: RoofGun
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _time := 0.0
@@ -82,6 +84,10 @@ func _ready() -> void:
 	add_to_group("interactor")
 	heading = rotation.y
 	ToonMaterials.add_keep_warm(self)
+	roof_gun = RoofGun.new()
+	roof_gun.name = "RoofGun"
+	roof_gun.position = Vector3(0, 2.2, -0.8)
+	_body.add_child(roof_gun)
 	_engine = AudioStreamPlayer.new()
 	_engine.stream = AudioManager.engine_stream
 	_engine.volume_db = -18.0
@@ -258,7 +264,9 @@ func _use_reserve() -> void:
 
 
 func _field_repair(delta: float) -> void:
-	if not GameState.in_crew(&"juno") or speed() > 0.3:
+	var events := get_tree().get_first_node_in_group("road_events") as RoadEvents
+	var under_fire := events != null and events.chase_active()  # no patching with raiders ramming
+	if not GameState.in_crew(&"juno") or speed() > 0.3 or under_fire:
 		_stopped_time = 0.0
 		_repair_announced = false
 		return

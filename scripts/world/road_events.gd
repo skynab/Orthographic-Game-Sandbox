@@ -6,7 +6,9 @@ extends Node
 ## - the hitchhiker (Sable) comes first, until she's picked up
 ## - then a random pick of: an ambush (ram through, or get out and fight),
 ##   a stranded trader, or a dust storm (fog and heavier fuel use for a while)
-## An ambush fight travels to the ambush zone and returns here afterwards.
+## An ambush fight travels to the ambush zone and returns here afterwards. With
+## the roof gun fitted, an ambush can be a road chase instead (RoadChase); no
+## other event rolls while one runs.
 
 @export_file("*.dlg") var dialogue_file := "res://data/dialogue/road.dlg"
 @export var interval := Vector2(260.0, 420.0)
@@ -15,10 +17,14 @@ extends Node
 @export var environment: WorldEnvironment
 ## The perk that ends ambushes on this map (the Dustway: Rook's Cut cleared).
 @export var ambush_perk := &"open_road"
+## Raider buggies in a road chase.
+@export var chase_raiders := 3
 
 ## Metres left until the next event.
 var distance_left := 0.0
 var storm_left := 0.0
+## The road chase under way, if any.
+var chase: RoadChase
 
 var _rng := RandomNumberGenerator.new()
 
@@ -41,7 +47,7 @@ func _physics_process(delta: float) -> void:
 		storm_left -= delta
 		if storm_left <= 0.0:
 			_set_fog(0.0)
-	if Dialogue.is_active or SceneLoader.is_traveling or crawler.speed() < 6.0:
+	if Dialogue.is_active or SceneLoader.is_traveling or crawler.speed() < 6.0 or chase_active():
 		return
 	distance_left -= crawler.speed() * delta
 	if distance_left <= 0.0:
@@ -60,6 +66,22 @@ func trigger(event: String) -> void:
 	Dialogue.start(dialogue_file, "event_" + event, crawler)
 
 
+## Start a road chase behind the Crawler now.
+func start_chase() -> RoadChase:
+	var crawler := get_tree().get_first_node_in_group("crawler") as Crawler
+	if crawler == null or chase_active():
+		return chase
+	chase = RoadChase.new()
+	chase.raider_count = chase_raiders
+	add_child(chase)
+	chase.start(crawler)
+	return chase
+
+
+func chase_active() -> bool:
+	return chase != null and is_instance_valid(chase) and chase.is_running()
+
+
 ## While a storm blows, the Crawler burns this much more fuel.
 func fuel_multiplier() -> float:
 	return 1.5 if storm_left > 0.0 else 1.0
@@ -75,6 +97,10 @@ func _pick() -> String:
 
 
 func _on_dialog_ended(_id: StringName) -> void:
+	if GameState.is_flag_set(&"chase_pending"):
+		GameState.set_flag(&"chase_pending", false)
+		start_chase()
+		return
 	if GameState.is_flag_set(&"ambush_pending"):
 		GameState.set_flag(&"ambush_pending", false)
 		var crawler := get_tree().get_first_node_in_group("crawler") as Crawler

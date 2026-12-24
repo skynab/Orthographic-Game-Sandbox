@@ -10,6 +10,8 @@ signal closed
 const STEPS := 10
 
 var _menu: MenuList
+## Holds the menu; scrolls to keep the selected row in view if a page is long.
+var _scroll: ScrollContainer
 var _title: Label
 var _help: Label
 var _page := &"main"
@@ -193,6 +195,12 @@ func _shake_index() -> int:
 	return best
 
 
+func _follow_selection(index: int) -> void:
+	var button := _menu.button_at(index)
+	if button:
+		_scroll.ensure_control_visible.call_deferred(button)
+
+
 func _build() -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(0.03, 0.02, 0.05, 0.9)
@@ -201,12 +209,19 @@ func _build() -> void:
 	_title = DialogStyle.label(16, DialogStyle.HIGHLIGHT)
 	_title.position = Vector2(40, 22)
 	add_child(_title)
+	_scroll = ScrollContainer.new()
+	_scroll.position = Vector2(36, 48)
+	_scroll.size = Vector2(470, 284)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	add_child(_scroll)
 	_menu = MenuList.new()
 	_menu.font_size = 10
-	_menu.position = Vector2(36, 50)
-	_menu.custom_minimum_size = Vector2(420, 0)
+	_menu.row_padding = 1
+	_menu.custom_minimum_size = Vector2(460, 0)
 	_menu.chosen.connect(_on_chosen)
-	add_child(_menu)
+	_menu.selection_changed.connect(_follow_selection)
+	_scroll.add_child(_menu)
 	_help = DialogStyle.label(9, DialogStyle.DIM_TEXT)
 	_help.position = Vector2(40, 336)
 	add_child(_help)

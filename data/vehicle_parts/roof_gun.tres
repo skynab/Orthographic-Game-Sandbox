@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"roof_gun"
+display_name = "Roof gun"
+description = "A bolt gun on the cab roof. Ambushes can become road chases: drive, shoot the raiders off, take their stash. Level 2 fires faster."
+costs = PackedInt32Array(60, 90)
+stats = {&"gun": 1.0}
+branch = "arms"
+tier = 0
+fitted_line = "Point it at the bad people. Not at the Crawler. Not at me."

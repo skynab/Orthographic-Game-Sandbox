@@ -50,8 +50,8 @@ first time you need them.
      won't like it), fight him and his crew, or, if Sable trusts you enough, let her
      talk him down. Fight or talk, the ambushes stop.
 6. **Juno's garage.** Ask Juno at Marrow Gate to upgrade the Crawler and her
-   garage screen opens: twelve upgrades in four branches (Drive, Hull, Fuel,
-   Workshop), three tiers each.
+   garage screen opens: fourteen upgrades in five branches (Drive, Hull, Fuel,
+   Workshop, Arms), up to three tiers each.
    - Each tier needs the one above it.
    - The top Drive, Hull and Workshop upgrades also need a salvage part. There's a
      crate of salvage at the Old Test Track, one at the Pump Station and one at the
@@ -59,6 +59,10 @@ first time you need them.
    - The field kit needs Juno in your crew.
    - Among the upgrades: an overdrive, a ram plow that makes ramming ambushes free,
      a reserve fuel can, storm filters and a scrap magnet.
+   - **The roof gun** (Arms) turns an ambush into a road chase if you like:
+     raider buggies come up behind and try to ram you while you drive and shoot.
+     Wreck them all for their stash, or outrun them. With Sable aboard, her perch
+     lets her pick them off too.
 7. **The Drowned Reach.** At the Dustway's east edge, past the salt flats, a
    causeway crosses into a second region: a half-drowned city.
    - The shallows are slow and drink fuel, so keep to the causeway roads.
@@ -116,6 +120,7 @@ in `user://audio_cache`.
 | Drive: throttle / brake and reverse | W / S (or arrows) | RT / LT |
 | Steer | A / D (or arrows) | Left stick |
 | Handbrake (slide) | Space | A |
+| Roof gun, in a road chase (hold to fire) | Left mouse button or F, aim with the mouse | RB, aim with the right stick (at rest it picks the nearest raider) |
 | Get out at a stop / investigate | E (when slow) | B |
 | Next level (debug) | F2 | |
 | Debug readout | F3 | |
@@ -190,7 +195,7 @@ It prints a line per check and ends with `PLAYTHROUGH OK` (exit code 0), or
 - the Free Road ending
 
 `tests/edge_cases.tscn` covers dying in every fight zone (and mid-boss), and the
-Depot's ending. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+Depot's ending. `tests/road_chase.tscn` covers the roof gun and road chases. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

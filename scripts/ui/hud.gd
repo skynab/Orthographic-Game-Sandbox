@@ -154,9 +154,11 @@ func _draw_toasts() -> void:
 		var text: String = toast.text
 		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
 		var at := Vector2(size.x - 10.0 - width, y).round()
+		# A dark plate, so toasts read over the stop markers along the screen edge.
+		draw_rect(Rect2(at + Vector2(-4, -9), Vector2(width + 8, 12)), Color(0.05, 0.05, 0.08, 0.8 * alpha))
 		draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(BORDER_COLOR, alpha))
 		draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(STOP_COLOR, alpha))
-		y += 12.0
+		y += 13.0
 
 
 func _draw_crawler(crawler: Crawler) -> void:

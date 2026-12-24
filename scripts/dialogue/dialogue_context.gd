@@ -193,6 +193,11 @@ func fight_ambush() -> void:
 	GameState.set_flag(&"ambush_pending")
 
 
+## Ambush: man the roof gun (RoadEvents starts the chase once the conversation ends).
+func start_chase() -> void:
+	GameState.set_flag(&"chase_pending")
+
+
 func buy_fuel(amount: float, cost: int) -> bool:
 	if GameState.crawler_fuel >= GameState.crawler_max_fuel or not GameState.take_scrap(cost):
 		return false

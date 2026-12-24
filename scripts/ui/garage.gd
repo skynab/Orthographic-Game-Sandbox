@@ -1,6 +1,6 @@
 extends Control
-## Juno's garage: the Crawler's upgrade tree. Four branches (columns) of three
-## tiers; each box shows its level pips and cost, or what it still needs (an
+## Juno's garage: the Crawler's upgrade tree. Five branches (columns) of up to
+## three tiers; each box shows its level pips and cost, or what it still needs (an
 ## earlier upgrade, a salvage part, Juno aboard). Move with the stick, arrows
 ## or mouse; fit with accept (A, E, Space, Enter) or a click; back out with
 ## cancel (B, Esc) or pause.
@@ -8,11 +8,11 @@ extends Control
 
 signal closed
 
-const BRANCH_TITLES := {"drive": "DRIVE", "hull": "HULL", "fuel": "FUEL", "workshop": "WORKSHOP"}
+const BRANCH_TITLES := {"drive": "DRIVE", "hull": "HULL", "fuel": "FUEL", "workshop": "WORKSHOP", "arms": "ARMS"}
 const PANEL := Rect2(20, 14, 600, 332)
 const COLUMN_X := 36.0
-const COLUMN_STEP := 144.0
-const BOX_SIZE := Vector2(132, 40)
+const COLUMN_STEP := 115.0
+const BOX_SIZE := Vector2(107, 40)
 const ROW_Y := 58.0
 const ROW_STEP := 58.0
 const LOCKED := Color(0.3, 0.28, 0.3)

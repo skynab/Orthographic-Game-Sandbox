@@ -96,6 +96,9 @@ if in_crew("sable")
 	else
 		The Crawler bucks through the chains with a scream of metal.
 	do ram_through()
+- Man the roof gun. [if upgrade_level("roof_gun") > 0]
+	You swing up into the gun seat and floor it through the chains. Behind you, engines cough awake.
+	do start_chase()
 - Get out and fight.
 	You park the Crawler behind a dune and check your gun.
 	do fight_ambush()
@@ -114,6 +117,25 @@ Hollis: Hollis. Fuel merchant, currently a walking one. Buy a can? Twelve scrap 
 	do give_fuel(15)
 	do add_affinity("hollis", 2)
 - Drive on.
+
+# Road chase barks (ambient, while you drive and shoot)
+~ chase_start
+if in_crew("juno")
+	Juno: Buggies! Three of them! Shoot the shiny parts! No, all the parts!
+else
+	Dispatch: Raiders on your tail, courier. Keep moving and keep firing.
+
+~ chase_sable
+Sable: Left one's mine. Keep it steady.
+
+~ chase_won
+if in_crew("sable")
+	Sable: That's all of them. Their stash fell off the last one. Ours now.
+else
+	Dispatch: Board's clear. Nice shooting, courier.
+
+~ chase_stripped
+Dispatch: They've stripped you, courier. Limp to an outpost before they come back.
 
 ~ event_storm
 Dispatch: Dust storm rolling over your sector, courier. Lights on, and watch your fuel.

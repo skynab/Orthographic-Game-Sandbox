@@ -171,7 +171,8 @@ simulation from a top-down view.
   - Storm: visibility drops and fuel drains faster.
 - **Upgrades** (the main progression track): engine (speed), tank (range), tires
   (terrain), plating (hull), cargo racks, headlights (night driving), winch (shortcuts).
-  A mounted turret for vehicle combat is a **stretch goal**.
+  A mounted turret for vehicle combat was a **stretch goal**; it's in, as the roof
+  gun and road chases (see the status list).
 - **Fast travel** between discovered outposts, so driving never becomes a chore.
 
 ### 3.5 World and game state
@@ -582,7 +583,8 @@ Known gaps:
 | Ambush stashes (until Rook and the Wreckers are dealt with) | 25 each |
 | Rust Pit rematches | 20 each (25 with the scrap magnet) |
 | The Depot's ending | 300 |
-| The whole upgrade tree | 925 |
+| Road chases (roof gun; until ambushes end) | 25 stash + 5 a raider, so 40 each |
+| The whole upgrade tree | 1,125 |
 | Running costs | a full tank is 10, a full repair 15, a med-kit 15 |
 
 - **Assist options:** extra health, and slower wind-ups across every enemy and
@@ -615,6 +617,24 @@ Known gaps:
   - regional ambient beds (wind in the Dustway, water in the Reach), synthesized
     like everything else
 
+- **Vehicle combat: the roof gun and road chases** (30 checks, `tests/road_chase.tscn`):
+  - A fifth garage branch, **Arms**: the roof gun (two levels, 60 and 90 scrap,
+    the second fires faster) and Sable's perch (50, needs Sable aboard).
+  - With the gun fitted, an ambush offers a third choice, "Man the roof gun".
+    Three Wrecker raider buggies come up from behind, run alongside, flash a lamp
+    and swerve in to ram (6 hull, less with the plow).
+  - Aim with the mouse or right stick (a gamepad with the stick at rest picks the
+    nearest raider) and hold left mouse, F or RB to fire. Bolts stop at rocks.
+  - Ramming a raider nose-first at speed hurts it, and the plow wrecks it outright.
+    Sable's perch has her shoot one every few seconds. Juno can't patch the hull
+    mid-chase.
+  - It ends four ways: wreck them all (their stash, 25, plus 5 each), outrun them
+    (5 each, no stash), get stripped when the hull gives out (they take 15), or the
+    rest break off after 90 seconds. No other road event rolls during a chase.
+  - Fixes that came with it: the Options pages ran off the bottom of the screen
+    (rows are tighter, and the list scrolls with the selection), and toasts now
+    sit on a dark plate so they read over the stop markers at the screen edge.
+
 Still to do: a check on a real Steam Deck.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
@@ -627,7 +647,7 @@ Still to do: a check on a real Steam Deck.
 
 | Risk | Mitigation |
 |---|---|
-| **Scope: three games in one** (action, dialog, driving) | Each mode stays minimal until the vertical slice proves the loop. Vehicle combat is a stretch goal. |
+| **Scope: three games in one** (action, dialog, driving) | Each mode stays minimal until the vertical slice proves the loop. Vehicle combat came last, as a small add-on (the roof gun) once the rest was done. |
 | **Pixel shimmer / 3D-to-pixel look** | Prototype it in Phase 0 before building content on it. |
 | **Driving feels like dead time** | Trips under ~2 minutes, frequent events, crew chatter while driving, fast travel. |
 | **Writing volume** | Plain-text dialogue files, short scenes, reusable barks. Write the slice's script before building its levels. |

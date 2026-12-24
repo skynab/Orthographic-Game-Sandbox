@@ -8,6 +8,9 @@ signal chosen(index: int)
 signal selection_changed(index: int)
 
 @export var font_size := 11
+## Space above and below each row's text, in pixels (-1: the theme's own).
+## Long menus (Options) use a small value so every row fits on screen.
+@export var row_padding := -1
 
 var active := true
 var selected := 0
@@ -33,6 +36,14 @@ func set_items(labels: PackedStringArray) -> void:
 		button.flat = true
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.add_theme_font_size_override(&"font_size", font_size)
+		if row_padding >= 0:
+			var plain := StyleBoxEmpty.new()
+			plain.content_margin_top = row_padding
+			plain.content_margin_bottom = row_padding
+			plain.content_margin_left = 4
+			plain.content_margin_right = 4
+			for style in [&"normal", &"hover", &"pressed", &"focus", &"hover_pressed"]:
+				button.add_theme_stylebox_override(style, plain)
 		button.mouse_entered.connect(select.bind(i))
 		button.pressed.connect(_pick.bind(i))
 		add_child(button)
@@ -54,6 +65,11 @@ func select(index: int) -> void:
 		_buttons[i].add_theme_color_override(&"font_color", DialogStyle.HIGHLIGHT if on else DialogStyle.DIM_TEXT)
 		_buttons[i].add_theme_color_override(&"font_hover_color", DialogStyle.HIGHLIGHT if on else DialogStyle.DIM_TEXT)
 	selection_changed.emit(selected)
+
+
+## The row's button (for scrolling it into view), or null.
+func button_at(index: int) -> Button:
+	return _buttons[index] if index >= 0 and index < _buttons.size() else null
 
 
 ## Ignore input for the rest of this frame (the press that opened the menu).

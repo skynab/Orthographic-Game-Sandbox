@@ -3,6 +3,7 @@ extends Control
 ## when they first matter (moving, the first fight, low health, the first
 ## drive, the first stop, the pause menu). Each shows once per save, in
 ## keyboard or gamepad wording, and goes away after a while or once done.
+## The first road chase gets the roof gun's controls.
 
 const SHOW_TIME := 8.0
 
@@ -18,6 +19,7 @@ const TEXT := {
 	&"shield": "Shielded: hit it from behind, or break the guard with a combo finisher",
 	&"crew": "Your crew wait by the parked Crawler. {interact}: talk to them",
 	&"mortar": "Red circles mark incoming shells: get clear, or {dash} through the blast",
+	&"gun": "Raiders! Aim the roof gun with the mouse or right stick   Hold {vehicle_fire}: fire",
 	&"travel": "{pause}, then Travel: drive straight to any stop you've visited (it costs the fuel)",
 }
 const NAME_RE := "\\{([a-z_]+)\\}"
@@ -94,6 +96,8 @@ func _check_triggers() -> void:
 		if GameState.is_flag_set(_flag(&"move")) and _clock > 25.0:
 			show_hint(&"pause")
 	if crawler:
+		if crawler.roof_gun and crawler.roof_gun.active:
+			show_hint(&"gun")
 		if _clock > 1.0:
 			show_hint(&"drive")
 		if GameState.is_flag_set(_flag(&"drive")) and crawler.speed() > 6.0:
