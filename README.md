@@ -28,7 +28,17 @@ first time you need them.
    - Route the pipes in the valve room to restore pressure.
    - Beat the **Sump Engine** in the sump.
    - Find who's waiting in the control room.
-4. **The crew.** Whenever you're out on foot, your crew stand beside the parked
+4. **Job three: The Last Crate.** Wen has one last job: a sealed Depot crate for the
+   **Spillway**, the old dam in the south-east that waters the pump towns.
+   - Fight through the yard, and read the shipping board in the gatehouse if you
+     want to know what you're carrying.
+   - Meet the Depot's agent on the dam. Hand over the crate, or don't.
+   - The game has **three endings**. Which one you get depends on that choice and
+     on how much your crew trust you. The epilogue that follows reflects what you
+     did along the way.
+   - Afterwards the game saves at Marrow Gate, so **Continue** lets you keep
+     driving and finish side jobs.
+5. **The crew.** Whenever you're out on foot, your crew stand beside the parked
    Crawler. Talk to them there: how you treat them changes how they feel about you
    (the pause menu's Crew page shows it), and two of them have side jobs.
    - **Juno: The Tern.** Ask about her mum's crawler. It went down on the salt
@@ -38,7 +48,7 @@ first time you need them.
      a toll gate at the Cut, and every ambush on the road is his. Pay him (Sable
      won't like it), fight him and his crew, or, if Sable trusts you enough, let her
      talk him down. Fight or talk, the ambushes stop.
-5. **On the road.**
+6. **On the road.**
    - **Fuel and hull:** watch both. Sand drinks fuel, and rubble and rocks dent the
      hull.
    - **Road events:** things happen every few hundred metres: a hitchhiker, ambushes
@@ -46,12 +56,12 @@ first time you need them.
    - **The wreck:** a wrecked green truck by the road is worth stopping for.
    - **Getting out:** drive up slowly to a stop and press E.
    - **Old Test Track:** still there if you want the movement course.
-6. **Saving.** The game saves on its own whenever you arrive somewhere and when you
+7. **Saving.** The game saves on its own whenever you arrive somewhere and when you
    close the window, and you can save from the pause menu. Continue puts you back
    exactly where you were.
 
 **F2** cycles levels: the outpost, the overworld, the Pump Station, the arena, the
-movement course, the original render test room, the Tern and the Cut. **F3** shows a debug readout.
+movement course, the original render test room, the Tern, the Cut and the Spillway. **F3** shows a debug readout.
 
 Everything you see and hear is generated in code: low-poly models built at
 runtime, chiptune music and sound effects synthesized at startup. There are no

@@ -66,6 +66,7 @@ Expressions are Godot expressions (`and`, `or`, `not`, `==`, `>=`, ...).
 | `upgrade_level("tank")`, `upgrade_cost("tank")`, `upgrade_maxed("tank")`, `upgrade_label("tank")`, `buy_upgrade("tank")` | Crawler upgrades (ids from `data/vehicle_parts`). `buy_upgrade` returns false if maxed or unaffordable. |
 | `start_quest("marten")`, `set_quest_stage("marten", 1)`, `complete_quest("marten")`, `quest_stage("marten")` | Jobs (ids from `data/quests`). The stage is -1 if not started. |
 | `in_crew("juno")`, `recruit("juno")` | The crew. |
+| `end_game("towns")` | End the story with an ending from `GameState.ENDINGS` (`depot`, `towns`, `free_road`). The epilogue plays once the conversation closes. |
 | `grant_perk("governor")`, `has_perk("governor")` | Lasting rewards from side jobs (listed in `GameState.PERKS`; the pause menu's Crew page shows them). |
 
 Everything is stored in the `GameState` autoload and saved with the game. To add
@@ -73,6 +74,12 @@ more functions, add methods to `scripts/dialogue/dialogue_context.gd`.
 
 Functions with side effects can be conditions: `if buy_upgrade("tank")` buys it and
 takes the branch only if that worked.
+
+## Epilogues
+
+The epilogue for an ending is the section `epilogue_<ending>` in
+`data/dialogue/final.dlg`. Each line becomes one card, so `[if cond]` lines make
+cards that depend on what the player did. Choices aren't used there.
 
 ## Crew at the Crawler
 

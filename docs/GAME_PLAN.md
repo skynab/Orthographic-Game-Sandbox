@@ -459,7 +459,7 @@ Known gaps:
 - **Done when:** someone who's never seen it plays 30 minutes start to finish without you
   explaining anything, and wants to keep going.
 
-### Phase 7: Production (in progress)
+### Phase 7: Production (in progress; the story can now be finished)
 *Done so far, each checked with a scripted test:*
 - **Settings and accessibility** (24 checks):
   - Master, music and effects volume (separate audio buses), screen shake
@@ -496,9 +496,24 @@ Known gaps:
   - Dialogue can jump between files (`=> crew.dlg:juno`). The self-check now also
     compiles every script and resolves those jumps.
 
-Still to do: more regions and zones, a bigger Crawler upgrade tree, multiple endings
-driven by flags and affinity, a check on a real Steam Deck, and more enemy types (the
-plan's ranged turret and mortar ideas).
+- **Job three and the endings** (30 checks):
+  - **The Last Crate:** a sealed Depot crate for the Spillway, a new dam zone in the
+    south-east with its own road. The crate holds a charge that would shut the dam
+    and leave the pump towns buying water. Vell, the voice of Dispatch, waits on the
+    dam.
+  - **The three endings:**
+    - **The Depot's Courier:** deliver the crate. Your debt is paid and Sable leaves.
+    - **Water for the Towns:** refuse, beat the Depot's guards, and drop the charge.
+    - **The Free Road:** the same, but Juno trusts you (affinity 3+) and welds the
+      gates open.
+  - **Choices carry into the finale:** talking Rook down brings his crew to help
+    (smaller guard waves). Juno's side job is the easiest way to earn her trust.
+  - **The epilogue:** cards built from flags (Marten, the Tern, Rook, Sable, Hollis)
+    and the ending's name. Afterwards the game saves at Marrow Gate for free play,
+    and the title screen shows the ending reached.
+
+Still to do: more regions and zones, a bigger Crawler upgrade tree, a check on a real
+Steam Deck, and more enemy types (the plan's ranged turret and mortar ideas).
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
   multiple endings driven by flags and affinity, settings/accessibility (remapping,
