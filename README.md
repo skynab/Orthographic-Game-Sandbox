@@ -184,6 +184,14 @@ It prints a line per check and ends with `PLAYTHROUGH OK` (exit code 0), or
 - the Drowned Reach and the assists
 - the Free Road ending
 
+`tests/edge_cases.tscn` covers dying in every fight zone (and mid-boss), and the
+Depot's ending. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
+window, so leave out `--headless`:
+
+```powershell
+& "path\to\Godot_v4.6.2-stable_win64_console.exe" --path . res://tests/perf.tscn
+```
+
 Exported builds leave `tests/` out.
 
 ## Adding content

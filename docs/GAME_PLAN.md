@@ -590,6 +590,12 @@ Known gaps:
 - **A second playthrough test** (`tests/side_playthrough.tscn`, 22 checks) for the
   side content and the Free Road ending.
 
+- **Edge-case and performance tests:**
+  - `tests/edge_cases.tscn` (14 checks): death restarts in every fight zone, boss
+    and guard fights resetting, and the Depot ending.
+  - `tests/perf.tscn`: every level at a 60 fps average on the dev machine, worst
+    frame 43.
+
 Still to do: a check on a real Steam Deck.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
