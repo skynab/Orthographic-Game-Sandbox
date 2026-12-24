@@ -53,6 +53,7 @@ extends CharacterBody3D
 var camera_look_ahead := Vector3.ZERO
 ## True while dashing: hurtboxes ignore every hit.
 var is_invulnerable := false
+var _base_max_health := 5
 ## Flat unit vectors on the ground plane.
 var facing := Vector3.FORWARD
 var aim_direction := Vector3.FORWARD
@@ -71,6 +72,9 @@ var _reach_shape := SphereShape3D.new()
 
 func _ready() -> void:
 	add_to_group("player")
+	_base_max_health = health.max_health
+	_apply_assist()
+	Settings.changed.connect(_apply_assist)
 	ToonMaterials.add_keep_warm(self)
 	add_to_group("camera_target")
 	add_to_group("spawn_target")
@@ -285,6 +289,16 @@ func screen_to_world(input: Vector2) -> Vector3:
 	right.y = 0.0
 	forward.y = 0.0
 	return right.normalized() * input.x - forward.normalized() * input.y
+
+
+## Assist health: extra pips on top of the scene's max (current health keeps pace).
+func _apply_assist() -> void:
+	var new_max := Settings.player_max_health(_base_max_health)
+	if new_max != health.max_health:
+		var gained := new_max - health.max_health
+		health.max_health = new_max
+		health.health = clampi(health.health + maxi(gained, 0), 0, new_max) if health.health > 0 else health.health
+		health.health_changed.emit(health.health, new_max)
 
 
 static func yaw_of(direction: Vector3) -> float:

@@ -30,19 +30,19 @@ func exit() -> void:
 func physics_update(delta: float) -> void:
 	_t += delta
 	enemy.brake(delta)
-	if _t < windup:
+	if _t < scaled(windup):
 		if enemy.has_target():
 			_direction = enemy.direction_to_target()
 			enemy.face(_direction, delta)
 			enemy.show_telegraph(_direction, 9.0, 0.12)
-		model.glow = _t / windup
+		model.glow = _t / scaled(windup)
 		return
 	enemy.hide_telegraph()
 	var volleys := 2 if phase() < 3 else 3
-	if _volley < volleys and _t >= windup + _volley * 0.35:
+	if _volley < volleys and _t >= scaled(windup) + _volley * 0.35:
 		_fire(0.5 * (_volley % 2))
 		_volley += 1
-	if _volley >= volleys and _t >= windup + volleys * 0.35:
+	if _volley >= volleys and _t >= scaled(windup) + volleys * 0.35:
 		machine.transition_to(&"Recover", {"duration": recover_time})
 
 

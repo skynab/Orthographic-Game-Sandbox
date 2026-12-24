@@ -34,6 +34,13 @@ var reduce_flashing := false
 ## Index into TEXT_SPEEDS.
 var text_speed_index := 1
 var fullscreen := false
+## Assist: three extra health pips.
+var assist_health := false
+## Assist: enemies (and bosses, and shells) take half as long again to wind up.
+var assist_windups := false
+
+const ASSIST_HEALTH := 3
+const ASSIST_WINDUP := 1.5
 
 ## The InputMap as the project defines it, before any rebinding.
 var _default_events: Dictionary = {}
@@ -45,6 +52,16 @@ func _ready() -> void:
 	for entry in REBINDABLE:
 		_default_events[entry[0]] = InputMap.action_get_events(entry[0]).duplicate()
 	load_settings()
+
+
+## Multiplier on every enemy wind-up and warning (1, or 1.5 with the assist).
+func windup_scale() -> float:
+	return ASSIST_WINDUP if assist_windups else 1.0
+
+
+## The player's health pips, with the assist.
+func player_max_health(base: int) -> int:
+	return base + (ASSIST_HEALTH if assist_health else 0)
 
 
 ## Multiplier on dialogue typing speed.
@@ -70,6 +87,8 @@ func save_settings() -> void:
 	config.set_value("gameplay", "screen_shake", screen_shake)
 	config.set_value("gameplay", "hitstop", hitstop)
 	config.set_value("gameplay", "reduce_flashing", reduce_flashing)
+	config.set_value("gameplay", "assist_health", assist_health)
+	config.set_value("gameplay", "assist_windups", assist_windups)
 	config.set_value("gameplay", "text_speed", text_speed_index)
 	config.set_value("display", "fullscreen", fullscreen)
 	for entry in REBINDABLE:
@@ -89,6 +108,8 @@ func load_settings() -> void:
 		screen_shake = config.get_value("gameplay", "screen_shake", screen_shake)
 		hitstop = config.get_value("gameplay", "hitstop", hitstop)
 		reduce_flashing = config.get_value("gameplay", "reduce_flashing", reduce_flashing)
+		assist_health = config.get_value("gameplay", "assist_health", assist_health)
+		assist_windups = config.get_value("gameplay", "assist_windups", assist_windups)
 		text_speed_index = clampi(config.get_value("gameplay", "text_speed", text_speed_index), 0, TEXT_SPEEDS.size() - 1)
 		fullscreen = config.get_value("display", "fullscreen", fullscreen)
 		for entry in REBINDABLE:
@@ -107,6 +128,8 @@ func reset_all() -> void:
 	screen_shake = 1.0
 	hitstop = true
 	reduce_flashing = false
+	assist_health = false
+	assist_windups = false
 	text_speed_index = 1
 	fullscreen = false
 	reset_controls()

@@ -30,10 +30,10 @@ func physics_update(delta: float) -> void:
 	_t += delta
 	enemy.brake(delta)
 	if not _slammed:
-		var k := clampf(_t / windup, 0.0, 1.0)
+		var k := clampf(_t / scaled(windup), 0.0, 1.0)
 		model.lift = k
 		GameFeel.set_tint(enemy.visual, Color(1.0, 0.4, 0.2, 0.25 + 0.35 * absf(sin(_t * 16.0))))
-		if _t >= windup:
+		if _t >= scaled(windup):
 			_slammed = true
 			model.lift = 0.0
 			ring.visible = false

@@ -70,7 +70,7 @@ func exit() -> void:
 func physics_update(delta: float) -> void:
 	_t += delta
 	enemy.brake(delta)
-	var wind := windup / (1.0 + 0.25 * (phase() - 1))
+	var wind := scaled(windup) / (1.0 + 0.25 * (phase() - 1))
 	if not _swung:
 		if _t < wind * 0.6 and enemy.has_target():
 			_direction = enemy.direction_to_target()

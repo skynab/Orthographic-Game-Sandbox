@@ -33,16 +33,16 @@ func exit() -> void:
 func physics_update(delta: float) -> void:
 	_t += delta
 	enemy.brake(delta)
-	if _t < windup:
-		model.lift = clampf(_t / windup, 0.0, 1.0) * 0.5
+	if _t < scaled(windup):
+		model.lift = clampf(_t / scaled(windup), 0.0, 1.0) * 0.5
 		if enemy.has_target():
 			enemy.face(enemy.direction_to_target(), delta)
 			_aim = enemy.target.global_position
 		return
 	model.lift = 0.0
-	while _fired < _count and _t - windup >= _fired * spacing:
+	while _fired < _count and _t - scaled(windup) >= _fired * spacing:
 		_lob()
-	if _fired >= _count and _t - windup >= _count * spacing + 0.1:
+	if _fired >= _count and _t - scaled(windup) >= _count * spacing + 0.1:
 		machine.transition_to(&"Recover", {"duration": recover_time})
 
 

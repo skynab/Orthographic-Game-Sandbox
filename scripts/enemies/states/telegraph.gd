@@ -12,10 +12,12 @@ extends EnemyState
 
 var _t := 0.0
 var _direction := Vector3.FORWARD
+var _duration := 0.5
 
 
 func enter(_msg: Dictionary) -> void:
 	_t = 0.0
+	_duration = duration * Settings.windup_scale()
 	_direction = enemy.direction_to_target() if enemy.has_target() else enemy.facing
 	enemy.face(_direction, 0.0, true)
 	enemy.show_telegraph(_direction, marker_length, marker_width)
@@ -30,12 +32,12 @@ func exit() -> void:
 func physics_update(delta: float) -> void:
 	_t += delta
 	enemy.brake(delta)
-	if _t < duration * track_fraction and enemy.has_target():
+	if _t < _duration * track_fraction and enemy.has_target():
 		_direction = enemy.direction_to_target()
 		enemy.face(_direction, 0.0, true)
 		enemy.show_telegraph(_direction, marker_length, marker_width)
-	enemy.set_windup(clampf(_t / duration, 0.0, 1.0))
+	enemy.set_windup(clampf(_t / _duration, 0.0, 1.0))
 	var pulse := 0.35 + 0.3 * absf(sin(_t * 18.0))
 	GameFeel.set_tint(enemy.visual, Color(glow.r, glow.g, glow.b, pulse))
-	if _t >= duration:
+	if _t >= _duration:
 		machine.transition_to(&"Attack", {"direction": _direction})

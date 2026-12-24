@@ -33,7 +33,7 @@ func physics_update(delta: float) -> void:
 	if not _charging:
 		enemy.brake(delta)
 		GameFeel.set_tint(enemy.visual, Color(1.0, 0.35, 0.2, 0.3 + 0.3 * absf(sin(_t * 18.0))))
-		if _t >= windup:
+		if _t >= scaled(windup):
 			_charging = true
 			_t = 0.0
 			enemy.hide_telegraph()

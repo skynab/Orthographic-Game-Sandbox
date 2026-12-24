@@ -24,6 +24,7 @@ var _scorch: MeshInstance3D
 
 func _ready() -> void:
 	add_to_group("mortar_shell")
+	fuse *= Settings.windup_scale()
 	# Above the thickest floor decals (puddles, crusts, a dam's concrete: up to 6 cm).
 	_ring = _disc(radius, 0.085, Color(1.0, 0.25, 0.2, 0.35))
 	_fill = _disc(radius, 0.095, Color(1.0, 0.3, 0.2, 0.5))

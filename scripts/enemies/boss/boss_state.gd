@@ -9,6 +9,11 @@ extends EnemyState
 @onready var charge_hitbox: Hitbox = owner.get_node("Visual/ChargeHitbox")
 
 
+## A wind-up time, stretched by the slower-wind-ups assist.
+func scaled(seconds: float) -> float:
+	return seconds * Settings.windup_scale()
+
+
 ## 1 above 66% health, 2 above 33%, then 3.
 func phase() -> int:
 	var fraction := float(enemy.health.health) / enemy.health.max_health

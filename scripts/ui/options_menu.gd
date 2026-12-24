@@ -60,6 +60,8 @@ func _refresh() -> void:
 				[&"hitstop", "Hitstop           %s" % ("On" if Settings.hitstop else "Off")],
 				[&"flashing", "Reduce flashing   %s" % ("On" if Settings.reduce_flashing else "Off")],
 				[&"text", "Text speed        %s" % Settings.TEXT_SPEED_NAMES[Settings.text_speed_index]],
+				[&"assist_health", "Assist: health    %s" % ("+3" if Settings.assist_health else "Off")],
+				[&"assist_windups", "Assist: wind-ups  %s" % ("Slower" if Settings.assist_windups else "Off")],
 				[&"fullscreen", "Fullscreen        %s" % ("On" if Settings.fullscreen else "Off")],
 				[&"controls", "Controls..."], [&"defaults", "Reset everything"], [&"back", "Back"]]:
 			_items.append(row[0])
@@ -165,6 +167,10 @@ func _adjust(item: StringName, step: int) -> void:
 			Settings.text_speed_index = wrapi(Settings.text_speed_index + step, 0, Settings.TEXT_SPEEDS.size())
 		&"fullscreen":
 			Settings.fullscreen = not Settings.fullscreen
+		&"assist_health":
+			Settings.assist_health = not Settings.assist_health
+		&"assist_windups":
+			Settings.assist_windups = not Settings.assist_windups
 		_:
 			return
 	Settings.apply()
