@@ -5,10 +5,15 @@ extends Node
 ## - where you are: the level, plus the player's or Crawler's exact position
 ##   and facing. Transient things (enemies, a wave in progress) start over.
 ## Autosaves whenever SceneLoader.travel() arrives somewhere. Main also saves
-## when the window is closed.
+## when the window is closed. There are SLOTS save slots; everything saves to
+## and loads from `current_slot` unless a slot is given.
 
 const SAVE_DIR := "user://saves"
 const VERSION := 1
+const SLOTS := 3
+
+## The slot this game saves into (picked on the title screen).
+var current_slot := 0
 
 signal saved(slot: int)
 signal loaded(slot: int)
@@ -18,7 +23,7 @@ func _ready() -> void:
 	EventBus.arrived.connect(func(_level: Node) -> void: save_game())
 
 
-func save_game(slot: int = 0) -> Error:
+func save_game(slot: int = -1) -> Error:
 	var location := _location()
 	if location.is_empty():
 		return ERR_UNAVAILABLE  # nothing loaded (title screen)
@@ -34,12 +39,12 @@ func save_game(slot: int = 0) -> Error:
 		return FileAccess.get_open_error()
 	file.store_string(JSON.stringify(data, "\t"))
 	file.close()
-	saved.emit(slot)
+	saved.emit(current_slot if slot < 0 else slot)
 	return OK
 
 
 ## Restore GameState and put you back exactly where you were.
-func load_game(slot: int = 0) -> Error:
+func load_game(slot: int = -1) -> Error:
 	var data := read_save(slot)
 	if data.is_empty():
 		return ERR_FILE_NOT_FOUND
@@ -52,23 +57,25 @@ func load_game(slot: int = 0) -> Error:
 		place = Transform3D(Basis(Vector3.UP, float(location.get("yaw", 0.0))), origin)
 	if SceneLoader.change_level_to_file(location.get("level", ""), "", place) == null:
 		return ERR_FILE_CORRUPT
-	loaded.emit(slot)
+	if slot >= 0:
+		current_slot = slot
+	loaded.emit(current_slot)
 	return OK
 
 
-func has_save(slot: int = 0) -> bool:
+func has_save(slot: int = -1) -> bool:
 	return FileAccess.file_exists(_slot_path(slot))
 
 
 ## The parsed save file, or {} if there isn't a valid one.
-func read_save(slot: int = 0) -> Dictionary:
+func read_save(slot: int = -1) -> Dictionary:
 	if not has_save(slot):
 		return {}
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(_slot_path(slot)))
 	return data if data is Dictionary else {}
 
 
-func delete_save(slot: int = 0) -> void:
+func delete_save(slot: int = -1) -> void:
 	if has_save(slot):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(_slot_path(slot)))
 
@@ -86,5 +93,32 @@ func _location() -> Dictionary:
 	return location
 
 
+## The slot with the newest save, or -1 if there are none.
+func latest_slot() -> int:
+	var best := -1
+	var best_time := ""
+	for slot in SLOTS:
+		var stamp: String = read_save(slot).get("saved_at", "")
+		if stamp != "" and stamp > best_time:
+			best_time = stamp
+			best = slot
+	return best
+
+
+## One line describing a slot: where, how long, any ending; or "Empty".
+func summary(slot: int) -> String:
+	var data := read_save(slot)
+	if data.is_empty():
+		return "Empty"
+	var place: String = data.get("location", {}).get("level_name", "")
+	var minutes := roundi(float(data.get("state", {}).get("play_time", 0.0)) / 60.0)
+	var text := "%s, %d min" % [place.capitalize(), minutes]
+	var flags: Dictionary = data.get("state", {}).get("flags", {})
+	for id: StringName in GameState.ENDINGS:
+		if flags.get("ending_" + String(id), false):
+			text += ", ending: %s" % String(GameState.ENDINGS[id]).capitalize()
+	return text
+
+
 func _slot_path(slot: int) -> String:
-	return "%s/slot_%d.json" % [SAVE_DIR, slot]
+	return "%s/slot_%d.json" % [SAVE_DIR, current_slot if slot < 0 else slot]

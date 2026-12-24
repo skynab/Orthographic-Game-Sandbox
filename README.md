@@ -118,6 +118,7 @@ in `user://audio_cache`.
 | Next level (debug) | F2 | |
 | Debug readout | F3 | |
 | Pause menu (status, items, journal, map, crew, fast travel, options, save/load) | Esc | Start |
+| Map (straight to the pause menu's Map page) | M or Tab | Back / View |
 | Toggle pixel snap (debug) | F1 | |
 
 **How the fight works:**

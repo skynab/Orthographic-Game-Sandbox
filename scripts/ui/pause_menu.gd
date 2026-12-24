@@ -81,6 +81,14 @@ func set_active(on: bool) -> void:
 func _process(_delta: float) -> void:
 	if _suspended or Engine.get_process_frames() == _resumed_frame:
 		return
+	# The map key opens straight onto the Map page (and closes it again).
+	if Input.is_action_just_pressed("map"):
+		if not visible and _can_open():
+			open()
+			_menu.select(PAGES.find("Map"))
+		elif visible and not _traveling_menu and _menu.selected == PAGES.find("Map"):
+			close()
+		return
 	if visible and _traveling_menu and Input.is_action_just_pressed("ui_cancel"):
 		_show_pages(PAGES.find("Travel"))
 		_menu.lock()
@@ -117,7 +125,7 @@ func _on_chosen(index: int) -> void:
 		"Options":
 			options_requested.emit()
 		"Save":
-			_footer.text = "Game saved." if SaveManager.save_game() == OK else "Couldn't save."
+			_footer.text = "Saved to slot %d." % (SaveManager.current_slot + 1) if SaveManager.save_game() == OK else "Couldn't save."
 		"Load":
 			if SaveManager.has_save():
 				close()
@@ -162,7 +170,7 @@ func _on_selection_changed(index: int) -> void:
 		"Options":
 			_page.text = "Volume, screen shake, hitstop, flashing, text speed, fullscreen and controls."
 		"Save":
-			_page.text = "Save your game. It also saves on its own whenever you arrive somewhere, and when you quit."
+			_page.text = "Save your game to slot %d. It also saves on its own whenever you arrive somewhere, and when you quit. Pick a slot when you start a new game on the title screen." % (SaveManager.current_slot + 1)
 		"Load":
 			var data := SaveManager.read_save()
 			_page.text = "Go back to your last save (%s)." % data.get("saved_at", "?") if not data.is_empty() else "No saved game yet."

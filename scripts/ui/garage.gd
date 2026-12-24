@@ -2,7 +2,8 @@ extends Control
 ## Juno's garage: the Crawler's upgrade tree. Four branches (columns) of three
 ## tiers; each box shows its level pips and cost, or what it still needs (an
 ## earlier upgrade, a salvage part, Juno aboard). Move with the stick, arrows
-## or mouse; fit with accept / interact / click; back out with cancel or pause.
+## or mouse; fit with accept (A, E, Space, Enter) or a click; back out with
+## cancel (B, Esc) or pause.
 ## The game is paused while it's open.
 
 signal closed
@@ -114,8 +115,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action("ui_cancel") or event.is_action("pause"):
 		close()
-	elif event.is_action("ui_accept") or event.is_action("interact"):
-		fit()
+	elif event.is_action("ui_accept") or event.is_action("advance_dialog"):
+		fit()  # A / E / Space / Enter; B (ui_cancel) backs out
 	elif event.is_action("ui_left") or event.is_action("move_left"):
 		_move(-1, 0)
 	elif event.is_action("ui_right") or event.is_action("move_right"):
@@ -213,13 +214,13 @@ func _draw_info() -> void:
 		status = "Needs: " + ", ".join(missing)
 		color = RED
 	else:
-		var key := Settings.label(&"interact", InputMode.using_gamepad)
+		var key := "A" if InputMode.using_gamepad else Settings.label(&"interact", false)
 		status = "[%s] Fit level %d for %d scrap" % [key, level + 1, cost] if GameState.scrap >= cost else "Level %d costs %d scrap. You have %d." % [level + 1, cost, GameState.scrap]
 		color = DialogStyle.TEXT if GameState.scrap >= cost else RED
 	_text(Vector2(36, top + 60), status, 9, color)
 	if message != "":
 		_text(Vector2(36, top + 76), message, 9, DONE if message.begins_with("Juno:") and not message.contains("scrap. You've got") else RED)
-	var back := Settings.label(&"pause", InputMode.using_gamepad)
+	var back := "B" if InputMode.using_gamepad else "Esc"
 	_text(Vector2(604, PANEL.end.y - 6), "[%s] Back" % back, 8, DialogStyle.DIM_TEXT, HORIZONTAL_ALIGNMENT_RIGHT)
 
 

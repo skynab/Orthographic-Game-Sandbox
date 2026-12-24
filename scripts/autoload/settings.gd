@@ -18,6 +18,7 @@ const REBINDABLE := [
 	[&"dash", "Dash"], [&"attack", "Attack"], [&"shoot", "Aim / fire"], [&"heal", "Use med-kit"],
 	[&"interact", "Talk / use"], [&"accelerate", "Throttle"], [&"brake", "Brake / reverse"],
 	[&"steer_left", "Steer left"], [&"steer_right", "Steer right"], [&"handbrake", "Handbrake"],
+	[&"map", "Map"],
 ]
 const JOY_BUTTONS := ["A", "B", "X", "Y", "Back", "Guide", "Start", "L3", "R3", "LB", "RB", "D-pad up", "D-pad down", "D-pad left", "D-pad right"]
 const JOY_AXES := [["Left stick left", "Left stick right"], ["Left stick up", "Left stick down"],

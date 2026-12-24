@@ -42,6 +42,7 @@ func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
 	title_menu.continue_requested.connect(continue_game)
 	title_menu.new_game_requested.connect(new_game)
+	title_menu.load_requested.connect(load_slot)
 	title_menu.quit_requested.connect(quit_game)
 	pause_menu.title_requested.connect(return_to_title)
 	pause_menu.quit_requested.connect(quit_game)
@@ -65,17 +66,33 @@ func _ready() -> void:
 		_show_title()
 
 
-func new_game() -> void:
+## Start over (in `slot`, or the current one): the slot's old save is replaced
+## at the first autosave.
+func new_game(slot: int = -1) -> void:
+	if slot >= 0:
+		SaveManager.current_slot = slot
 	_hide_title()
 	GameState.new_game()
 	SceneLoader.change_level(start_level)
 	_level_index = maxi(debug_levels.find(start_level), 0)
 
 
+## Pick up the newest save, whichever slot it's in.
 func continue_game() -> void:
+	var latest := SaveManager.latest_slot()
+	if latest >= 0:
+		SaveManager.current_slot = latest
 	_hide_title()
 	if SaveManager.load_game() != OK:
 		new_game()
+
+
+## Load a particular slot (the title's Load list).
+func load_slot(slot: int) -> void:
+	SaveManager.current_slot = slot
+	_hide_title()
+	if SaveManager.load_game(slot) != OK:
+		new_game(slot)
 
 
 func return_to_title() -> void:

@@ -1,15 +1,20 @@
 extends Control
-## The title screen: Continue (when there's a save), New Game, Quit. Main
-## listens to the signals and does the work.
+## The title screen: Continue (the newest save), New game and Load (each opens
+## a list of the save slots), Options, Quit. Main listens to the signals and
+## does the work.
 
 signal continue_requested
-signal new_game_requested
+signal new_game_requested(slot: int)
+signal load_requested(slot: int)
 signal options_requested
 signal quit_requested
 
 var _menu: MenuList
 var _info: Label
 var _actions: Array[StringName] = []
+## "" for the main list, or "new" / "load" while the slots are listed.
+var picking := ""
+var _confirm_slot := -1
 
 
 func _ready() -> void:
@@ -21,13 +26,19 @@ func _ready() -> void:
 
 func open() -> void:
 	visible = true
+	picking = ""
+	_confirm_slot = -1
 	var labels := PackedStringArray()
 	_actions.clear()
-	if SaveManager.has_save():
+	var any_save := SaveManager.latest_slot() >= 0
+	if any_save:
 		labels.append("Continue")
 		_actions.append(&"continue")
 	labels.append("New game")
 	_actions.append(&"new")
+	if any_save:
+		labels.append("Load")
+		_actions.append(&"load")
 	labels.append("Options")
 	_actions.append(&"options")
 	labels.append("Quit")
@@ -47,25 +58,77 @@ func set_active(on: bool) -> void:
 	_menu.lock()
 
 
+## List the slots (to start a new game in, or to load).
+func show_slots(mode: String) -> void:
+	picking = mode
+	_confirm_slot = -1
+	_refresh_slots()
+	_menu.selected = 0
+	_menu.select(0)
+
+
+func _refresh_slots() -> void:
+	var labels := PackedStringArray()
+	_actions.clear()
+	for slot in SaveManager.SLOTS:
+		var used := SaveManager.has_save(slot)
+		if picking == "load" and not used:
+			continue
+		var line := "Slot %d: %s" % [slot + 1, SaveManager.summary(slot)]
+		if picking == "new" and slot == _confirm_slot:
+			line = "Slot %d: overwrite? Choose again" % (slot + 1)
+		labels.append(line)
+		_actions.append(StringName("slot_%d" % slot))
+	labels.append("Back")
+	_actions.append(&"back")
+	var keep := _menu.selected
+	_menu.set_items(labels)
+	_menu.select(keep)
+	_info.text = ""
+
+
 func _on_chosen(index: int) -> void:
+	var action := String(_actions[index])
+	if action.begins_with("slot_"):
+		var slot := int(action.trim_prefix("slot_"))
+		if picking == "load":
+			load_requested.emit(slot)
+		elif SaveManager.has_save(slot) and _confirm_slot != slot:
+			_confirm_slot = slot  # a used slot takes a second press
+			_refresh_slots()
+		else:
+			new_game_requested.emit(slot)
+		return
 	match _actions[index]:
+		&"back":
+			open()
 		&"continue":
 			continue_requested.emit()
 		&"new":
-			new_game_requested.emit()
+			show_slots("new")
+		&"load":
+			show_slots("load")
 		&"options":
 			options_requested.emit()
 		&"quit":
 			quit_requested.emit()
 
 
+func _process(_delta: float) -> void:
+	if visible and picking != "" and _menu.active and Input.is_action_just_pressed("ui_cancel"):
+		open()
+
+
 func _save_summary() -> String:
-	var data := SaveManager.read_save()
+	var latest := SaveManager.latest_slot()
+	if latest < 0:
+		return ""
+	var data := SaveManager.read_save(latest)
 	if data.is_empty():
 		return ""
 	var place: String = data.get("location", {}).get("level_name", "")
 	var minutes := roundi(float(data.get("state", {}).get("play_time", 0.0)) / 60.0)
-	var summary := "Saved game: %s, %d min played" % [place.capitalize(), minutes]
+	var summary := "Latest save (slot %d): %s, %d min played" % [latest + 1, place.capitalize(), minutes]
 	var flags: Dictionary = data.get("state", {}).get("flags", {})
 	for id: StringName in GameState.ENDINGS:
 		if flags.get("ending_" + String(id), false):
