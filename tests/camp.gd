@@ -168,6 +168,8 @@ func _run() -> void:
 			and SceneLoader.return_point is Transform3D and (SceneLoader.return_point as Transform3D).origin.distance_to(spot) < 0.5)
 	await _wait_until(func() -> bool: return Dialogue.is_ambient_playing(), 120)
 	_check("someone gets the fire going", Dialogue.is_ambient_playing())
+	await _wait_until(func() -> bool: return GameState.is_flag_set(&"camp_banter_juno_sable") or not Dialogue.is_ambient_playing(), 1200)
+	_check("and Juno and Sable talk to each other", GameState.is_flag_set(&"camp_banter_juno_sable"))
 
 	# --- Fireside stories ---------------------------------------------------------------------------
 	var juno_before := GameState.get_affinity(&"juno")

@@ -82,8 +82,8 @@ first time you need them.
      Dustway's river at two cable crossings, north and south, where there's no
      bridge: big shortcuts to the far bank. Not with raiders chasing you.
    - **Night camps.** After dark, stop anywhere and press E to make camp. Your crew
-     gather round a fire, and each has three fireside stories they don't tell by
-     day, one a night, with choices that change how they feel about you (and a
+     gather round a fire (two of them will talk to each other, too), and each has
+     three fireside stories they don't tell by day, one a night, with choices that change how they feel about you (and a
      few the epilogue remembers). Sleep on the bedroll to wake at dawn on the
      next day at full health; with Juno aboard she patches a quarter of the hull
      overnight. Then you drive on from where you stopped.
@@ -177,8 +177,10 @@ before it loops.
 | Toggle pixel snap (debug) | F1 | |
 
 On foot, the courier leaves boot prints (left, right, pointing the way you walked)
-and a dash leaves a scuff along the ground. They fade after a few seconds, like
-the Crawler's tracks.
+and a dash leaves a scuff along the ground. Enemies leave prints too (scrap rats
+little paw prints, brutes big ones), so you can read where a fight went. They
+fade after a few seconds, like the Crawler's tracks. Options > Tracks, prints
+turns them all off (except the Wrecker trail in Tobin's job, which you need).
 
 **How the fight works:**
 - **Dash:** you can't be hurt mid-dash and you pass through enemies. Press dash again
@@ -207,6 +209,7 @@ Options are on the title screen and in the pause menu:
 - screen shake (off / low / full), gamepad rumble (off / low / full), hitstop
   on/off, and reduced flashing
 - text speed (up to instant) and fullscreen
+- tracks and prints on the ground, on or off
 - **Assist:** three extra health pips, and/or slower enemy wind-ups (every
   telegraph, boss wind-up and mortar warning lasts half as long again)
 - **Warnings: high contrast:** every attack warning in one bright yellow instead

@@ -196,8 +196,8 @@ func _status_page() -> String:
 	lines.append("  Scrap %d" % GameState.scrap)
 	lines.append("")
 	lines.append("CRAWLER")
-	lines.append("  Fuel %d / %d   Hull %d / %d" % [roundi(GameState.crawler_fuel), roundi(GameState.crawler_max_fuel),
-			roundi(GameState.crawler_hull), roundi(GameState.crawler_max_hull)])
+	lines.append("  Fuel %d / %d   Hull %d / %d (%s)" % [roundi(GameState.crawler_fuel), roundi(GameState.crawler_max_fuel),
+			roundi(GameState.crawler_hull), roundi(GameState.crawler_max_hull), CrawlerDamage.STAGE_NAMES[CrawlerDamage.current_stage()]])
 	var fitted := PackedStringArray()
 	for upgrade in Database.upgrade_list():
 		var level := GameState.upgrade_level(upgrade.id)

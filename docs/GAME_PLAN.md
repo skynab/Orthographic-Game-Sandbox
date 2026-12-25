@@ -871,6 +871,19 @@ Known gaps:
   - Driving a wrecked Crawler in black smoke at full tilt holds 60 fps (16.7 ms
     average, 20.7 ms worst).
 
+- **More polish:**
+  - **Enemies leave prints** into the level's shared prints (`FootprintTrail`, now
+    shared with the courier): boots for raiders, bigger ones for brutes, little
+    paw prints for scrap rats, none for the Dredger and the Sump Engine
+    (`leaves_prints`, `print_size`, `print_stride`, `print_spacing` on Enemy).
+  - **Options > Tracks, prints** turns every tread mark, print and scuff off
+    (`Settings.ground_marks`). The Wrecker trail stays (`TreadMarks.always_shown`),
+    since Tobin's job needs it.
+  - **The Status page names the hull's condition**: Hull 30 / 100 (battered).
+  - **Crew banter at camp:** two crew at the fire talk to each other, once per
+    pair and one pair a night (Juno and Sable on the fire's size, Juno and
+    Marten on the brakes, Sable and Marten on a green truck she once chased).
+
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,

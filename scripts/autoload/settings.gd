@@ -50,6 +50,9 @@ var assist_windups := false
 ## Attack warnings (telegraph strips, boss rings, the sweep wedge, mortar
 ## circles) in one bright, opaque yellow instead of reds, oranges and pinks.
 var high_contrast := false
+## Tread marks and footprints on the ground (the Wrecker trail in Tobin's job
+## shows either way: you need it to find the camp).
+var ground_marks := true
 
 const HIGH_CONTRAST := Color(1.0, 0.95, 0.15)
 static var _warning_material: StandardMaterial3D
@@ -123,6 +126,7 @@ func save_settings() -> void:
 	config.set_value("gameplay", "assist_health", assist_health)
 	config.set_value("gameplay", "assist_windups", assist_windups)
 	config.set_value("gameplay", "high_contrast", high_contrast)
+	config.set_value("gameplay", "ground_marks", ground_marks)
 	config.set_value("gameplay", "text_speed", text_speed_index)
 	config.set_value("display", "fullscreen", fullscreen)
 	for entry in REBINDABLE:
@@ -146,6 +150,7 @@ func load_settings() -> void:
 		assist_health = config.get_value("gameplay", "assist_health", assist_health)
 		assist_windups = config.get_value("gameplay", "assist_windups", assist_windups)
 		high_contrast = config.get_value("gameplay", "high_contrast", high_contrast)
+		ground_marks = config.get_value("gameplay", "ground_marks", ground_marks)
 		text_speed_index = clampi(config.get_value("gameplay", "text_speed", text_speed_index), 0, TEXT_SPEEDS.size() - 1)
 		fullscreen = config.get_value("display", "fullscreen", fullscreen)
 		for entry in REBINDABLE:
@@ -168,6 +173,7 @@ func reset_all() -> void:
 	assist_health = false
 	assist_windups = false
 	high_contrast = false
+	ground_marks = true
 	text_speed_index = 1
 	fullscreen = false
 	reset_controls()

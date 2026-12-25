@@ -12,6 +12,23 @@ if in_crew("marten")
 	Marten: A fire. A real fire. You've no idea.
 if not in_crew("juno") and not in_crew("sable") and not in_crew("marten")
 	The fire pops and settles. Out here, the Dustway is very quiet.
+# Two of the crew at the fire talk to each other: once per pair, one a night.
+if in_crew("juno") and in_crew("sable") and not has_flag("camp_banter_juno_sable")
+	do set_flag("camp_banter_juno_sable")
+	Sable: That fire's too big. Every raider for a mile can see it.
+	Juno: Every raider for a mile can see the Crawler. At least this way we're warm.
+	Sable: ...Fair.
+elif in_crew("juno") and in_crew("marten") and not has_flag("camp_banter_juno_marten")
+	do set_flag("camp_banter_juno_marten")
+	Marten: Juno, the green truck's brakes. Could you have a look, once we're back?
+	Juno: I could. Will you hold the torch and not touch anything?
+	Marten: I'm told it's my best skill.
+elif in_crew("sable") and in_crew("marten") and not has_flag("camp_banter_sable_marten")
+	do set_flag("camp_banter_sable_marten")
+	Marten: You were a scrapper. Did you ever rob the north road?
+	Sable: Once. A green truck with bad brakes. It got away from us, downhill.
+	Marten: ...That was me.
+	Sable: I know. I've been waiting for you to work it out.
 
 ~ camp_morning
 if in_crew("juno")

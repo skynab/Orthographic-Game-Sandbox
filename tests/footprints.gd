@@ -115,6 +115,19 @@ func _run() -> void:
 		_check("as long as the dash", scuffs.strip(0).basis.z.length() > 1.5, "%.1f m" % scuffs.strip(0).basis.z.length())
 		_check("fainter than a print, and gone sooner", scuffs.color.a < prints.color.a and scuffs.lifetime < prints.lifetime)
 
+	# --- Options: tracks and prints off ------------------------------------------------------------
+	var trail_marks := TreadMarks.new()
+	trail_marks.always_shown = true
+	_level().add_child(trail_marks)
+	Settings.ground_marks = false
+	Settings.apply()
+	_check("Options can switch tracks and prints off", not prints.visible and (scuffs == null or not scuffs.visible))
+	_check("but not the Wrecker trail Tobin's job needs", trail_marks.visible)
+	Settings.ground_marks = true
+	Settings.apply()
+	_check("and on again", prints.visible)
+	trail_marks.queue_free()
+
 	# --- Fading, and gone with the level ------------------------------------------------------------
 	_check("prints fade after a while", prints.lifetime == player.print_life and prints.lifetime > 5.0 and prints.lifetime < 60.0)
 	_check("and the Crawler's tracks are still red", TreadMarks.CRAWLER_COLOR.r > 0.6 and TreadMarks.FOOTPRINT_COLOR != TreadMarks.CRAWLER_COLOR)
@@ -124,6 +137,39 @@ func _run() -> void:
 	_check("a new level starts clean", not is_instance_valid(player._prints) or player._prints.mark_count() == 0)
 	await _walk(&"move_up", 60)
 	_check("and prints there too", player.footprints().mark_count() > 3 and player.footprints().get_parent() == _level())
+
+	# --- Enemies leave prints too --------------------------------------------------------------------
+	player.is_invulnerable = true
+	var shared := player.footprints()
+	var before_enemies := shared.mark_count()
+	for path in ["res://scenes/enemies/rusher.tscn", "res://scenes/enemies/swarmer.tscn"]:
+		var enemy := (load(path) as PackedScene).instantiate() as Enemy
+		enemy.start_idle = true
+		_level().get_node("Enemies").add_child(enemy)
+		enemy.global_position = player.global_position + Vector3(6, 0, 4)
+		enemy.reset_physics_interpolation()
+	await _frames(2)
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as Enemy
+		if enemy.global_position.distance_to(player.global_position) < 9.0:
+			enemy.state_machine.transition_to(&"Chase")
+	await _frames(70)
+	var rusher: Enemy = null
+	var rat: Enemy = null
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as Enemy
+		if enemy.footprints() and enemy.scene_file_path.ends_with("rusher.tscn"):
+			rusher = enemy
+		elif enemy.footprints() and enemy.scene_file_path.ends_with("swarmer.tscn"):
+			rat = enemy
+	_check("enemies chasing you leave prints", rusher != null and shared.mark_count() > before_enemies)
+	_check("into the same prints as yours (one set per level)", rusher != null and rusher.footprints() == shared)
+	_check("scrap rats leave little paw prints", rat != null and rat.print_size.x < player.print_size.x * 0.6)
+	var dredger := (load("res://scenes/enemies/dredger.tscn") as PackedScene).instantiate() as Enemy
+	var sump := (load("res://scenes/enemies/sump_engine.tscn") as PackedScene).instantiate() as Enemy
+	_check("the big machines (the Dredger, the Sump Engine) don't", not dredger.leaves_prints and not sump.leaves_prints)
+	dredger.free()
+	sump.free()
 	_finish()
 
 

@@ -42,6 +42,14 @@ signal defeated(enemy: Enemy)
 ## Scales knockback from hits (heavier enemies: lower).
 @export var knockback_scale := 1.0
 
+@export_group("Footprints")
+## Leaves prints as it walks (FootprintTrail; off for the big machines).
+@export var leaves_prints := true
+@export var print_stride := 0.8
+## A print's width and length (m): boots, or a scrap rat's paws.
+@export var print_size := Vector2(0.22, 0.4)
+@export var print_spacing := 0.13
+
 @onready var visual: Node3D = $Visual
 @onready var health: HealthComponent = $HealthComponent
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -64,6 +72,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _repath_timer := 0.0
 var _clock := 0.0
 var _guard_broken_until := 0.0
+var _trail: FootprintTrail
 
 
 func _ready() -> void:
@@ -81,6 +90,8 @@ func _ready() -> void:
 		state_machine.current = state_machine.get_node("Idle")
 	hurtbox.hit.connect(_on_hit)
 	health.died.connect(_on_died)
+	if leaves_prints:
+		_trail = FootprintTrail.new(print_stride, print_size, print_spacing)
 
 
 func _physics_process(delta: float) -> void:
@@ -99,6 +110,13 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= _gravity * delta
 	move_and_slide()
+	if _trail:
+		_trail.step(SceneLoader.current_level, global_position, is_on_floor() and not health.is_dead())
+
+
+## Prints this enemy has laid into (the level's shared ones), if any yet.
+func footprints() -> TreadMarks:
+	return _trail.prints if _trail and is_instance_valid(_trail.prints) else null
 
 
 ## Bosses sleep in a Dormant state until the level wakes them.

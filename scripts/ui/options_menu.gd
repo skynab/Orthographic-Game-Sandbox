@@ -66,6 +66,7 @@ func _refresh() -> void:
 				[&"assist_health", "Assist: health    %s" % ("+3" if Settings.assist_health else "Off")],
 				[&"assist_windups", "Assist: wind-ups  %s" % ("Slower" if Settings.assist_windups else "Off")],
 				[&"contrast", "Warnings          %s" % ("High contrast" if Settings.high_contrast else "Normal")],
+				[&"marks", "Tracks, prints    %s" % ("On" if Settings.ground_marks else "Off")],
 				[&"fullscreen", "Fullscreen        %s" % ("On" if Settings.fullscreen else "Off")],
 				[&"controls", "Controls..."], [&"defaults", "Reset everything"], [&"back", "Back"]]:
 			_items.append(row[0])
@@ -180,6 +181,8 @@ func _adjust(item: StringName, step: int) -> void:
 			Settings.assist_windups = not Settings.assist_windups
 		&"contrast":
 			Settings.high_contrast = not Settings.high_contrast
+		&"marks":
+			Settings.ground_marks = not Settings.ground_marks
 		_:
 			return
 	Settings.apply()

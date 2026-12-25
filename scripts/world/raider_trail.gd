@@ -69,6 +69,7 @@ func _lay() -> void:
 	marks.color = color
 	marks.lifetime = 1e9  # they don't fade
 	marks.capacity = 1024
+	marks.always_shown = true  # the job needs it, whatever the Options say
 	add_child(marks)
 	var line := path()
 	var travelled := 0.0

@@ -29,6 +29,8 @@ enum Pattern { TREAD, BOOT }
 ## Height above the Crawler's floor, so marks sit on the roads, causeways and
 ## bridge decks too (all of them lower than this).
 @export var lift := 0.14
+## Shown even with "Tracks, prints" off in Options (the Wrecker trail).
+var always_shown := false
 ## What each strip looks like (the shader's `pattern`).
 @export var pattern := Pattern.TREAD:
 	set(value):
@@ -74,6 +76,8 @@ func _ready() -> void:
 	multimesh.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3(0.01, 1.0, 0.01)), Vector3(0, -40, 0)))
 	multimesh.set_instance_custom_data(0, Color(0.0, 1.0, 0.0, 0.0))
 	multimesh.visible_instance_count = 1
+	Settings.changed.connect(_apply_settings)
+	_apply_settings()
 
 
 ## The marks of `color` in `level` that fade after `fade_after` seconds, made
@@ -89,6 +93,12 @@ static func for_level(level: Node, track_color: Color, fade_after: float = 30.0)
 	made.lifetime = fade_after
 	level.add_child(made)
 	return made
+
+
+## Options' "Tracks, prints" switches marks off (they keep being laid, unseen).
+func _apply_settings() -> void:
+	if not always_shown:
+		visible = Settings.ground_marks
 
 
 func _process(delta: float) -> void:

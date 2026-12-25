@@ -18,6 +18,8 @@ const WRECKED := 3
 const LIMPING := 4
 ## The hull fraction at or under which each stage starts (index = stage).
 const THRESHOLDS := [INF, 0.75, 0.5, 0.25, 0.0]
+## What the Status page calls each stage.
+const STAGE_NAMES := ["sound", "scuffed", "battered", "wrecked", "limping"]
 
 ## Smoke puffs: [seconds between, colour, size] by stage (none below BATTERED).
 const SMOKE := {

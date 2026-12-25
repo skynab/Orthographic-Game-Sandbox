@@ -108,6 +108,7 @@ func _run() -> void:
 	_check("battered: more dents, a crooked bumper and a loose panel", damage.stage == CrawlerDamage.BATTERED and damage.mark_count("dent") == 5 and damage.mark_count("scratch") == 3
 			and _bumper_tilt(model) > 5.0 and model.get_node_or_null("Body/DamageMarks/LoosePanel") != null)
 	_check("and light smoke from the engine", damage.smoke_count() > 0)
+	_check("the Status page calls it battered", "(battered)" in String(main.get_node("UI/PauseMenu")._status_page()))
 	var smoke := damage.get_children().filter(func(c: Node) -> bool: return c.name.begins_with("Smoke"))
 	var light_smoke: Color = (smoke[0].material_override as StandardMaterial3D).albedo_color if not smoke.is_empty() else Color.BLACK
 	_check("the smoke drifts up and is left behind", not smoke.is_empty() and (smoke[0] as Node3D).top_level)

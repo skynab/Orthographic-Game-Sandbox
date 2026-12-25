@@ -69,13 +69,10 @@ var _base_max_health := 5
 ## Flat unit vectors on the ground plane.
 var facing := Vector3.FORWARD
 
+var _trail: FootprintTrail
 var _prints: TreadMarks
 var _scuffs: TreadMarks
 var _print_from := Vector3.INF
-## Where the last print was laid: prints point the way you walked since.
-var _last_print := Vector3.INF
-var _walked := 0.0
-var _left_foot := false
 var _dash_from: Variant = null
 var aim_direction := Vector3.FORWARD
 
@@ -136,41 +133,29 @@ func _physics_process(delta: float) -> void:
 		GameState.player_medkits = medkits
 
 
-## Boot prints every `stride` metres walked, left foot then right; a dash
-## leaves one scuff along its path instead. A jump (arriving somewhere) lays
-## nothing.
+## Boot prints every `stride` metres walked, left foot then right
+## (FootprintTrail); a dash leaves one scuff along its path instead.
 func _lay_prints() -> void:
 	var level := get_parent()
 	var here := global_position
-	var moved := Vector3(here.x - _print_from.x, 0.0, here.z - _print_from.z)
+	var jumped := Vector2(here.x - _print_from.x, here.z - _print_from.z).length() > 2.0
 	_print_from = here
-	if level == null or moved.length() > 2.0:
-		_walked = 0.0
+	var dashing := state_machine.current_name() == &"Dash"
+	if jumped:
 		_dash_from = null
-		_last_print = here
-		return
-	if state_machine.current_name() == &"Dash":
+	elif dashing:
 		if _dash_from == null and is_on_floor():
 			_dash_from = here
-		_walked = 0.0
-		return
-	if _dash_from != null:
+	elif _dash_from != null:
 		_scuff(level, _dash_from, here)
 		_dash_from = null
-		_last_print = here
-	if not is_on_floor() or moved.length() < 0.001:
-		return
-	_walked += moved.length()
-	if _walked < stride:
-		return
-	_walked -= stride
-	_left_foot = not _left_foot
-	# The way you walked over the stride, not this frame's wobble (sliding along a wall, turning).
-	var since := Vector3(here.x - _last_print.x, 0.0, here.z - _last_print.z)
-	var along := since.normalized() if since.length() > 0.2 and since.length() < stride * 3.0 else moved.normalized()
-	_last_print = here
-	var foot := here + Vector3.UP.cross(along) * foot_spacing * (-1.0 if _left_foot else 1.0)
-	footprints().add_segment(foot - along * print_size.y * 0.5, foot + along * print_size.y * 0.5, print_size.x)
+	_get_trail().step(level, here, is_on_floor() and not dashing)
+
+
+func _get_trail() -> FootprintTrail:
+	if _trail == null:
+		_trail = FootprintTrail.new(stride, print_size, foot_spacing, print_life)
+	return _trail
 
 
 func _ready_marks() -> void:
@@ -179,12 +164,9 @@ func _ready_marks() -> void:
 		_get_scuffs(get_parent())
 
 
-## The level's boot prints.
+## The level's boot prints (shared with anything else on foot).
 func footprints() -> TreadMarks:
-	if not is_instance_valid(_prints):
-		_prints = TreadMarks.for_level(get_parent(), TreadMarks.FOOTPRINT_COLOR, print_life)
-		_prints.pattern = TreadMarks.Pattern.BOOT
-		_prints.lift = 0.03
+	_prints = _get_trail().ready_prints(get_parent())
 	return _prints
 
 
