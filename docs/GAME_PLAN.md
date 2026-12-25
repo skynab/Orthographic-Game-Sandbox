@@ -809,6 +809,23 @@ Known gaps:
     soon as the flag changes. The Status page names it.
   - The tread marks stay red whatever the paint.
 
+- **Visible damage** (17 checks, `tests/damage.tscn`): the hull shows on the
+  Crawler, on the road and parked, so its state reads without the gauge.
+  `CrawlerDamage` (a node under each model) goes through stages as the hull
+  drops:
+  - **Scuffed** (75% and under): dents on the cab roof and hull, a scratch.
+  - **Battered** (50% and under): more dents and scratches, the bumper knocked
+    crooked, a skirt panel hanging loose, light smoke from the engine. At speed
+    the body shivers and loose bits clank, and crashes throw sparks.
+  - **Wrecked** (25% and under): holes, soot on the cab roof, a cracked
+    windscreen, dark smoke; the engine note wobbles and coughs, and at night the
+    left headlight flickers. The radio (or Juno, or Otto in the Reach) says to
+    get it seen to, once per drop (section `low_hull`).
+  - **Limping** (empty): thick black smoke.
+  - Most marks sit on the cab roof and the uncovered hull top, which is what the
+    road camera sees. Dents are a darker shade of the paint, so they follow a
+    repaint. A repair takes it all away.
+
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,

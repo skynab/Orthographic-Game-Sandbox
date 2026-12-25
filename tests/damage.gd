@@ -98,14 +98,14 @@ func _run() -> void:
 
 	await _hull(0.7)
 	await _frames(60)
-	_check("scuffed: a few dents and a scratch", damage.stage == CrawlerDamage.SCUFFED and damage.mark_count("dent") == 2 and damage.mark_count("scratch") == 1, "%d marks" % damage.mark_count())
+	_check("scuffed: a few dents and a scratch", damage.stage == CrawlerDamage.SCUFFED and damage.mark_count("dent") == 3 and damage.mark_count("scratch") == 1, "%d marks" % damage.mark_count())
 	_check("no smoke yet, bumper still straight", damage.smoke_count() == 0 and is_zero_approx(_bumper_tilt(model)))
 	var paint := CrawlerPaint.scheme(CrawlerPaint.current())
-	_check("dents are a darker shade of the paint", _mark_color(model, "Dent").is_equal_approx((paint.body as Color).darkened(0.32)))
+	_check("dents are a darker shade of the paint", _mark_color(model, "Dent").is_equal_approx((paint.body as Color).darkened(CrawlerDamage.DENT_SHADE)))
 
 	await _hull(0.45)
 	await _wait_until(func() -> bool: return damage.smoke_count() > 0, 120)
-	_check("battered: more dents, a crooked bumper and a loose panel", damage.stage == CrawlerDamage.BATTERED and damage.mark_count("dent") == 4
+	_check("battered: more dents, a crooked bumper and a loose panel", damage.stage == CrawlerDamage.BATTERED and damage.mark_count("dent") == 5 and damage.mark_count("scratch") == 3
 			and _bumper_tilt(model) > 5.0 and model.get_node_or_null("Body/DamageMarks/LoosePanel") != null)
 	_check("and light smoke from the engine", damage.smoke_count() > 0)
 	var smoke := damage.get_children().filter(func(c: Node) -> bool: return c.name.begins_with("Smoke"))
@@ -114,7 +114,7 @@ func _run() -> void:
 
 	await _hull(0.2)
 	await _frames(90)
-	_check("wrecked: holes and a cracked windscreen", damage.stage == CrawlerDamage.WRECKED and damage.mark_count("hole") == 3 and damage.mark_count("crack") == 3)
+	_check("wrecked: holes, soot and a cracked windscreen", damage.stage == CrawlerDamage.WRECKED and damage.mark_count("hole") == 3 and damage.mark_count("crack") == 3 and damage.mark_count("scorch") == 1)
 	var wrecked_puffs := damage.smoke_count()
 	smoke = damage.get_children().filter(func(c: Node) -> bool: return c.name.begins_with("Smoke") and not c.is_queued_for_deletion())
 	var dark_smoke: Color = (smoke[smoke.size() - 1].material_override as StandardMaterial3D).albedo_color if not smoke.is_empty() else Color.WHITE
@@ -149,7 +149,7 @@ func _run() -> void:
 	# A repaint recolours the dents.
 	GameState.set_flag(&"paint", "river")
 	await _frames(4)
-	_check("repainting recolours the dents", _mark_color(model, "Dent").is_equal_approx((CrawlerPaint.scheme(&"river").body as Color).darkened(0.32)))
+	_check("repainting recolours the dents", _mark_color(model, "Dent").is_equal_approx((CrawlerPaint.scheme(&"river").body as Color).darkened(CrawlerDamage.DENT_SHADE)))
 
 	# --- Parked, and repaired ------------------------------------------------------------------------
 	await _hull(0.2)

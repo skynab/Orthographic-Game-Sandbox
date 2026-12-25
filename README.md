@@ -112,7 +112,11 @@ first time you need them.
      Beating it ends the ambushes in the Reach.
 8. **On the road.**
    - **Fuel and hull:** watch both. Sand drinks fuel, and rubble and rocks dent the
-     hull.
+     hull. You can see the hull on the Crawler itself: under three quarters it's
+     scuffed and dented, under half the bumper hangs crooked, a panel flaps, loose
+     bits rattle and the engine smokes, and under a quarter there are holes, a
+     cracked windscreen, dark smoke, a coughing engine and a flickering headlight
+     (and the radio tells you to get it seen to). Crashes throw sparks by then.
    - **Tread marks:** the Dustway's open ground is grassland, and the Crawler's back
      wheels leave two red tracks behind it wherever it drives (not through water).
      They fade out after about half a minute. Raider buggies leave pale ones.
@@ -241,7 +245,8 @@ crossings, `tests/portraits.tscn` the painted portraits, `tests/roadside.tscn`
 the people road events put by the road, `tests/audio.tscn` positional sound
 and the music's song form, `tests/tread_marks.tscn` the green ground and the
 Crawler's tread marks, `tests/fresh_tracks.tscn` Tobin's job: the Wreckers'
-trail, their camp and the spotlight, and `tests/paint.tscn` the paint jobs. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+trail, their camp and the spotlight, `tests/paint.tscn` the paint jobs, and
+`tests/damage.tscn` the hull's damage on the Crawler. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

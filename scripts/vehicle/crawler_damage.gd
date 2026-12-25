@@ -21,26 +21,33 @@ const THRESHOLDS := [INF, 0.75, 0.5, 0.25, 0.0]
 
 ## Smoke puffs: [seconds between, colour, size] by stage (none below BATTERED).
 const SMOKE := {
-	BATTERED: [0.5, Color(0.66, 0.64, 0.62, 0.5), 0.45],
-	WRECKED: [0.22, Color(0.32, 0.31, 0.32, 0.65), 0.6],
-	LIMPING: [0.11, Color(0.14, 0.14, 0.15, 0.8), 0.75],
+	BATTERED: [0.42, Color(0.86, 0.85, 0.82, 0.6), 0.6],
+	WRECKED: [0.2, Color(0.36, 0.35, 0.36, 0.75), 0.8],
+	LIMPING: [0.1, Color(0.13, 0.13, 0.14, 0.85), 0.95],
 }
 ## Where the engine smokes from (model space): under the cab, at the front.
 const SMOKE_FROM := Vector3(-0.35, 1.45, -1.55)
 
+## How much darker than the paint a dent is.
+const DENT_SHADE := 0.42
+
 ## [stage it appears at, kind, size, position, rotation degrees]. Kinds:
-## dent (darker paint), scratch (bare metal), hole (near black), crack (glass).
+## dent (darker paint), scratch (bare metal), hole (near black), crack (glass),
+## scorch (soot). Most sit on the cab roof and the uncovered hull top, which
+## is what the road camera sees.
 const MARKS := [
-	[SCUFFED, "dent", Vector3(0.02, 0.3, 0.5), Vector3(-1.01, 1.0, 0.6), Vector3.ZERO],
-	[SCUFFED, "scratch", Vector3(0.02, 0.05, 0.9), Vector3(1.01, 1.15, -0.4), Vector3(8, 0, 0)],
-	[SCUFFED, "dent", Vector3(0.5, 0.02, 0.4), Vector3(0.3, 1.41, 1.45), Vector3.ZERO],
-	[BATTERED, "dent", Vector3(0.02, 0.25, 0.35), Vector3(0.91, 1.75, -0.6), Vector3.ZERO],
-	[BATTERED, "dent", Vector3(0.02, 0.35, 0.45), Vector3(-1.01, 0.95, -1.2), Vector3.ZERO],
-	[BATTERED, "scratch", Vector3(0.7, 0.02, 0.05), Vector3(-0.3, 1.41, 0.15), Vector3(0, 20, 0)],
-	[BATTERED, "scratch", Vector3(0.02, 0.05, 0.6), Vector3(-1.01, 1.2, -0.2), Vector3(-10, 0, 0)],
-	[WRECKED, "hole", Vector3(0.02, 0.28, 0.4), Vector3(1.01, 1.0, 0.25), Vector3.ZERO],
-	[WRECKED, "hole", Vector3(0.42, 0.02, 0.32), Vector3(0.1, 1.41, 0.15), Vector3.ZERO],
-	[WRECKED, "hole", Vector3(0.02, 0.2, 0.3), Vector3(-0.91, 1.8, -0.9), Vector3.ZERO],
+	[SCUFFED, "dent", Vector3(0.5, 0.02, 0.35), Vector3(0.35, 2.21, -1.1), Vector3.ZERO],
+	[SCUFFED, "dent", Vector3(0.6, 0.02, 0.25), Vector3(-0.3, 1.41, 1.65), Vector3.ZERO],
+	[SCUFFED, "dent", Vector3(0.02, 0.3, 0.5), Vector3(-1.01, 1.0, -1.2), Vector3.ZERO],
+	[SCUFFED, "scratch", Vector3(0.06, 0.02, 0.9), Vector3(-0.55, 1.41, 0.05), Vector3(0, 15, 0)],
+	[BATTERED, "dent", Vector3(0.4, 0.02, 0.3), Vector3(-0.4, 2.21, -0.55), Vector3.ZERO],
+	[BATTERED, "dent", Vector3(0.7, 0.02, 0.22), Vector3(0.4, 1.41, -1.65), Vector3.ZERO],
+	[BATTERED, "scratch", Vector3(0.7, 0.02, 0.05), Vector3(0.0, 2.212, -0.9), Vector3(0, -25, 0)],
+	[BATTERED, "scratch", Vector3(0.02, 0.06, 1.2), Vector3(1.01, 1.2, 0.3), Vector3(6, 0, 0)],
+	[WRECKED, "hole", Vector3(0.5, 0.02, 0.4), Vector3(0.45, 1.415, 0.15), Vector3.ZERO],
+	[WRECKED, "hole", Vector3(0.35, 0.02, 0.3), Vector3(0.45, 2.215, -0.45), Vector3.ZERO],
+	[WRECKED, "hole", Vector3(0.02, 0.3, 0.45), Vector3(1.01, 1.0, -0.6), Vector3.ZERO],
+	[WRECKED, "scorch", Vector3(0.8, 0.015, 0.6), Vector3(-0.2, 2.211, -1.05), Vector3(0, 10, 0)],
 	[WRECKED, "crack", Vector3(0.62, 0.025, 0.01), Vector3(0.15, 1.95, -1.556), Vector3(0, 0, 24)],
 	[WRECKED, "crack", Vector3(0.36, 0.025, 0.01), Vector3(-0.22, 1.88, -1.556), Vector3(0, 0, -32)],
 	[WRECKED, "crack", Vector3(0.3, 0.025, 0.01), Vector3(0.42, 1.86, -1.556), Vector3(0, 0, -60)],
@@ -133,17 +140,18 @@ func _rebuild() -> void:
 	body.add_child(marks)
 	var paint := CrawlerPaint.scheme(CrawlerPaint.current())
 	var colors := {
-		"dent": (paint.body as Color).darkened(0.32),
-		"scratch": Color(0.72, 0.7, 0.66),
-		"hole": Color(0.08, 0.07, 0.08),
+		"dent": (paint.body as Color).darkened(DENT_SHADE),
+		"scratch": Color(0.86, 0.85, 0.8),
+		"hole": Color(0.06, 0.05, 0.06),
 		"crack": Color(0.86, 0.9, 0.92),
+		"scorch": Color(0.2, 0.18, 0.17),
 	}
 	for mark: Array in MARKS:
 		if stage >= int(mark[0]):
 			var kind: String = mark[1]
 			var color: Color = colors[kind]
 			if kind == "dent" and float((mark[3] as Vector3).y) > 1.6:
-				color = (paint.cab as Color).darkened(0.32)  # on the cab
+				color = (paint.cab as Color).darkened(DENT_SHADE)  # on the cab
 			ToonMaterials.box(marks, mark[2], mark[3], color, mark[4]).name = kind.capitalize()
 	# Knocked about: the bumper sits crooked and a skirt panel hangs loose.
 	var bumper := body.get_node_or_null("Bumper") as Node3D
