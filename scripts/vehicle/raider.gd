@@ -6,6 +6,8 @@ extends CharacterBody3D
 ## on the other side. Roof-gun bolts wear its plating down (`health`).
 ## Caught by the Crawler's nose at speed it takes a beating, and the ram plow
 ## wrecks it outright. When the chase ends, any left break off and leave.
+## Its back wheels leave pale tracks (TreadMarks.RAIDER_COLOR); on a road,
+## only when it swerves in to ram.
 
 signal wrecked(raider: Raider)
 
@@ -28,6 +30,8 @@ const DARK := Color(0.13, 0.12, 0.13)
 const STEEL := Color(0.45, 0.44, 0.46)
 const LAMP_IDLE := Color(0.5, 0.42, 0.25)
 const LAMP_LIT := Color(1.0, 0.85, 0.35)
+## The back wheels (local x, z), where its tracks start.
+const TREAD_WHEELS := [Vector2(-0.78, 0.75), Vector2(0.78, 0.75)]
 
 var mode := Mode.CATCH_UP
 ## Which flank it runs on: 1 = the Crawler's right, -1 = its left.
@@ -44,6 +48,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _visual: Node3D
 var _wheels: Array[Node3D] = []
 var _lamp: MeshInstance3D
+var _treads := TreadLayer.new(TreadMarks.RAIDER_COLOR, 0.3, 0.5)
 
 
 func _ready() -> void:
@@ -114,6 +119,17 @@ func _physics_process(delta: float) -> void:
 	_check_contact()
 	_advance_mode()
 	_animate(delta)
+	_lay_tracks()
+
+
+func _lay_tracks() -> void:
+	var wheels: Array[Vector3] = []
+	for wheel: Vector2 in TREAD_WHEELS:
+		wheels.append(to_global(Vector3(wheel.x, 0.0, wheel.y)))
+	var ground := Terrain.get_params(Terrain.sample_at(get_world_3d(), global_position))
+	var style := Terrain.track_style(ground)
+	var rolling: bool = ground.get("marks", true) and is_on_floor() and (not style.skids_only or mode == Mode.SWERVE)
+	_treads.lay(get_parent(), wheels, rolling, style)
 
 
 func _goal() -> Vector3:

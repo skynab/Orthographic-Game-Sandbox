@@ -20,6 +20,11 @@ else
 Otto: Courier? Otto, Lowmarket fuel. Your engine sounds thirsty. Come see me. [if has_flag("met_otto")]
 Juno: We're getting low out here, courier. Lowmarket has fuel. [if in_crew("juno") and not has_flag("met_otto")]
 
+~ low_hull
+Otto: That's a lot of smoke for one crawler, courier. I do repairs, off the barge. [if has_flag("met_otto")]
+Juno: She's smoking, courier. Lowmarket, before something important falls off. [if in_crew("juno") and not has_flag("met_otto")]
+Dispatch: Courier, you're trailing smoke. Find a mechanic. [if not in_crew("juno") and not has_flag("met_otto")]
+
 ~ out_of_fuel
 Juno: We're dry. Crawl it in to Lowmarket, slowly. [if in_crew("juno")]
 

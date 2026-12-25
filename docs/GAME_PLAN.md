@@ -333,7 +333,7 @@ The overworld runs at a steady 60 fps.
 
 What's in:
 - **The Crawler:** arcade handling (see `scripts/vehicle/crawler.gd`), with terrain
-  zones for road, dirt, sand and rubble.
+  zones for road, dirt (shown as grass), sand and rubble.
 - **Fuel and hull** are kept in `GameState`. At zero the Crawler limps at 3 m/s, so
   you can't get stuck. Juno refuels and patches it for free for now (costs come with
   Phase 5).
@@ -448,7 +448,8 @@ What's in, by the plan's list:
 Known gaps:
 - **Content:** the zone is shorter than planned. Road-event characters existed only
   in dialogue, and portraits were placeholders. Both were fixed in Phase 7.
-- **Audio:** the music is simple loops. (Positional sound came in Phase 7.)
+- **Audio:** the music was simple 8-bar loops, with no positional sound. Both
+  were fixed in Phase 7.
 - **A boss death that didn't reproduce:** in one recorded run the boss died with no
   logged cause. It never happened again, and the full-slice test checks for it.
 
@@ -725,6 +726,88 @@ Known gaps:
     winch and the roadside chains use it. The courier's and the Crawler's own
     sounds (always mid-screen), the UI, and story beats such as Marrow Gate opening
     stay centred.
+
+- **Music in song form** (8 more checks in `tests/audio.tscn`): every track was
+  one 8-bar loop (13 to 27 seconds). Now each is a 32-bar song, 51 seconds (the
+  boss) to 107 (the ending), before it loops:
+  - **A:** the progression, with a melodic phrase and its answer.
+  - **A2:** the phrase again with a new answer, and the arpeggio runs downward.
+  - **B:** a bridge up a fourth, with drums a step thinner, held bass and a slow
+    countermelody. It ends on the progression's last two bars to lead home.
+  - **A3:** the melody an octave up in a thinner voice.
+  - A drum fill (a snare roll, or toms in the quiet tracks) closes each section.
+  - Tracks are brought down to peak at 0.95 instead of clipping. Rendering takes
+    about 8 seconds on the background thread, the track a level is waiting for
+    first, and caches from older versions are deleted.
+
+- **Tread marks** (36 checks, `tests/tread_marks.tscn`): the Dustway's open
+  ground is green grassland now (its "dirt" terrain shows as Grass on the HUD,
+  and kicks up green-brown dust), and the Crawler leaves red tracks on it:
+  - Each back wheel lays a strip every half metre it rolls, joined end to end,
+    so the two tracks follow turns and handbrake slides. Each segment has a solid
+    stripe and a fainter one, for a tread pattern.
+  - `TreadMarks` is one MultiMesh in the level (4096 strips in a ring buffer), so
+    a long drive overwrites the oldest marks instead of adding nodes. Its shader
+    bands the light like the toon shader, so the tracks dim at dusk and show in
+    the headlights. They fade out over the last 8 of their 30 seconds.
+  - Water (the Reach's shallows, `"marks": false` in `Terrain`) takes no marks,
+    and a jump (arriving, the winch) starts the tracks afresh instead of drawing a
+    strip across it.
+  - Colour, width and spacing are exports on the Crawler (`tread_color`,
+    `tread_width`, `tread_spacing`).
+  - **The ground shapes them** (a `tracks` entry per ground in `Terrain`): each
+    mark carries its own lifetime and strength. Roads take only skids (sliding
+    sideways, the handbrake at speed, braking hard): thin, faint and short-lived.
+    Sand takes ruts half as wide again that last half as long. Rubble leaves
+    broken tracks (40% of strips left out). Mud holds wider tracks twice as long.
+    The tracks stay red everywhere.
+  - **Dust storms** age every mark four times as fast while they blow.
+  - Raider buggies mark roads only when they swerve in to ram.
+
+- **Fresh Tracks, Tobin's side job** (44 checks, `tests/fresh_tracks.tscn`): a
+  job about reading tracks, built on the tread marks.
+  - **The ask:** once the gate's open, Tobin says Wreckers robbed his supply cart.
+    It lies in the ditch on the main road east of the junction, a stop with no
+    zone (`PointOfInterest` can now start a conversation, and `gone_flag` takes
+    it off the map once you've looked).
+  - **The trail:** `RaiderTrail` lays two pale tracks along a route of points,
+    smoothed into curves with a little wander, as a Wrecker buggy's wheels would.
+    They don't fade, and they show while the job's under way. At night the
+    toon-lit marks show up in the headlights.
+  - **The fork:** the loaded buggy's tracks are wider. Where the two buggies
+    split, a crew member (or the narrator) points out the deeper set. The lighter
+    set is a decoy that ends at an empty buggy with 15 scrap.
+  - **The camp:** hidden until you drive up on it. Its scenery (tents, buggy,
+    lamp mast) only exists once the job's known: `FlagVisibility` can now switch
+    off what's under it, collision and all. Nearing it plays a line and puts the
+    Wrecker Camp stop on the map (`ChatterTrigger.require_flag`, and its
+    `once_flag` is the stop's `appear_flag`).
+  - **The fight** (`scenes/world/zones/wrecker_camp.tscn`): Kettle (a brute, with a
+    health bar once he's seen you), two gunners, two rushers and a turret among
+    sandbags and tents. Cleared, it stays cleared. Then Tobin's crates and the
+    spotlight on the mast can be taken, plus a fuel drum (20 scrap) and a
+    first-aid box.
+  - **The rewards:** Tobin pays 50 scrap for his stock, or 75 if you push (he likes
+    you less). The spotlight perk mounts a lamp on the cab roof that lights a
+    cone of ground well past the headlights at night. Tobin gets an epilogue line.
+  - **Raiders' own tracks:** buggies in a road chase leave pale tracks
+    (`TreadLayer`, shared with the Crawler; marks of one colour share one
+    `TreadMarks` per level). None on water.
+
+- **Paint jobs** (30 checks, `tests/paint.tscn`): Juno's garage has a second
+  page, Paint (the map button or a click on its tab switches pages, and Juno's
+  menu has "Can you paint the Crawler?", which opens straight onto it).
+  - Seven schemes (`CrawlerPaint.SCHEMES`), each a hull, cab and trim colour,
+    some with a stripe over the cab, along the top and down both flanks: Courier
+    Ochre (the old colours), Salt Flat, River Blue, Dusk Orange, Night Run (black
+    with a red stripe), the Tern (teal and cream with a tern on the cab roof and
+    doors, free once Juno's job is done) and Wrecker Rust (after Tobin's job).
+  - A first coat costs 15 to 30 scrap; switching back to one you've had is free.
+    The page shows a side view of the Crawler in the scheme in focus.
+  - The scheme is the flag `paint` (saved with the game). A `CrawlerPaint` node
+    under each Crawler model (on the road and parked in zones) repaints it as
+    soon as the flag changes. The Status page names it.
+  - The tread marks stay red whatever the paint.
 
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 

@@ -16,6 +16,8 @@ func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	$CrewCamp.enabled = show_crew
 	$Model/Body.add_child(FreightCrates.new())
+	$Model.add_child(CrawlerPaint.new())
+	$Model.add_child(CrawlerDamage.new())
 
 
 func _on_interacted(_by: Node) -> void:

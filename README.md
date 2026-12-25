@@ -49,10 +49,25 @@ first time you need them.
      a toll gate at the Cut, and every ambush on the road is his. Pay him (Sable
      won't like it), fight him and his crew, or, if Sable trusts you enough, let her
      talk him down. Fight or talk, the ambushes stop.
+   - **Tobin: Fresh Tracks.** Once the gate's open, ask Tobin why he looks worried.
+     Wreckers robbed his supply cart on the main road east of the junction. Look at
+     the cart, then follow the Wreckers' pale tyre tracks across the grass (at
+     night they show up in the headlights). Where they fork, keep to the deeper,
+     wider set; the lighter one is a decoy that ends at an empty buggy with a
+     little scrap. The camp isn't on the map until you drive up on it. Beat
+     Kettle's crew there, take back Tobin's crates (he pays 50 scrap, or 75 if
+     you push your luck), and take their spotlight: a roof lamp that lights the
+     ground well past the headlights.
 6. **Juno's garage.** Ask Juno at Marrow Gate to upgrade the Crawler and her
    garage screen opens: fifteen upgrades in six branches (Drive, Hull, Fuel,
    Workshop, Arms, Rig), up to three tiers each.
    - Each tier needs the one above it.
+   - **Paint jobs:** the garage's Paint page (Tab or Back/View switches pages, or
+     ask Juno to paint the Crawler) has seven schemes, with a side view of the
+     Crawler in each. A first coat costs 15 to 30 scrap; going back to one you've
+     had is free. Two are rewards: the Tern's teal and cream with a tern on the cab
+     (free, after Juno's job) and Wrecker rust (after Tobin's). The tread marks
+     stay red whatever the paint.
    - The top Drive, Hull and Workshop upgrades also need a salvage part. There's a
      crate of salvage at the Old Test Track, one at the Pump Station and one at the
      Tern.
@@ -98,6 +113,12 @@ first time you need them.
 8. **On the road.**
    - **Fuel and hull:** watch both. Sand drinks fuel, and rubble and rocks dent the
      hull.
+   - **Tread marks:** the Dustway's open ground is grassland, and the Crawler's back
+     wheels leave two red tracks behind it wherever it drives (not through water).
+     They fade out after about half a minute. Raider buggies leave pale ones.
+     The ground shapes them: roads only show skids and hard braking, sand takes
+     wide, soft ruts that blow over quickly, rubble leaves broken tracks, and the
+     Reach's mud holds deep ones twice as long. A dust storm wears them all away.
    - **Road events:** things happen every few hundred metres: a hitchhiker, ambushes
      (ram through, or get out and fight), a stranded trader, and dust storms.
    - **The wreck:** a wrecked green truck by the road is worth stopping for.
@@ -113,13 +134,16 @@ first time you need them.
 
 **F2** cycles levels: the outpost, the overworld, the Pump Station, the arena, the
 movement course, the original render test room, the Tern, the Cut, the Spillway, the
-Reach, Lowmarket, the Drowned Light and the Dredge Yard. **F3** shows a debug readout.
+Reach, Lowmarket, the Drowned Light, the Dredge Yard and the Wrecker Camp. **F3** shows a
+debug readout.
 
 Everything you see and hear is generated in code: low-poly models built at
 runtime, and chiptune music, sound effects and ambient beds (wind, water)
 synthesized at startup. There are no
 art or audio files. The music is rendered once on a background thread and cached
-in `user://audio_cache`.
+in `user://audio_cache` (about 8 seconds for all nine tracks, the one a level is
+waiting for first). Each track is a 32-bar song, about one to two minutes,
+before it loops.
 
 | Action | Keyboard + mouse | Gamepad |
 |---|---|---|
@@ -214,7 +238,10 @@ Depot's ending. `tests/road_chase.tscn` covers the roof gun and road chases, and
 `tests/freight.tscn` the freight boards and deliveries, `tests/day_night.tscn`
 the road clock, lighting and headlights, `tests/winch.tscn` the winch
 crossings, `tests/portraits.tscn` the painted portraits, `tests/roadside.tscn`
-the people road events put by the road, and `tests/audio.tscn` positional sound. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+the people road events put by the road, `tests/audio.tscn` positional sound
+and the music's song form, `tests/tread_marks.tscn` the green ground and the
+Crawler's tread marks, `tests/fresh_tracks.tscn` Tobin's job: the Wreckers'
+trail, their camp and the spotlight, and `tests/paint.tscn` the paint jobs. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

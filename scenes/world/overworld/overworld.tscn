@@ -17,6 +17,11 @@
 [ext_resource type="Script" path="res://scripts/world/chatter_trigger.gd" id="e8"]
 [ext_resource type="Script" path="res://scripts/world/talk_spot.gd" id="e9"]
 [ext_resource type="Script" path="res://scripts/world/winch_crossing.gd" id="winch_script"]
+[ext_resource type="Script" path="res://scripts/world/raider_trail.gd" id="raider_trail"]
+[ext_resource type="Script" path="res://scripts/world/flag_visibility.gd" id="flag_vis"]
+[ext_resource type="PackedScene" path="res://scenes/props/tent.tscn" id="prop_tent"]
+[ext_resource type="PackedScene" path="res://scenes/props/sandbags.tscn" id="prop_sandbags"]
+[ext_resource type="PackedScene" path="res://scenes/props/barrel.tscn" id="prop_barrel"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -30,7 +35,7 @@ tonemap_mode = 0
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2"]
 render_priority = 0
 shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.6, 0.48, 0.34, 1)
+shader_parameter/albedo = Color(0.32, 0.54, 0.27, 1)
 shader_parameter/world_detail = true
 shader_parameter/detail_texture = ExtResource("ground_noise")
 shader_parameter/detail_strength = 0.16
@@ -230,6 +235,74 @@ size = Vector3(7, 3, 77.386)
 render_priority = 0
 shader = ExtResource("e2")
 shader_parameter/albedo = Color(0.3, 0.46, 0.5, 1)
+
+[sub_resource type="ShaderMaterial" id="FT_Wood"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.5, 0.36, 0.22, 1)
+
+[sub_resource type="ShaderMaterial" id="FT_Dark"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.13, 0.12, 0.13, 1)
+
+[sub_resource type="ShaderMaterial" id="FT_Rust"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.6, 0.3, 0.18, 1)
+
+[sub_resource type="ShaderMaterial" id="FT_Steel"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.45, 0.44, 0.46, 1)
+
+[sub_resource type="ShaderMaterial" id="FT_Lamp"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(1, 0.86, 0.4, 1)
+
+[sub_resource type="ShaderMaterial" id="FT_Ember"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.92, 0.42, 0.16, 1)
+
+[sub_resource type="ShaderMaterial" id="FT_Tarp"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.34, 0.4, 0.3, 1)
+
+[sub_resource type="ShaderMaterial" id="FT_Crate"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.72, 0.56, 0.32, 1)
+
+[sub_resource type="ShaderMaterial" id="FT_Rag"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.8, 0.2, 0.16, 1)
+
+[sub_resource type="ShaderMaterial" id="FT_Stone"]
+render_priority = 0
+shader = ExtResource("e2")
+shader_parameter/albedo = Color(0.46, 0.42, 0.38, 1)
+
+[sub_resource type="BoxShape3D" id="FT_CartShape"]
+size = Vector3(1.6, 1.2, 2.4)
+
+[sub_resource type="BoxShape3D" id="FT_BuggyShape"]
+size = Vector3(1.5, 0.9, 2.3)
+
+[sub_resource type="BoxShape3D" id="FT_CratesShape"]
+size = Vector3(2.4, 1.4, 1.8)
+
+[sub_resource type="SphereShape3D" id="FT_SearchSphere"]
+radius = 3.0
+
+[sub_resource type="BoxShape3D" id="FT_ForkArea"]
+size = Vector3(14, 6, 14)
+
+[sub_resource type="BoxShape3D" id="FT_CampArea"]
+size = Vector3(56, 6, 44)
 
 [node name="Overworld" type="Node3D"]
 script = ExtResource("e1")
@@ -3367,3 +3440,426 @@ display_name = "South winch"
 position = Vector3(20, 0, -88)
 script = ExtResource("winch_script")
 display_name = "North winch"
+
+[node name="TobinCart" type="Node3D" parent="Landmarks"]
+position = Vector3(-73, 0, -10.5)
+rotation_degrees = Vector3(0, 14, 0)
+script = ExtResource("flag_vis")
+flag = &"trail_known"
+disable_when_hidden = true
+
+[node name="Bed" type="CSGBox3D" parent="Landmarks/TobinCart"]
+position = Vector3(0, 0.7, 0)
+rotation_degrees = Vector3(0, 0, 82)
+size = Vector3(1.4, 0.5, 2.0)
+material = SubResource("FT_Wood")
+
+[node name="Boards" type="CSGBox3D" parent="Landmarks/TobinCart"]
+position = Vector3(0.5, 0.7, 0)
+rotation_degrees = Vector3(0, 0, 82)
+size = Vector3(0.1, 1.4, 2.0)
+material = SubResource("FT_Wood")
+
+[node name="Shaft" type="CSGBox3D" parent="Landmarks/TobinCart"]
+position = Vector3(-0.2, 0.15, -1.7)
+rotation_degrees = Vector3(0, 18, 0)
+size = Vector3(0.1, 0.1, 1.4)
+material = SubResource("FT_Dark")
+
+[node name="WheelUp" type="CSGCylinder3D" parent="Landmarks/TobinCart"]
+position = Vector3(-0.1, 1.35, 0)
+rotation_degrees = Vector3(0, 0, 0)
+radius = 0.35
+height = 0.12
+sides = 8
+material = SubResource("FT_Dark")
+
+[node name="WheelLoose" type="CSGCylinder3D" parent="Landmarks/TobinCart"]
+position = Vector3(1.6, 0.06, 1.4)
+radius = 0.35
+height = 0.12
+sides = 8
+material = SubResource("FT_Dark")
+
+[node name="CrateLid" type="CSGBox3D" parent="Landmarks/TobinCart"]
+position = Vector3(-1.5, 0.04, 1.2)
+rotation_degrees = Vector3(0, 35, 0)
+size = Vector3(0.5, 0.06, 0.4)
+material = SubResource("FT_Crate")
+
+[node name="Scuff" type="CSGBox3D" parent="Landmarks/TobinCart"]
+position = Vector3(0.6, 0.02, -0.4)
+size = Vector3(3.2, 0.03, 4.4)
+material = SubResource("FT_Stone")
+
+[node name="Body" type="StaticBody3D" parent="Landmarks/TobinCart"]
+position = Vector3(0, 0.6, 0)
+rotation_degrees = Vector3(0, 0, 82)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/TobinCart/Body"]
+shape = SubResource("FT_CartShape")
+
+[node name="DecoyBuggy" type="Node3D" parent="Landmarks"]
+position = Vector3(0.5, 0, -76)
+script = ExtResource("flag_vis")
+flag = &"trail_known"
+disable_when_hidden = true
+
+[node name="Buggy" type="Node3D" parent="Landmarks/DecoyBuggy"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(6, -100, -4)
+
+[node name="Chassis" type="CSGBox3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(0, 0.55, 0)
+size = Vector3(1.4, 0.32, 2.2)
+material = SubResource("FT_Rust")
+
+[node name="Seat" type="CSGBox3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(0, 0.82, 0.55)
+size = Vector3(1.2, 0.26, 0.9)
+material = SubResource("FT_Rust")
+
+[node name="RamBar" type="CSGBox3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(0, 0.5, -1.22)
+size = Vector3(1.5, 0.22, 0.24)
+material = SubResource("FT_Steel")
+
+[node name="CageL" type="CSGBox3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(-0.55, 1.05, -0.1)
+size = Vector3(0.08, 0.7, 0.08)
+material = SubResource("FT_Dark")
+
+[node name="CageR" type="CSGBox3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(0.55, 1.05, -0.1)
+size = Vector3(0.08, 0.7, 0.08)
+material = SubResource("FT_Dark")
+
+[node name="CageTop" type="CSGBox3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(0, 1.4, -0.1)
+size = Vector3(1.18, 0.08, 0.08)
+material = SubResource("FT_Dark")
+
+[node name="Pole" type="CSGBox3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(-0.55, 1.3, 0.95)
+size = Vector3(0.05, 1.3, 0.05)
+material = SubResource("FT_Dark")
+
+[node name="Rag" type="CSGBox3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(-0.55, 1.8, 1.15)
+size = Vector3(0.04, 0.3, 0.45)
+material = SubResource("FT_Rag")
+
+[node name="Wheel0" type="CSGCylinder3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(-0.78, 0.38, -0.75)
+rotation_degrees = Vector3(0, 0, 90)
+radius = 0.38
+height = 0.3
+sides = 8
+material = SubResource("FT_Dark")
+
+[node name="Wheel1" type="CSGCylinder3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(0.78, 0.38, -0.75)
+rotation_degrees = Vector3(0, 0, 90)
+radius = 0.38
+height = 0.3
+sides = 8
+material = SubResource("FT_Dark")
+
+[node name="Wheel2" type="CSGCylinder3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(-0.78, 0.38, 0.75)
+rotation_degrees = Vector3(0, 0, 90)
+radius = 0.38
+height = 0.3
+sides = 8
+material = SubResource("FT_Dark")
+
+[node name="Wheel3" type="CSGCylinder3D" parent="Landmarks/DecoyBuggy/Buggy"]
+position = Vector3(0.78, 0.38, 0.75)
+rotation_degrees = Vector3(0, 0, 90)
+radius = 0.38
+height = 0.3
+sides = 8
+material = SubResource("FT_Dark")
+
+[node name="Body" type="StaticBody3D" parent="Landmarks/DecoyBuggy"]
+position = Vector3(0, 0.6, 0)
+rotation_degrees = Vector3(0, -100, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/DecoyBuggy/Body"]
+shape = SubResource("FT_BuggyShape")
+
+[node name="Search" type="Node3D" parent="Landmarks/DecoyBuggy"]
+script = ExtResource("e9")
+dialogue_file = "res://data/dialogue/side.dlg"
+section = "trail_decoy"
+prompt = "Search the buggy"
+
+[node name="Interactable" type="Area3D" parent="Landmarks/DecoyBuggy/Search"]
+script = ExtResource("e6")
+prompt_height = 2.4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/DecoyBuggy/Search/Interactable"]
+position = Vector3(0, 1, 0)
+shape = SubResource("FT_SearchSphere")
+
+[node name="WreckerCamp" type="Node3D" parent="Landmarks"]
+position = Vector3(-86, 0, -106)
+script = ExtResource("flag_vis")
+flag = &"trail_known"
+disable_when_hidden = true
+
+[node name="TentBig" parent="Landmarks/WreckerCamp" instance=ExtResource("prop_tent")]
+position = Vector3(-4, 0, -4)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="TentWest" parent="Landmarks/WreckerCamp" instance=ExtResource("prop_tent")]
+position = Vector3(-8, 0, 3)
+rotation_degrees = Vector3(0, -70, 0)
+
+[node name="TentEast" parent="Landmarks/WreckerCamp" instance=ExtResource("prop_tent")]
+position = Vector3(6, 0, -6)
+rotation_degrees = Vector3(0, -10, 0)
+
+[node name="Sandbags0" parent="Landmarks/WreckerCamp" instance=ExtResource("prop_sandbags")]
+position = Vector3(3, 0, 8)
+
+[node name="Sandbags1" parent="Landmarks/WreckerCamp" instance=ExtResource("prop_sandbags")]
+position = Vector3(-1, 0, 8.5)
+rotation_degrees = Vector3(0, 8, 0)
+
+[node name="Barrel0" parent="Landmarks/WreckerCamp" instance=ExtResource("prop_barrel")]
+position = Vector3(-7, 0, -3)
+
+[node name="Barrel1" parent="Landmarks/WreckerCamp" instance=ExtResource("prop_barrel")]
+position = Vector3(-6.3, 0, -3.9)
+
+[node name="FirePit" type="CSGCylinder3D" parent="Landmarks/WreckerCamp"]
+position = Vector3(0, 0.1, 1)
+radius = 0.9
+height = 0.2
+sides = 10
+material = SubResource("FT_Stone")
+
+[node name="Embers" type="CSGCylinder3D" parent="Landmarks/WreckerCamp"]
+position = Vector3(0, 0.22, 1)
+radius = 0.55
+height = 0.06
+sides = 8
+material = SubResource("FT_Ember")
+
+[node name="Crates" type="CSGBox3D" parent="Landmarks/WreckerCamp"]
+position = Vector3(-2, 0.6, -1.5)
+rotation_degrees = Vector3(0, 12, 0)
+size = Vector3(2.2, 1.2, 1.6)
+material = SubResource("FT_Crate")
+
+[node name="Tarp" type="CSGBox3D" parent="Landmarks/WreckerCamp"]
+position = Vector3(-2, 1.25, -1.5)
+rotation_degrees = Vector3(0, 12, 0)
+size = Vector3(2.4, 0.1, 1.8)
+material = SubResource("FT_Tarp")
+
+[node name="CratesBody" type="StaticBody3D" parent="Landmarks/WreckerCamp"]
+position = Vector3(-2, 0.7, -1.5)
+rotation_degrees = Vector3(0, 12, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/WreckerCamp/CratesBody"]
+shape = SubResource("FT_CratesShape")
+
+[node name="Mast" type="CSGBox3D" parent="Landmarks/WreckerCamp"]
+position = Vector3(4, 2.5, 3)
+size = Vector3(0.25, 5, 0.25)
+material = SubResource("FT_Steel")
+
+[node name="MastBrace" type="CSGBox3D" parent="Landmarks/WreckerCamp"]
+position = Vector3(4, 1.2, 3)
+rotation_degrees = Vector3(0, 30, 0)
+size = Vector3(1.4, 0.1, 0.1)
+material = SubResource("FT_Steel")
+
+[node name="Spotlight" type="CSGBox3D" parent="Landmarks/WreckerCamp"]
+position = Vector3(4, 5.1, 2.7)
+rotation_degrees = Vector3(-20, 0, 0)
+size = Vector3(0.9, 0.6, 0.7)
+material = SubResource("FT_Dark")
+
+[node name="SpotlightGlass" type="CSGBox3D" parent="Landmarks/WreckerCamp"]
+position = Vector3(4, 5.1, 2.3)
+rotation_degrees = Vector3(-20, 0, 0)
+size = Vector3(0.7, 0.45, 0.06)
+material = SubResource("FT_Lamp")
+
+[node name="LoadedBuggy" type="Node3D" parent="Landmarks/WreckerCamp"]
+position = Vector3(8, 0, 1)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Chassis" type="CSGBox3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(0, 0.55, 0)
+size = Vector3(1.4, 0.32, 2.2)
+material = SubResource("FT_Rust")
+
+[node name="Seat" type="CSGBox3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(0, 0.82, 0.55)
+size = Vector3(1.2, 0.26, 0.9)
+material = SubResource("FT_Rust")
+
+[node name="RamBar" type="CSGBox3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(0, 0.5, -1.22)
+size = Vector3(1.5, 0.22, 0.24)
+material = SubResource("FT_Steel")
+
+[node name="CageL" type="CSGBox3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(-0.55, 1.05, -0.1)
+size = Vector3(0.08, 0.7, 0.08)
+material = SubResource("FT_Dark")
+
+[node name="CageR" type="CSGBox3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(0.55, 1.05, -0.1)
+size = Vector3(0.08, 0.7, 0.08)
+material = SubResource("FT_Dark")
+
+[node name="CageTop" type="CSGBox3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(0, 1.4, -0.1)
+size = Vector3(1.18, 0.08, 0.08)
+material = SubResource("FT_Dark")
+
+[node name="Pole" type="CSGBox3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(-0.55, 1.3, 0.95)
+size = Vector3(0.05, 1.3, 0.05)
+material = SubResource("FT_Dark")
+
+[node name="Rag" type="CSGBox3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(-0.55, 1.8, 1.15)
+size = Vector3(0.04, 0.3, 0.45)
+material = SubResource("FT_Rag")
+
+[node name="Wheel0" type="CSGCylinder3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(-0.78, 0.38, -0.75)
+rotation_degrees = Vector3(0, 0, 90)
+radius = 0.38
+height = 0.3
+sides = 8
+material = SubResource("FT_Dark")
+
+[node name="Wheel1" type="CSGCylinder3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(0.78, 0.38, -0.75)
+rotation_degrees = Vector3(0, 0, 90)
+radius = 0.38
+height = 0.3
+sides = 8
+material = SubResource("FT_Dark")
+
+[node name="Wheel2" type="CSGCylinder3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(-0.78, 0.38, 0.75)
+rotation_degrees = Vector3(0, 0, 90)
+radius = 0.38
+height = 0.3
+sides = 8
+material = SubResource("FT_Dark")
+
+[node name="Wheel3" type="CSGCylinder3D" parent="Landmarks/WreckerCamp/LoadedBuggy"]
+position = Vector3(0.78, 0.38, 0.75)
+rotation_degrees = Vector3(0, 0, 90)
+radius = 0.38
+height = 0.3
+sides = 8
+material = SubResource("FT_Dark")
+
+[node name="BuggyBody" type="StaticBody3D" parent="Landmarks/WreckerCamp"]
+position = Vector3(8, 0.6, 1)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/WreckerCamp/BuggyBody"]
+shape = SubResource("FT_BuggyShape")
+
+[node name="CampBoulderWest" type="CSGCylinder3D" parent="Rocks"]
+position = Vector3(-101, 2, -101)
+use_collision = true
+radius = 3.5
+height = 4
+sides = 10
+material = SubResource("ShaderMaterial_6")
+
+[node name="CampBoulderNorth" type="CSGCylinder3D" parent="Rocks"]
+position = Vector3(-76, 1.5, -116)
+use_collision = true
+radius = 2.6
+height = 3
+sides = 10
+material = SubResource("ShaderMaterial_6")
+
+[node name="RaiderTrails" type="Node3D" parent="."]
+
+[node name="Loaded" type="Node3D" parent="RaiderTrails"]
+script = ExtResource("raider_trail")
+points = PackedVector3Array(-72.5, 0, -12.5, -71, 0, -20, -66, 0, -30, -58, 0, -40, -54.5, 0, -52, -52, 0, -64, -48, 0, -76, -49, 0, -88, -56, 0, -98, -66, 0, -104, -73, 0, -105.2, -77.2, 0, -105)
+tread_width = 0.42
+wander = 0.6
+
+[node name="Decoy" type="Node3D" parent="RaiderTrails"]
+script = ExtResource("raider_trail")
+points = PackedVector3Array(-54.5, 0, -52, -52, 0, -64, -42, 0, -69.5, -30, 0, -72, -18, 0, -74.5, -8, 0, -75.5, -1, 0, -76)
+tread_width = 0.26
+wander = 0.4
+
+[node name="TobinsCart" type="Node3D" parent="Stops"]
+position = Vector3(-73, 0, -10.5)
+script = ExtResource("e5")
+display_name = "Tobin's Cart"
+appear_flag = &"trail_known"
+gone_flag = &"trail_cart_seen"
+prompt_text = "Look at the cart"
+dialogue_file = "res://data/dialogue/side.dlg"
+section = "trail_cart"
+
+[node name="Interactable" type="Area3D" parent="Stops/TobinsCart"]
+script = ExtResource("e6")
+prompt_height = 2.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stops/TobinsCart/Interactable"]
+position = Vector3(0, 1, 0)
+shape = SubResource("SphereShape3D_34")
+
+[node name="WreckerCamp" type="Node3D" parent="Stops"]
+position = Vector3(-84, 0, -95)
+script = ExtResource("e5")
+display_name = "Wrecker Camp"
+zone_scene = "res://scenes/world/zones/wrecker_camp.tscn"
+zone_spawn = "arrival"
+appear_flag = &"raider_camp_known"
+exit_spawn = "wrecker_camp"
+
+[node name="Interactable" type="Area3D" parent="Stops/WreckerCamp"]
+script = ExtResource("e6")
+prompt_height = 3.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stops/WreckerCamp/Interactable"]
+position = Vector3(0, 1, 0)
+shape = SubResource("SphereShape3D_34")
+
+[node name="WreckerCampExit" type="Marker3D" parent="Stops"]
+position = Vector3(-80, 0, -90)
+rotation_degrees = Vector3(0, 160, 0)
+script = ExtResource("e7")
+id = "wrecker_camp"
+
+[node name="TrailFork" type="Area3D" parent="Chatter"]
+position = Vector3(-52, 1.5, -62)
+script = ExtResource("e8")
+dialogue_file = "res://data/dialogue/side.dlg"
+section = "trail_fork"
+require_flag = &"trail_active"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Chatter/TrailFork"]
+shape = SubResource("FT_ForkArea")
+
+[node name="CampFound" type="Area3D" parent="Chatter"]
+position = Vector3(-84, 1.5, -100)
+script = ExtResource("e8")
+dialogue_file = "res://data/dialogue/side.dlg"
+section = "camp_found"
+once_flag = &"raider_camp_known"
+require_flag = &"trail_active"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Chatter/CampFound"]
+shape = SubResource("FT_CampArea")

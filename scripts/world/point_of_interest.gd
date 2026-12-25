@@ -1,19 +1,26 @@
 class_name PointOfInterest
 extends Node3D
 ## A stop on the overworld. Drive up slowly and press interact to get out: you
-## arrive at the SpawnPoint `zone_spawn` in `zone_scene`. The HUD labels stops
-## on screen and points to them from the screen edge when they're off it.
+## arrive at the SpawnPoint `zone_spawn` in `zone_scene`. A stop with no zone
+## can start a conversation instead (`section`), for something seen from the
+## Crawler. The HUD labels stops on screen and points to them from the screen
+## edge when they're off it.
 
 @export var display_name := "Somewhere"
 @export_file("*.tscn") var zone_scene := ""
 @export var zone_spawn := "arrival"
 ## Only on the map once this flag is set (e.g. a side job told you where it is).
 @export var appear_flag := &""
+## Off the map again once this flag is set (done with it).
+@export var gone_flag := &""
 ## Replaces "Stop at <name>" (e.g. "Cross into the Drowned Reach").
 @export var prompt_text := ""
 ## The SpawnPoint (on this map) where the Crawler waits after this stop: where
 ## you come back out, and where fast travel puts you. "" = no fast travel here.
 @export var exit_spawn := ""
+## With no zone: the conversation stopping here starts.
+@export_file("*.dlg") var dialogue_file := ""
+@export var section := ""
 
 @onready var interactable: Interactable = $Interactable
 ## A lamp that comes on at night (DayCycle), so stops can be found in the dark.
@@ -65,8 +72,17 @@ func _visit_if_here() -> void:
 		visit()
 
 
+## On the map now (its flags allow it).
+func is_present() -> bool:
+	return is_present_for(appear_flag, gone_flag)
+
+
+static func is_present_for(appear: StringName, gone: StringName) -> bool:
+	return (appear == &"" or GameState.is_flag_set(appear)) and (gone == &"" or not GameState.is_flag_set(gone))
+
+
 func _update_presence() -> void:
-	var present := appear_flag == &"" or GameState.is_flag_set(appear_flag)
+	var present := is_present()
 	visible = present
 	interactable.enabled = present
 	if present:
@@ -81,3 +97,5 @@ func _on_interacted(_by: Node) -> void:
 		Freight.deliver_at(StringName(exit_spawn))
 	if not zone_scene.is_empty():
 		SceneLoader.travel(zone_scene, zone_spawn)
+	elif not section.is_empty():
+		Dialogue.start(dialogue_file, section, self)

@@ -7,6 +7,8 @@ extends CharacterBody3D
 ## slip back toward zero, so the handbrake (less grip) lets it slide. The ground
 ## (TerrainZone / Terrain) scales top speed, acceleration, drag, grip and fuel
 ## use. Fuel and hull live in GameState; with either at zero the Crawler limps.
+## The hull shows on the model (CrawlerDamage): dents, holes and smoke, and
+## here a rattle, a coughing engine, a flickering headlight and sparks.
 
 @export_group("Engine")
 @export var max_speed := 22.0
@@ -46,9 +48,31 @@ extends CharacterBody3D
 ## ...when going slower than this.
 @export var interact_max_speed := 4.0
 
+@export_group("Tread marks")
+## The tracks the back wheels leave on the ground (TreadMarks). Alpha = strength.
+@export var tread_color := TreadMarks.CRAWLER_COLOR
+@export var tread_width := 0.4
+## Metres a wheel rolls between track segments.
+@export var tread_spacing := 0.5
+## Skidding (the only marks a road takes): sliding sideways faster than this
+## (m/s), braking hard above `skid_brake_speed`, or the handbrake at speed.
+@export var skid_slip := 2.0
+@export var skid_brake_speed := 5.0
+
+@export_group("Headlights")
+@export var headlight_range := 16.0
+## The Wreckers' spotlight (a perk from Tobin's job), on the cab roof: mounted
+## high and aimed farther ahead than the headlights, so it lights the ground
+## well beyond them.
+@export var spotlight_range := 24.0
+@export var spotlight_pitch := -25.0
+
 @export_group("Camera")
 @export var look_ahead_scale := 0.45
 @export var max_look_ahead := 9.0
+
+## Where the tracks start: the back wheels, left and right (local x, z).
+const TREAD_WHEELS := [Vector2(-1.1, 1.2), Vector2(1.1, 1.2)]
 
 @onready var model: Node3D = $Model
 @onready var _body: Node3D = $Model/Body
@@ -67,6 +91,8 @@ var focused_interactable: Interactable
 var roof_gun: RoofGun
 ## Being winched across a river (WinchCrossing): no driving, no collisions.
 var is_hauled := false
+## The hull's marks and smoke on the model.
+var damage: CrawlerDamage
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _time := 0.0
@@ -76,10 +102,16 @@ var _dust_timer := 0.0
 var _rumble_timer := 0.0
 var _headlights: Array[SpotLight3D] = []
 var _lamps: Array[MeshInstance3D] = []
+var _spotlight: SpotLight3D
+var _spotlight_lamp: MeshInstance3D
 var _reach_shape := SphereShape3D.new()
 var _stopped_time := 0.0
 var _repair_announced := false
 var _engine: AudioStreamPlayer
+var _treads: TreadLayer
+var _rattle_timer := 0.0
+var _cough_timer := 0.0
+var _handbrake := false
 
 
 func _ready() -> void:
@@ -89,6 +121,9 @@ func _ready() -> void:
 	add_to_group("interactor")
 	heading = rotation.y
 	ToonMaterials.add_keep_warm(self)
+	model.add_child(CrawlerPaint.new())
+	damage = CrawlerDamage.new()
+	model.add_child(damage)
 	roof_gun = RoofGun.new()
 	roof_gun.name = "RoofGun"
 	roof_gun.position = Vector3(0, 2.2, -0.8)
@@ -165,6 +200,7 @@ func _physics_process(delta: float) -> void:
 	throttle = Input.get_action_strength("accelerate") - Input.get_action_strength("brake") if in_control else 0.0
 	steer = Input.get_axis("steer_left", "steer_right") if in_control else 0.0
 	var handbrake := in_control and Input.is_action_pressed("handbrake")
+	_handbrake = handbrake
 
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	var fwd := _forward()
@@ -197,6 +233,7 @@ func _physics_process(delta: float) -> void:
 	_check_impacts(pushed)
 	_burn_fuel(ground, global_position.distance_to(before), delta)
 	_field_repair(delta)
+	_lay_tracks(ground)
 	_animate(ground, delta)
 	_update_focus()
 
@@ -238,11 +275,14 @@ func _drive(ground: Dictionary, handbrake: bool, parked: bool, delta: float) -> 
 
 func _check_impacts(pushed: Vector3) -> void:
 	var worst := 0.0
+	var where := global_position
 	for i in get_slide_collision_count():
 		var normal := get_slide_collision(i).get_normal()
 		if normal.y > 0.7:
 			continue  # the ground
-		worst = maxf(worst, -pushed.dot(normal))
+		if -pushed.dot(normal) > worst:
+			worst = -pushed.dot(normal)
+			where = get_slide_collision(i).get_position()
 	if worst > impact_threshold and _impact_cooldown <= 0.0:
 		_impact_cooldown = 0.4
 		var soften := 1.0 - clampf(GameState.upgrade_bonus(&"crash_damage"), 0.0, 1.0)
@@ -250,6 +290,10 @@ func _check_impacts(pushed: Vector3) -> void:
 		GameFeel.shake(clampf(worst * 0.4, 2.0, 7.0))
 		AudioManager.play_sfx(&"crash", 0.0)
 		Freight.jolt()
+		if CrawlerDamage.current_stage() >= CrawlerDamage.BATTERED:
+			# A battered hull throws sparks and loose bits.
+			Burst.spawn(Vector3(where.x, global_position.y + 0.8, where.z), Color(1.0, 0.8, 0.35), 10, 6.0, 0.08, 0.35)
+			AudioManager.play_sfx(&"clank", -6.0)
 
 
 ## Fuel burned per metre right now, with the weather, the governor and upgrades.
@@ -306,20 +350,33 @@ func _field_repair(delta: float) -> void:
 		GameState.crawler_hull = minf(GameState.crawler_hull + field_repair_rate * delta, limit)
 
 
+## Sliding sideways, braking hard or handbraking at speed: what marks a road.
+func is_skidding() -> bool:
+	return absf(lateral_speed) > skid_slip \
+			or (throttle < -0.5 and forward_speed > skid_brake_speed) \
+			or (_handbrake and absf(forward_speed) > 3.0)
+
+
+## Two tracks from the back wheels (TreadLayer), shaped by the ground. None on
+## ground that takes no marks (water), in the air, or on a road unless skidding.
+func _lay_tracks(ground: Dictionary) -> void:
+	if _treads == null:
+		_treads = TreadLayer.new(tread_color, tread_width, tread_spacing)
+	var wheels: Array[Vector3] = []
+	for wheel: Vector2 in TREAD_WHEELS:
+		wheels.append(global_position + _right() * wheel.x - _forward() * wheel.y)
+	var style := Terrain.track_style(ground)
+	var rolling: bool = ground.get("marks", true) and is_on_floor() and (not style.skids_only or is_skidding())
+	_treads.lay(get_parent(), wheels, rolling, style)
+
+
+## The level's tread marks in the Crawler's colour, if any have been laid yet.
+func tread_marks() -> TreadMarks:
+	return _treads.marks if _treads and is_instance_valid(_treads.marks) else null
+
+
 func _sample_terrain() -> StringName:
-	var query := PhysicsPointQueryParameters3D.new()
-	query.position = global_position + Vector3.UP * 0.5
-	query.collision_mask = Layers.TERRAIN
-	query.collide_with_areas = true
-	query.collide_with_bodies = false
-	var best := Terrain.DEFAULT
-	var best_priority := -INF
-	for result in get_world_3d().direct_space_state.intersect_point(query, 8):
-		var zone := result.collider as TerrainZone
-		if zone and zone.zone_priority > best_priority:
-			best_priority = zone.zone_priority
-			best = zone.terrain
-	return best
+	return Terrain.sample_at(get_world_3d(), global_position)
 
 
 func _update_focus() -> void:
@@ -348,12 +405,27 @@ func _animate(ground: Dictionary, delta: float) -> void:
 	var load := clampf(absf(throttle), 0.0, 1.0)
 	_engine.pitch_scale = lerpf(_engine.pitch_scale, 0.7 + absf(forward_speed) / max_speed * 1.1 + load * 0.15, 1.0 - exp(-6.0 * delta))
 	_engine.volume_db = lerpf(_engine.volume_db, -20.0 + load * 6.0, 1.0 - exp(-6.0 * delta))
+	var hurt := CrawlerDamage.current_stage()
+	if hurt >= CrawlerDamage.WRECKED:
+		# A rough engine: the note wobbles, and now and then it coughs.
+		_engine.pitch_scale = maxf(_engine.pitch_scale + sin(_time * 19.0) * 0.025 + randf_range(-0.015, 0.015), 0.3)
+		_cough_timer -= delta
+		if _cough_timer <= 0.0:
+			_cough_timer = randf_range(1.2, 3.0)
+			_engine.volume_db -= 10.0
 	for wheel: Node3D in _wheels:
 		wheel.rotation.x -= forward_speed / 0.45 * delta
 	var lean := -steer * clampf(absf(forward_speed) / max_speed, 0.0, 1.0) * 0.08
 	_body.rotation.z = lerpf(_body.rotation.z, lean, 1.0 - exp(-8.0 * delta))
 	var bumpy := terrain == &"rubble" and absf(forward_speed) > 2.0
 	_body.position.y = randf_range(0.0, 0.06) if bumpy else 0.0
+	# Loose panels rattle at speed: the body shivers, and something clanks.
+	var rattling := hurt >= CrawlerDamage.BATTERED and absf(forward_speed) > 3.0
+	_body.position.x = randf_range(-0.025, 0.025) if rattling else 0.0
+	_rattle_timer -= delta
+	if rattling and _rattle_timer <= 0.0:
+		_rattle_timer = randf_range(0.6, 1.6) if hurt >= CrawlerDamage.WRECKED else randf_range(1.5, 3.5)
+		AudioManager.play_sfx(&"clank", -18.0, randf_range(0.7, 1.1))
 	_rumble_timer -= delta
 	if bumpy and _rumble_timer <= 0.0:
 		_rumble_timer = 0.12
@@ -381,7 +453,7 @@ func _build_headlights() -> void:
 		light.position = Vector3(lamp.position.x * 0.8, 2.4, lamp.position.z + 0.2)
 		light.rotation_degrees = Vector3(-38, 0, 0)
 		light.light_color = Color(1.0, 0.9, 0.68)
-		light.spot_range = 16.0
+		light.spot_range = headlight_range
 		light.spot_angle = 30.0
 		light.spot_attenuation = 0.0  # no 1/d falloff, just the range edge
 		light.spot_angle_attenuation = 0.5
@@ -389,6 +461,23 @@ func _build_headlights() -> void:
 		light.visible = false
 		_body.add_child(light)
 		_headlights.append(light)
+	# The spotlight, shown once it's fitted.
+	_spotlight_lamp = ToonMaterials.box(_body, Vector3(0.5, 0.32, 0.36), Vector3(0.5, 2.38, -1.25), Color(0.13, 0.12, 0.13))
+	_spotlight_lamp.name = "SpotlightLamp"
+	var glass := ToonMaterials.box(_spotlight_lamp, Vector3(0.4, 0.22, 0.04), Vector3(0, 0, -0.2), Color(1.0, 0.86, 0.4))
+	_lamps.append(glass)
+	_spotlight = SpotLight3D.new()
+	_spotlight.name = "Spotlight"
+	_spotlight.position = Vector3(0.0, 4.2, -1.0)
+	_spotlight.rotation_degrees = Vector3(spotlight_pitch, 0, 0)
+	_spotlight.light_color = Color(1.0, 0.94, 0.78)
+	_spotlight.spot_range = spotlight_range
+	_spotlight.spot_angle = 26.0
+	_spotlight.spot_attenuation = 0.0
+	_spotlight.spot_angle_attenuation = 0.3
+	_spotlight.shadow_enabled = false
+	_spotlight.visible = false
+	_body.add_child(_spotlight)
 	_update_headlights()
 
 
@@ -396,11 +485,28 @@ func headlights_on() -> bool:
 	return not _headlights.is_empty() and _headlights[0].visible
 
 
+## How far the lit lights reach (m): the headlights, or the spotlight once fitted.
+func headlights_reach() -> float:
+	var reach := 0.0
+	for light: SpotLight3D in _headlights + [_spotlight]:
+		if light and light.visible:
+			reach = maxf(reach, light.spot_range)
+	return reach
+
+
 func _update_headlights() -> void:
 	var dark := DayCycle.darkness()
 	for light in _headlights:
 		light.visible = dark > 0.05
 		light.light_energy = 2.6 * dark
+	# A wrecked hull's left headlight flickers on a loose wire.
+	if not _headlights.is_empty() and CrawlerDamage.current_stage() >= CrawlerDamage.WRECKED and randf() < 0.15:
+		_headlights[0].light_energy *= randf_range(0.05, 0.4)
+	var fitted := GameState.has_perk(&"spotlight")
+	if _spotlight:
+		_spotlight_lamp.visible = fitted
+		_spotlight.visible = fitted and dark > 0.05
+		_spotlight.light_energy = 3.0 * dark
 	for lamp in _lamps:
 		lamp.set_instance_shader_parameter(&"tint", Color(1.0, 0.92, 0.65, dark * 0.9))
 

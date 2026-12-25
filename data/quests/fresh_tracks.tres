@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fresh_tracks"
+title = "Fresh Tracks"
+stages = PackedStringArray("Wreckers robbed Tobin's supply cart on the main road, east of the junction. Find the cart.", "Follow the Wreckers' pale tyre tracks from Tobin's cart.", "The tracks end at a Wrecker camp in the north of the Dustway. Get Tobin's stock back.", "Take Tobin's stock back to him at Marrow Gate.")
+done_text = "Tobin has his stock back, and the Wreckers' camp stands empty."

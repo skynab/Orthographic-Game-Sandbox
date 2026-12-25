@@ -11,6 +11,12 @@ Dispatch: That's Rust Pit ahead. Clear out the scrappers and the drop is yours.
 ~ low_fuel
 Dispatch: Your fuel's getting low, courier. Juno at Marrow Gate can fill you up.
 
+~ low_hull
+if in_crew("juno")
+	Juno: She's smoking, courier. Get her to me before something important falls off.
+else
+	Dispatch: Courier, you're trailing smoke. Juno at Marrow Gate patches hulls.
+
 ~ out_of_fuel
 Dispatch: Running on fumes? Then crawl. Marrow Gate has fuel, and wrecks sometimes do.
 

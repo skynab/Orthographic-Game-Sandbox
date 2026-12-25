@@ -34,6 +34,8 @@ const AFTER_ENDING_LEVEL := "res://scenes/world/hubs/outpost.tscn"
 var _ending_pending := &""
 ## [file, section, partner] to go back to once the garage closes; empty if none.
 var _garage_request: Array = []
+## The garage page that request opens on ("upgrades" or "paint").
+var _garage_page := "upgrades"
 
 var _level_index := 0
 
@@ -53,8 +55,9 @@ func _ready() -> void:
 	get_tree().process_frame.connect(_sync_overlays)
 	EventBus.dialog_ended.connect(func(_id: StringName) -> void: _play_ending.call_deferred())
 	epilogue.finished.connect(_after_epilogue)
-	EventBus.garage_requested.connect(func(section: String) -> void:
-		_garage_request = [Dialogue.current_file(), section, Dialogue.partner])
+	EventBus.garage_requested.connect(func(section: String, page: String) -> void:
+		_garage_request = [Dialogue.current_file(), section, Dialogue.partner]
+		_garage_page = page)
 	EventBus.dialog_ended.connect(func(_id: StringName) -> void: _open_garage.call_deferred())
 	garage.closed.connect(_after_garage)
 	var args := OS.get_cmdline_user_args()
@@ -132,7 +135,7 @@ func _open_garage() -> void:
 	if _garage_request.is_empty() or Dialogue.is_active or garage.visible:
 		return
 	pause_menu.enabled = false
-	garage.open()
+	garage.open(_garage_page)
 
 
 func _after_garage() -> void:

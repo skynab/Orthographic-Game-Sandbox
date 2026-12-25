@@ -3,7 +3,10 @@ extends Node
 ## full volume, one to the side pans that way, one off-screen is quieter, one
 ## far away isn't played, plain sounds stay centred, every pooled player has
 ## its own panner bus that sends to SFX, and a real enemy's sounds pan toward
-## its side of the screen. Run it like the playthroughs:
+## its side of the screen. Then the music: every track is a 32-bar song whose
+## sections differ, with a bridge up a fourth that leads home, no clipping, the
+## same notes every render, the wanted track rendered first, and old caches
+## cleared. Run it like the playthroughs:
 ##
 ##   godot --headless --audio-driver Dummy --path . --fixed-fps 60 res://tests/audio.tscn
 ##
@@ -118,5 +121,59 @@ func _run() -> void:
 			var pan := AudioManager.pan_of(slot) if slot >= 0 else 0.0
 			_check("an enemy %s of the player is heard on the %s" % ["right" if side > 0 else "left", "right" if side > 0 else "left"], slot >= 0 and pan * side > 0.2, "pan %.2f" % pan)
 
+	await _music()
+
 	print("PLAYTHROUGH OK" if failures == 0 else "PLAYTHROUGH FAILED: %d" % failures)
 	AudioManager.quit_quietly(0 if failures == 0 else 1)
+
+
+## Root-mean-square difference between section `a` and section `b` of `buf`.
+func _section_diff(buf: PackedFloat32Array, a: int, b: int) -> float:
+	var n := buf.size() / MusicComposer.FORM.size()
+	var sum := 0.0
+	var count := 0
+	for i in range(0, n, 8):
+		var d := buf[b * n + i] - buf[a * n + i]
+		sum += d * d
+		count += 1
+	return sqrt(sum / count)
+
+
+func _music() -> void:
+	var lengths_ok := true
+	var bridges_ok := true
+	for track in MusicComposer.track_names():
+		var def: Dictionary = MusicComposer.TRACKS[track]
+		var chords: Array = def.chords
+		var song := MusicComposer.song_chords(track)
+		lengths_ok = lengths_ok and song.size() == MusicComposer.song_bars() and song.size() == 32
+		# The bridge (bars 16-23): the first half up a fourth, then home.
+		var first: Array = song[16]
+		var up: int = posmod(int(first[0]) - int(chords[0][0]), 12)
+		bridges_ok = bridges_ok and up == 5 and song[22] == chords[6] and song[23] == chords[7] and song.slice(0, 8) == chords
+	_check("every track is a 32-bar song (A, A2, B, A3)", lengths_ok)
+	_check("each bridge goes up a fourth and leads back home", bridges_ok)
+
+	var road := MusicComposer.render(&"road")
+	var step := 60.0 / float(MusicComposer.TRACKS[&"road"].bpm) / 4.0
+	var expected := int(MusicComposer.song_bars() * MusicComposer.STEPS_PER_BAR * step * ChipSynth.RATE)
+	_check("the road track loops at exactly its 32 bars", road.size() == expected, "%.1f s" % (road.size() / float(ChipSynth.RATE)))
+	var peak := 0.0
+	for i in range(0, road.size(), 2):
+		peak = maxf(peak, absf(road[i]))
+	_check("and never clips", peak <= MusicComposer.PEAK + 0.001 and peak > 0.5, "peak %.3f" % peak)
+	var a2 := _section_diff(road, 0, 1)
+	var bridge := _section_diff(road, 0, 2)
+	var a3 := _section_diff(road, 0, 3)
+	_check("each section sounds different from the first, the bridge most", a2 > 0.03 and a3 > 0.03 and bridge > maxf(a2, a3) * 1.5, "A2 %.3f B %.3f A3 %.3f" % [a2, bridge, a3])
+	_check("the same notes every time it renders", MusicComposer.render(&"road") == road)
+
+	AudioManager.play_music(&"boss")
+	_check("the track a level asks for is the next one rendered", AudioManager._wanted_track == &"boss")
+	var stale := AudioManager.CACHE_DIR.path_join("hub_v0.pcm")
+	var file := FileAccess.open(stale, FileAccess.WRITE)
+	file.store_8(0)
+	file.close()
+	AudioManager._clear_old_cache()
+	var current := AudioManager.CACHE_DIR.path_join("hub_v%d.pcm" % MusicComposer.VERSION)
+	_check("music cached by an older version is cleared, the current kept", not FileAccess.file_exists(stale) and (FileAccess.file_exists(current) or not AudioManager.is_music_ready(&"hub")))

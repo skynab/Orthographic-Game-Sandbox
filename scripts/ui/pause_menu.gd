@@ -204,6 +204,7 @@ func _status_page() -> String:
 		if level > 0:
 			fitted.append("%s %d/%d" % [upgrade.display_name, level, upgrade.max_level()] if upgrade.max_level() > 1 else upgrade.display_name)
 	lines.append("  " + (", ".join(fitted) if not fitted.is_empty() else "No upgrades yet: see Juno at Marrow Gate"))
+	lines.append("  Paint: " + CrawlerPaint.scheme(CrawlerPaint.current()).name)
 	lines.append("")
 	var delivered := int(GameState.get_flag(&"freight_delivered", 0))
 	lines.append("FREIGHT  %d / %d on the deck, %d delivered" % [GameState.cargo.size(), Freight.CAPACITY, delivered])

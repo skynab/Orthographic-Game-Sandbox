@@ -10,7 +10,11 @@ Dispatch: Your package goes north, through Marrow Gate. The warden there doesn't
 Dispatch: Be polite, or be quick. Depot out.
 
 ~ tobin
-if has_flag("tobin_paid")
+if has_item("tobin_stock")
+	=> tobin_stock_back
+if quest_stage("fresh_tracks") >= 0 and not is_quest_done("fresh_tracks")
+	Tobin: Any sign of my stock? Pale tracks, Wrecker tyres, heading off from the cart.
+elif has_flag("tobin_paid")
 	Tobin: Back again? Pleasure doing business. Mostly the business part.
 else
 	Tobin: Courier! Just the back I needed. Strong back, I hope.
@@ -26,6 +30,8 @@ else
 	do set_flag("tobin_paid")
 	Tobin: That makes {scrap} scrap in your pocket. Don't spend it all on the warden.
 	=> tobin_menu
+- You look worried. [if has_flag("gate_open") and quest_stage("fresh_tracks") < 0]
+	=> tobin_raid
 - What's the deal with the warden?
 	Tobin: Ilse? Tough as an old bolt. Soft spot for her brother, though.
 	Tobin: Marten drives the north road. Hasn't been back in a month.
@@ -119,6 +125,9 @@ else
 - Can you upgrade the Crawler?
 	Juno: Let's see what we can bolt on. You've got {scrap} scrap.
 	do open_garage("juno_menu")
+- Can you paint the Crawler?
+	Juno: Pick a colour. I've got the tins, you've got {scrap} scrap.
+	do open_garage("juno_menu", "paint")
 - Want to come with me? [if has_flag("gate_open") and not in_crew("juno")]
 	Juno: Off this pump? Out on the road?
 	Juno: ...Yeah. Yeah! I'll patch the hull whenever we stop. Let me grab my tools.
@@ -188,6 +197,40 @@ Wen: Rust Pit, done. Not bad. I've got another job, if you want it.
 	Wen: North-west, off the branch road. Bring it back alive. You, I mean. The crate too.
 - Not right now.
 	Wen: It'll keep. Probably.
+
+# Tobin's side job, "Fresh Tracks": the trail and the camp are in side.dlg.
+~ tobin_raid
+Tobin: Worried? Me? I'm ruined, courier. Ruined with a smile.
+Tobin: My supply cart was due in last night. My driver turned up at dawn, on foot. The cart didn't.
+Tobin: Wreckers. Two buggies. They took every crate and left him the walk.
+Tobin: The cart's still out on the main road, east of the junction. Their tracks will lead off from it.
+- I'll follow the tracks.
+	Tobin: Bless you. Bring my crates back and there's fifty scrap in it.
+	do set_flag("trail_known")
+	do set_flag("trail_active")
+	do start_quest("fresh_tracks")
+	Sable: Wrecker tyres. I know what those look like. [if in_crew("sable")]
+- Not my problem.
+	Tobin: No. No, it's mine. Mind the rust.
+	do set_flag("tobin_raid_declined")
+
+~ tobin_stock_back
+Tobin: Are those... those are my crates! My valves! My mostly sterile bandages!
+Tobin: Is that a Wrecker spotlight on your roof? Keep it. It blinded half the river road. [if has_perk("spotlight")]
+- Here. All of it.
+	do take_item("tobin_stock")
+	do give_scrap(50)
+	do add_affinity("tobin", 2)
+	Tobin: Fifty scrap, as promised. You're a decent sort, courier. Don't let it get around.
+- The price went up. Seventy-five.
+	do take_item("tobin_stock")
+	do give_scrap(75)
+	do add_affinity("tobin", -2)
+	Tobin: Seventy-five? You've been riding with Wreckers too long.
+	Sable: Ha. He'll pay it, too. [if in_crew("sable")]
+	Juno: Courier... [if in_crew("juno")]
+do clear_flag("trail_active")
+do complete_quest("fresh_tracks")
 
 ~ tobin_shop
 Tobin: Finest salvage this side of the river. You've got {scrap} scrap.
