@@ -7,6 +7,8 @@ extends CharacterBody3D
 ## slip back toward zero, so the handbrake (less grip) lets it slide. The ground
 ## (TerrainZone / Terrain) scales top speed, acceleration, drag, grip and fuel
 ## use. Fuel and hull live in GameState; with either at zero the Crawler limps.
+## The hull shows on the model (CrawlerDamage): dents, holes and smoke, and
+## here a rattle, a coughing engine, a flickering headlight and sparks.
 
 @export_group("Engine")
 @export var max_speed := 22.0
@@ -89,6 +91,8 @@ var focused_interactable: Interactable
 var roof_gun: RoofGun
 ## Being winched across a river (WinchCrossing): no driving, no collisions.
 var is_hauled := false
+## The hull's marks and smoke on the model.
+var damage: CrawlerDamage
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _time := 0.0
@@ -105,6 +109,8 @@ var _stopped_time := 0.0
 var _repair_announced := false
 var _engine: AudioStreamPlayer
 var _treads: TreadLayer
+var _rattle_timer := 0.0
+var _cough_timer := 0.0
 var _handbrake := false
 
 
@@ -116,6 +122,8 @@ func _ready() -> void:
 	heading = rotation.y
 	ToonMaterials.add_keep_warm(self)
 	model.add_child(CrawlerPaint.new())
+	damage = CrawlerDamage.new()
+	model.add_child(damage)
 	roof_gun = RoofGun.new()
 	roof_gun.name = "RoofGun"
 	roof_gun.position = Vector3(0, 2.2, -0.8)
@@ -267,11 +275,14 @@ func _drive(ground: Dictionary, handbrake: bool, parked: bool, delta: float) -> 
 
 func _check_impacts(pushed: Vector3) -> void:
 	var worst := 0.0
+	var where := global_position
 	for i in get_slide_collision_count():
 		var normal := get_slide_collision(i).get_normal()
 		if normal.y > 0.7:
 			continue  # the ground
-		worst = maxf(worst, -pushed.dot(normal))
+		if -pushed.dot(normal) > worst:
+			worst = -pushed.dot(normal)
+			where = get_slide_collision(i).get_position()
 	if worst > impact_threshold and _impact_cooldown <= 0.0:
 		_impact_cooldown = 0.4
 		var soften := 1.0 - clampf(GameState.upgrade_bonus(&"crash_damage"), 0.0, 1.0)
@@ -279,6 +290,10 @@ func _check_impacts(pushed: Vector3) -> void:
 		GameFeel.shake(clampf(worst * 0.4, 2.0, 7.0))
 		AudioManager.play_sfx(&"crash", 0.0)
 		Freight.jolt()
+		if CrawlerDamage.current_stage() >= CrawlerDamage.BATTERED:
+			# A battered hull throws sparks and loose bits.
+			Burst.spawn(Vector3(where.x, global_position.y + 0.8, where.z), Color(1.0, 0.8, 0.35), 10, 6.0, 0.08, 0.35)
+			AudioManager.play_sfx(&"clank", -6.0)
 
 
 ## Fuel burned per metre right now, with the weather, the governor and upgrades.
@@ -390,12 +405,27 @@ func _animate(ground: Dictionary, delta: float) -> void:
 	var load := clampf(absf(throttle), 0.0, 1.0)
 	_engine.pitch_scale = lerpf(_engine.pitch_scale, 0.7 + absf(forward_speed) / max_speed * 1.1 + load * 0.15, 1.0 - exp(-6.0 * delta))
 	_engine.volume_db = lerpf(_engine.volume_db, -20.0 + load * 6.0, 1.0 - exp(-6.0 * delta))
+	var hurt := CrawlerDamage.current_stage()
+	if hurt >= CrawlerDamage.WRECKED:
+		# A rough engine: the note wobbles, and now and then it coughs.
+		_engine.pitch_scale = maxf(_engine.pitch_scale + sin(_time * 19.0) * 0.025 + randf_range(-0.015, 0.015), 0.3)
+		_cough_timer -= delta
+		if _cough_timer <= 0.0:
+			_cough_timer = randf_range(1.2, 3.0)
+			_engine.volume_db -= 10.0
 	for wheel: Node3D in _wheels:
 		wheel.rotation.x -= forward_speed / 0.45 * delta
 	var lean := -steer * clampf(absf(forward_speed) / max_speed, 0.0, 1.0) * 0.08
 	_body.rotation.z = lerpf(_body.rotation.z, lean, 1.0 - exp(-8.0 * delta))
 	var bumpy := terrain == &"rubble" and absf(forward_speed) > 2.0
 	_body.position.y = randf_range(0.0, 0.06) if bumpy else 0.0
+	# Loose panels rattle at speed: the body shivers, and something clanks.
+	var rattling := hurt >= CrawlerDamage.BATTERED and absf(forward_speed) > 3.0
+	_body.position.x = randf_range(-0.025, 0.025) if rattling else 0.0
+	_rattle_timer -= delta
+	if rattling and _rattle_timer <= 0.0:
+		_rattle_timer = randf_range(0.6, 1.6) if hurt >= CrawlerDamage.WRECKED else randf_range(1.5, 3.5)
+		AudioManager.play_sfx(&"clank", -18.0, randf_range(0.7, 1.1))
 	_rumble_timer -= delta
 	if bumpy and _rumble_timer <= 0.0:
 		_rumble_timer = 0.12
@@ -469,6 +499,9 @@ func _update_headlights() -> void:
 	for light in _headlights:
 		light.visible = dark > 0.05
 		light.light_energy = 2.6 * dark
+	# A wrecked hull's left headlight flickers on a loose wire.
+	if not _headlights.is_empty() and CrawlerDamage.current_stage() >= CrawlerDamage.WRECKED and randf() < 0.15:
+		_headlights[0].light_energy *= randf_range(0.05, 0.4)
 	var fitted := GameState.has_perk(&"spotlight")
 	if _spotlight:
 		_spotlight_lamp.visible = fitted
