@@ -1,0 +1,67 @@
+# The Ashway: the old highway north of the Cut, up to the Depot's Upper Works.
+# Radio and crew along the road. Dispatch is the Depot's voice: once the
+# Spillway's gates stayed open (the "towns" and "free road" endings), the
+# Depot's channel up here is just static. Crew chatter for this map is
+# crew_<id>_<n>, numbered on from the Dustway's and the Reach's.
+
+~ enter_ashway
+if in_crew("sable")
+	Sable: The Ashway. I haven't been up here since I was a kid. It was all black, back then.
+	Sable: Green now. Funny what comes back.
+if in_crew("juno")
+	Juno: Pylons all the way up. The Depot's power line. Wherever it goes, the Works is at the end of it.
+if has_flag("ending_towns") or has_flag("ending_free_road")
+	Static on the Depot's channel. Nobody answers up here any more.
+else
+	Dispatch: Courier, you're on the Ashway. That's Depot road. Keep to the highway and keep your nose clean.
+
+~ lookout
+if in_crew("juno")
+	Juno: A fire lookout. Somebody sat up there and watched these hills burn.
+elif in_crew("marten")
+	Marten: Ilse and I climbed that lookout once, as kids. We got lost for a whole day after.
+else
+	An old fire lookout stands over the switchbacks, its windows long gone.
+
+~ kiln_sight
+Chimneys, a dozen of them, and smoke from two. Somebody still lives in Kiln.
+Sable: Kiln. Brick town. They fired the bricks for half the Dustway, once. [if in_crew("sable")]
+
+~ near_works
+The Upper Works: a concrete dam across the hilltop, a reservoir behind it, a hall full of pumps.
+Juno: That's where it all comes from. Every drop that goes down the Spillway. [if in_crew("juno")]
+Sable: Guards on the dam. Not today, courier. [if in_crew("sable")]
+
+~ low_fuel
+if in_crew("juno")
+	Juno: Fuel's low, courier. There's a town under those chimneys in the west. Maybe they sell it.
+elif not has_flag("ending_towns") and not has_flag("ending_free_road")
+	Dispatch: Fuel's low, courier. The nearest pump the Depot knows of is back at Marrow Gate.
+
+~ out_of_fuel
+Juno: We're dry. Crawl it downhill, at least that's easier. [if in_crew("juno")]
+
+~ low_hull
+if in_crew("juno")
+	Juno: She's smoking, courier. Back down to Marrow Gate, before something important falls off.
+elif not has_flag("ending_towns") and not has_flag("ending_free_road")
+	Dispatch: Courier, you're trailing smoke. Depot roads don't have mechanics.
+
+# Crew chatter on the Ashway.
+~ crew_juno_6
+Juno: Mum said the Ashway was the only road she wouldn't drive. Too many Depot trucks, and they don't brake.
+
+~ crew_juno_7
+Juno: These pylons hum. Hear it? Somebody's sending a lot of power uphill.
+
+~ crew_sable_6
+Sable: Rook ran this road once, before the Depot put its towers up. He said the trucks up here don't stop for chains.
+
+~ crew_sable_7
+Sable: See those ruts in the ash? Fresh. Something heavy came down this road, and not long ago.
+
+~ crew_marten_4
+Marten: I tried to sell brakes in Kiln once. Nobody up here wants to stop.
+
+~ crew_marten_5
+Marten: Ilse would hate it up here. Too many hills to see over.

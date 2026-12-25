@@ -304,6 +304,9 @@ size = Vector3(14, 6, 14)
 [sub_resource type="BoxShape3D" id="FT_CampArea"]
 size = Vector3(56, 6, 44)
 
+[sub_resource type="BoxShape3D" id="AW_PassArea"]
+size = Vector3(30, 6, 24)
+
 [node name="Overworld" type="Node3D"]
 script = ExtResource("e1")
 
@@ -3863,3 +3866,41 @@ require_flag = &"trail_active"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Chatter/CampFound"]
 shape = SubResource("FT_CampArea")
+
+[node name="AshwayPass" type="Node3D" parent="Stops"]
+position = Vector3(30, 0, -118)
+script = ExtResource("e5")
+display_name = "The Ashway Pass"
+zone_scene = "res://scenes/world/overworld/ashway.tscn"
+zone_spawn = "ashway_pass"
+appear_flag = &"ashway_open"
+prompt_text = "Take the old highway north"
+exit_spawn = "from_ashway"
+
+[node name="Interactable" type="Area3D" parent="Stops/AshwayPass"]
+script = ExtResource("e6")
+prompt_height = 3.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stops/AshwayPass/Interactable"]
+position = Vector3(0, 1, 0)
+shape = SubResource("SphereShape3D_34")
+
+[node name="AshwayPassExit" type="Marker3D" parent="Stops"]
+position = Vector3(30, 0, -110)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("e7")
+id = "from_ashway"
+
+[node name="PassOpen" type="Area3D" parent="Chatter"]
+position = Vector3(30, 1.5, -100)
+script = ExtResource("e8")
+dialogue_file = "res://data/dialogue/road.dlg"
+section = "pass_open"
+require_flag = &"ashway_open"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Chatter/PassOpen"]
+shape = SubResource("AW_PassArea")
+
+[node name="SignpostAshway" parent="Decor" instance=ExtResource("prop_signpost")]
+position = Vector3(35, 0, -113)
+rotation_degrees = Vector3(0, 160, 0)

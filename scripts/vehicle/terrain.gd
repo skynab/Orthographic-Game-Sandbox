@@ -26,6 +26,10 @@ const PARAMS := {
 	# The Drowned Reach: flooded streets. Slow and thirsty, but harmless.
 	&"shallows": {"name": "Shallows", "speed": 0.5, "accel": 0.6, "drag": 2.6, "grip": 0.7, "fuel": 2.2,
 		"damage": 0.0, "dust": Color(0.72, 0.86, 0.9, 0.7), "marks": false},
+	# The Ashway's ash fields: soft, thirsty, grey dust; tracks sink deep and stay.
+	&"ash": {"name": "Ash", "speed": 0.5, "accel": 0.6, "drag": 2.4, "grip": 0.7, "fuel": 1.8,
+		"damage": 0.0, "dust": Color(0.62, 0.62, 0.64, 0.75),
+		"tracks": {"width": 1.4, "life": 2.5}},
 	# Mud holds deep, wide tracks for a long time.
 	&"mud": {"name": "Mud", "speed": 0.66, "accel": 0.7, "drag": 1.8, "grip": 0.75, "fuel": 1.4,
 		"damage": 0.0, "dust": Color(0.4, 0.34, 0.26, 0.7),

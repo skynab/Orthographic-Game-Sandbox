@@ -4,6 +4,8 @@ extends Node3D
 ## first time fuel runs low after each fill-up, and crew members chat now and
 ## then while you drive (sections named "crew_<id>_<n>" in the road dialogue,
 ## each played once). Day turns to night as you drive (DayCycle).
+## Once Rook's toll is settled (paid, talked down or beaten), the pass north of
+## the Cut opens to the Ashway (flag "ashway_open").
 
 ## Read by AudioManager on level load.
 @export var music_track := &"road"
@@ -30,6 +32,8 @@ var _driven := 0.0
 
 func _ready() -> void:
 	add_child(DayCycle.new())
+	if not GameState.is_flag_set(&"ashway_open") and (GameState.is_flag_set(&"rook_paid") or GameState.is_flag_set(&"rook_gone")):
+		GameState.set_flag(&"ashway_open")
 
 
 func _physics_process(delta: float) -> void:
