@@ -1,0 +1,198 @@
+# Night camps (NightCamp): what the crew say round the fire. Each member has
+# three fireside stories they don't tell by day, one a night: story_ready()
+# is false once tonight's is told, and camp_nights() counts the nights you've
+# made camp. Once they're all told, or tonight's is, a word by the fire.
+
+~ camp_arrive
+if in_crew("juno")
+	Juno: I'll get the fire going. Somebody find something that burns.
+if in_crew("sable")
+	Sable: I'll take a look round. Don't let the fire get too big.
+if in_crew("marten")
+	Marten: A fire. A real fire. You've no idea.
+if not in_crew("juno") and not in_crew("sable") and not in_crew("marten")
+	The fire pops and settles. Out here, the Dustway is very quiet.
+
+~ camp_morning
+if in_crew("juno")
+	Juno: Patched what I could by firelight. She's sounding better.
+elif in_crew("sable")
+	Sable: Morning. Nothing came near. I'd have told you.
+else
+	Dispatch: Morning, courier. The Depot noticed you stopped. The Depot notices everything.
+
+~ camp_sleep
+The bedroll's thin, but the fire's warm.
+- Sleep until dawn.
+	do sleep_until_dawn()
+	You bank the fire and lie down. The stars wheel slowly overhead.
+- Not yet.
+
+# --- Juno ---------------------------------------------------------------------------
+
+~ camp_juno
+if story_ready("juno") and not has_flag("camp_juno_1")
+	=> camp_juno_1
+if story_ready("juno") and has_flag("camp_juno_1") and not has_flag("camp_juno_2")
+	=> camp_juno_2
+if story_ready("juno") and has_flag("camp_juno_2") and not has_flag("camp_juno_3")
+	=> camp_juno_3
+if has_flag("camp_star_tern")
+	Juno: Look. The Tern's up.
+elif has_flag("camp_star_courier")
+	Juno: There's the Courier. Still full of itself.
+elif has_flag("camp_star_tank")
+	Juno: Both Leaky Tanks are out tonight.
+else
+	Juno: Get some sleep, courier. I'll listen to the engine a while longer.
+
+~ camp_juno_1
+do tell_story("juno")
+do set_flag("camp_juno_1")
+Juno: Mum used to make camp like this. Every night on the salt run, same fire, same kettle.
+Juno: She taught me to weld by firelight. Said if you can lay a bead in the dark, you can lay one anywhere.
+Juno: I keep thinking about the Tern, nose down in the salt. Thanks for going out there with me. [if is_quest_done("juno_tern")]
+- Tell me about her.
+	do add_affinity("juno", 1)
+	Juno: She sang to the engine. Badly. It ran better for it, I swear.
+	Juno: She'd have liked you. She liked anyone who didn't mind the noise.
+- You weld better than anyone I know.
+	do add_affinity("juno", 1)
+	Juno: You don't know many welders. But thanks.
+- We should get some sleep.
+	Juno: Yeah. Yeah, you're right.
+
+~ camp_juno_2
+do tell_story("juno")
+do set_flag("camp_juno_2")
+Juno: Can I ask you something? When the Crawler's debt is paid, what then?
+- Keep driving. There's always another road.
+	Juno: Ha. Course there is.
+- Find somewhere quiet and stop.
+	Juno: Quiet. I don't think I'd know what to do with quiet.
+- Help you build a crawler of your own.
+	do add_affinity("juno", 2)
+	do set_flag("juno_dream")
+	Juno: ...You mean it? Six wheels, water tanks, a bird on the door?
+	Juno: Don't say it if you don't mean it, courier. I'll hold you to it.
+
+~ camp_juno_3
+do tell_story("juno")
+do set_flag("camp_juno_3")
+Juno: Mum never knew what the stars were called, so she made names up. That one's the Wrench.
+Juno: That one's the Leaky Tank. That bright one never got a name. You pick.
+- The Tern.
+	do set_flag("camp_star_tern")
+	do add_affinity("juno", 1)
+	Juno: ...The Tern. Yeah. That's the one.
+- The Courier.
+	do set_flag("camp_star_courier")
+	Juno: Bit full of yourself. Fine. The Courier it is.
+- Another Leaky Tank.
+	do set_flag("camp_star_tank")
+	Juno: Two Leaky Tanks. Mum would have loved that.
+
+# --- Sable --------------------------------------------------------------------------
+
+~ camp_sable
+if story_ready("sable") and not has_flag("camp_sable_1")
+	=> camp_sable_1
+if story_ready("sable") and has_flag("camp_sable_1") and not has_flag("camp_sable_2")
+	=> camp_sable_2
+if story_ready("sable") and has_flag("camp_sable_2") and not has_flag("camp_sable_3")
+	=> camp_sable_3
+if has_flag("sable_watch")
+	Sable: Your watch was terrible, by the way. Nobody came. Well done.
+else
+	Sable: Go to sleep, courier. I've got the dark.
+
+~ camp_sable_1
+do tell_story("sable")
+do set_flag("camp_sable_1")
+Sable oils her crossbow by the fire, not looking at you.
+Sable: You want to know why I really left Rook. Everyone does, sooner or later.
+Sable: We hit a water convoy. Three trucks for the dry towns. Rook sold the water back to them at double the price.
+Sable: A girl in the last town paid with her mum's ring. I shot up Rook's truck that night and ran.
+Sable: Rook runs water to those towns now, they say. Maybe she gets her ring back. [if has_flag("rook_talked")]
+- You did the right thing.
+	do add_affinity("sable", 1)
+	Sable: Right thing. It didn't feel like anything. It just felt like running.
+- Rook will want you back.
+	Sable: Rook wants everyone back. That's his trouble.
+- (Say nothing.)
+	do add_affinity("sable", 1)
+	Sable: ...Thanks. For not saying anything.
+
+~ camp_sable_2
+do tell_story("sable")
+do set_flag("camp_sable_2")
+Sable: I don't sleep the first night at a camp. Not the first night, not the hundredth.
+Sable: Last time I slept by a fire I woke up with a knife at my throat. Rook's, as it happens. Joking. Mostly.
+- I'll take first watch tonight.
+	do add_affinity("sable", 2)
+	do set_flag("sable_watch")
+	Sable: ...You? Fine. Wake me at the second moon. There's only one moon. Wake me anyway.
+- Sleep, Sable. Nothing's out there.
+	Sable: Something's always out there.
+- Then wake me if anything moves.
+	do add_affinity("sable", 1)
+	Sable: I'll wake you if anything moves twice.
+
+~ camp_sable_3
+do tell_story("sable")
+do set_flag("camp_sable_3")
+Sable: Sable isn't the name I was born with. I took it when I ran. It means black, like that night.
+if affinity("sable") >= 4
+	Sable: The old one was Wren. Don't use it. But you can know it.
+	do set_flag("sable_wren")
+else
+	Sable: The old one stays with the scrappers.
+- Sable suits you.
+	do add_affinity("sable", 1)
+	Sable: It does, doesn't it.
+- Thanks for telling me.
+	Sable: Don't make it a thing.
+
+# --- Marten -------------------------------------------------------------------------
+
+~ camp_marten
+if story_ready("marten") and not has_flag("camp_marten_1")
+	=> camp_marten_1
+if story_ready("marten") and has_flag("camp_marten_1") and not has_flag("camp_marten_2")
+	=> camp_marten_2
+if story_ready("marten") and has_flag("camp_marten_2") and not has_flag("camp_marten_3")
+	=> camp_marten_3
+Marten: You take the bedroll. I'll take the ground. I'm used to it.
+
+~ camp_marten_1
+do tell_story("marten")
+do set_flag("camp_marten_1")
+Marten: A month I sat in that truck on the north road. Every night I told myself Ilse would come.
+Marten: She couldn't leave the gate. I knew that. I told myself anyway.
+- You'd have walked out eventually.
+	Marten: Maybe. My feet still haven't forgiven me for the bit I did walk.
+- I'm glad I found you.
+	do add_affinity("marten", 1)
+	Marten: Not as glad as me. Not as glad as my feet.
+
+~ camp_marten_2
+do tell_story("marten")
+do set_flag("camp_marten_2")
+Marten: When we were small, Ilse and I used to swing on Marrow Gate. It stuck then too.
+Marten: She'd climb to the top and pretend she was the warden. Look at her now.
+- She missed you, you know.
+	do add_affinity("marten", 1)
+	Marten: She'd never say so. That's how I know.
+- Does the gate ever not stick?
+	Marten: Once. The day the Depot's inspector came. Ilse says it was showing off.
+
+~ camp_marten_3
+do tell_story("marten")
+do set_flag("camp_marten_3")
+Marten: I'm going to fix the truck's brakes. Properly, this time. Juno says it's the master cylinder.
+Marten: I said "the what". She stopped helping.
+- I'll get Juno to show you. [if in_crew("juno")]
+	do add_affinity("marten", 1)
+	Juno: Fine. But you hold the torch, and you don't touch anything.
+- Some things you just learn to drive around.
+	Marten: That's what Ilse says about me.

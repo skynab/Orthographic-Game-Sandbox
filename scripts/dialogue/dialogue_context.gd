@@ -149,6 +149,26 @@ func end_game(ending: String) -> void:
 	GameState.end_game(StringName(ending))
 
 
+## At a night camp: sleep until dawn once this conversation closes (NightCamp).
+func sleep_until_dawn() -> void:
+	GameState.set_flag(&"sleep_pending")
+
+
+## How many nights you've made camp.
+func camp_nights() -> int:
+	return int(GameState.get_flag(&"camps_made", 0))
+
+
+## `character` hasn't told a fireside story tonight (one a night).
+func story_ready(character: String) -> bool:
+	return int(GameState.get_flag(StringName("camp_%s_night" % character), 0)) < camp_nights()
+
+
+## `character` has told tonight's story.
+func tell_story(character: String) -> void:
+	GameState.set_flag(StringName("camp_%s_night" % character), camp_nights())
+
+
 func grant_perk(perk: String) -> void:
 	GameState.grant_perk(StringName(perk))
 

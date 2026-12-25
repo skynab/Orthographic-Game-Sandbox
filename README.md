@@ -81,6 +81,12 @@ first time you need them.
    - **The winch** (the garage's Rig column) hauls the Crawler across the
      Dustway's river at two cable crossings, north and south, where there's no
      bridge: big shortcuts to the far bank. Not with raiders chasing you.
+   - **Night camps.** After dark, stop anywhere and press E to make camp. Your crew
+     gather round a fire, and each has three fireside stories they don't tell by
+     day, one a night, with choices that change how they feel about you (and a
+     few the epilogue remembers). Sleep on the bedroll to wake at dawn on the
+     next day at full health; with Juno aboard she patches a quarter of the hull
+     overnight. Then you drive on from where you stopped.
    - **Day and night.** The clock moves as you drive (an hour per 450 m, about
      eight minutes of driving a day; fast travel takes its time too). Dusk turns
      the road warm, then blue and dark; the Crawler's headlights come on, stops
@@ -138,8 +144,8 @@ first time you need them.
 
 **F2** cycles levels: the outpost, the overworld, the Pump Station, the arena, the
 movement course, the original render test room, the Tern, the Cut, the Spillway, the
-Reach, Lowmarket, the Drowned Light, the Dredge Yard and the Wrecker Camp. **F3** shows a
-debug readout.
+Reach, Lowmarket, the Drowned Light, the Dredge Yard, the Wrecker Camp and a night
+camp. **F3** shows a debug readout.
 
 Everything you see and hear is generated in code: low-poly models built at
 runtime, and chiptune music, sound effects and ambient beds (wind, water)
@@ -246,7 +252,8 @@ the people road events put by the road, `tests/audio.tscn` positional sound
 and the music's song form, `tests/tread_marks.tscn` the green ground and the
 Crawler's tread marks, `tests/fresh_tracks.tscn` Tobin's job: the Wreckers'
 trail, their camp and the spotlight, `tests/paint.tscn` the paint jobs, and
-`tests/damage.tscn` the hull's damage on the Crawler. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+`tests/damage.tscn` the hull's damage on the Crawler, and `tests/camp.tscn` night
+camps. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

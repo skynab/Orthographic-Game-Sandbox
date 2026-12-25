@@ -21,6 +21,7 @@ const TEXT := {
 	&"mortar": "Red circles mark incoming shells: get clear, or {dash} through the blast",
 	&"gun": "Raiders! Aim the roof gun with the mouse or right stick   Hold {vehicle_fire}: fire",
 	&"travel": "{pause}, then Travel: drive straight to any stop you've visited (it costs the fuel)",
+	&"camp": "Night: stop anywhere and press {interact} to make camp until dawn",
 }
 const NAME_RE := "\\{([a-z_]+)\\}"
 
@@ -100,6 +101,8 @@ func _check_triggers() -> void:
 			show_hint(&"gun")
 		if _clock > 1.0:
 			show_hint(&"drive")
+		if current == &"" and crawler.can_make_camp() and GameState.is_flag_set(_flag(&"drive")):
+			show_hint(&"camp")
 		if GameState.is_flag_set(_flag(&"drive")) and crawler.speed() > 6.0:
 			for node in get_tree().get_nodes_in_group("poi"):
 				if (node as Node3D).global_position.distance_to(crawler.global_position) < 30.0:

@@ -826,6 +826,26 @@ Known gaps:
     road camera sees. Dents are a darker shade of the paint, so they follow a
     repaint. A repair takes it all away.
 
+- **Night camps** (32 checks, `tests/camp.tscn`): after dark, a stopped Crawler
+  with nothing else in reach offers "Make camp for the night" (a hint says so
+  the first time). `NightCamp.begin()` takes you to a small clearing
+  (`scenes/world/zones/night_camp.tscn`): moonlight, a flickering campfire with
+  its own crackling sound bed, the parked Crawler, a bedroll, grass underfoot (mud
+  in the Reach).
+  - **The crew** stand round the fire and talk from `camp.dlg`. Juno, Sable and
+    Marten each have three fireside stories (her mum and the Tern, what comes
+    after the debt, naming a star; why Sable really left Rook, the first watch,
+    her old name; Marten's month on the north road, Ilse and the gate, the
+    truck's brakes), told one a night in order, with choices that move
+    affinity. Three of the choices get epilogue lines.
+  - **Sleeping** wakes you at 06:30 the next day at full health, and with Juno
+    aboard she patches a quarter of the hull overnight. A word in the morning,
+    then you're back on the road where you stopped.
+  - The way back is kept in a flag too, so a save made at camp drives back to
+    the right place.
+  - New dialogue helpers: `camp_nights()`, `story_ready()`, `tell_story()`,
+    `sleep_until_dawn()`.
+
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,

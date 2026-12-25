@@ -88,6 +88,17 @@ static func build_ambience() -> Dictionary:
 	for drip: Array in [[0.9, 1400.0], [2.6, 1700.0], [4.1, 1250.0], [5.3, 1550.0]]:
 		ChipSynth.add_tone(water, drip[0], 0.09, I, drip[1], drip[1] * 0.6, 0.06, 0.002, 0.03, 0.5)
 	out[&"water"] = ChipSynth.to_stream(water, true)
+	# A campfire: a low roar, and crackles and pops at random.
+	var fire := ChipSynth.buffer(AMBIENCE_SECONDS)
+	ChipSynth.add_tone(fire, 0.0, AMBIENCE_SECONDS, N, 170.0, 170.0, 0.04, 0.0001, 0.0, 0.5, 11)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var t := 0.05
+	while t < AMBIENCE_SECONDS - 0.1:
+		ChipSynth.add_tone(fire, t, rng.randf_range(0.015, 0.035), N, rng.randf_range(2500.0, 5200.0), 1400.0,
+				rng.randf_range(0.04, 0.12), 0.001, 0.01, 0.5, int(t * 1000.0))
+		t += rng.randf_range(0.07, 0.4)
+	out[&"fire"] = ChipSynth.to_stream(fire, true)
 	return out
 
 

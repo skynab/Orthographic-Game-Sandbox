@@ -68,6 +68,7 @@ Expressions are Godot expressions (`and`, `or`, `not`, `==`, `>=`, ...).
 | `start_quest("marten")`, `set_quest_stage("marten", 1)`, `complete_quest("marten")`, `quest_stage("marten")` | Jobs (ids from `data/quests`). The stage is -1 if not started. |
 | `in_crew("juno")`, `recruit("juno")` | The crew. |
 | `end_game("towns")` | End the story with an ending from `GameState.ENDINGS` (`depot`, `towns`, `free_road`). The epilogue plays once the conversation closes. |
+| `camp_nights()`, `story_ready("juno")`, `tell_story("juno")`, `sleep_until_dawn()` | Night camps (`camp.dlg`): nights you've made camp; whether someone still has tonight's fireside story to tell, and marking it told; sleep once the conversation closes. |
 | `grant_perk("governor")`, `has_perk("governor")` | Lasting rewards from side jobs (listed in `GameState.PERKS`; the pause menu's Crew page shows them). |
 
 Everything is stored in the `GameState` autoload and saved with the game. To add

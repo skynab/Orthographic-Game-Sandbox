@@ -93,6 +93,9 @@ var roof_gun: RoofGun
 var is_hauled := false
 ## The hull's marks and smoke on the model.
 var damage: CrawlerDamage
+## "Make camp for the night": offered when stopped after dark with nothing
+## else in reach (NightCamp).
+var camp_spot: Interactable
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _time := 0.0
@@ -124,6 +127,12 @@ func _ready() -> void:
 	model.add_child(CrawlerPaint.new())
 	damage = CrawlerDamage.new()
 	model.add_child(damage)
+	camp_spot = Interactable.new()
+	camp_spot.name = "CampSpot"
+	camp_spot.prompt = "Make camp for the night"
+	camp_spot.prompt_height = 3.4
+	camp_spot.interacted.connect(func(_by: Node) -> void: NightCamp.begin(self))
+	add_child(camp_spot)  # no shape: never found by the reach query, only offered below
 	roof_gun = RoofGun.new()
 	roof_gun.name = "RoofGun"
 	roof_gun.position = Vector3(0, 2.2, -0.8)
@@ -398,6 +407,16 @@ func _update_focus() -> void:
 			if distance < best:
 				best = distance
 				focused_interactable = interactable
+	if focused_interactable == null and can_make_camp():
+		focused_interactable = camp_spot
+
+
+## After dark, stopped, and nothing else going on: you can make camp here.
+func can_make_camp() -> bool:
+	if not DayCycle.is_night() or speed() > 0.5 or is_hauled or Dialogue.is_active or SceneLoader.is_traveling:
+		return false
+	var events := get_tree().get_first_node_in_group("road_events") as RoadEvents
+	return events == null or not events.chase_active()
 
 
 func _animate(ground: Dictionary, delta: float) -> void:

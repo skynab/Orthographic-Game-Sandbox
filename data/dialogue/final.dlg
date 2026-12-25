@@ -123,6 +123,9 @@ Rook never rebuilt his toll. Sable visits the Cut sometimes, and doesn't say why
 Sable left at the Spillway. They say she rides with the water convoys now, keeping them honest. [if has_flag("sable_left")]
 Nobody saw the hitchhiker with the crossbow again. [if not in_crew("sable") and not has_flag("sable_left")]
 Hollis opened a fuel stop at the junction. Couriers who help with axles drink free. [if affinity("hollis") > 0]
+On clear nights Juno still points out the star you named together. [if has_flag("camp_juno_3")]
+Juno is building a crawler of her own. It has six wheels and a bird on the door. [if has_flag("juno_dream")]
+Sable still never sleeps the first night at a camp. She lets you take the first watch. [if has_flag("sable_watch")]
 Tobin hired a guard for his supply cart. The guard is mostly a hat. [if is_quest_done("fresh_tracks")]
 Tobin is still selling med-kits. They are still mostly sterile.
 And the Crawler still pulls left.
