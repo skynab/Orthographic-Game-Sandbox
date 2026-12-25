@@ -37,7 +37,7 @@ func physics_update(delta: float) -> void:
 		enemy.brake(delta, 30.0)
 	if not _struck and _t >= step_time:
 		_struck = true
-		AudioManager.play_sfx(&"slam", -2.0, 1.3)
+		AudioManager.play_sfx_at(&"slam", enemy.global_position, -2.0, 1.3)
 		GameFeel.shake(4.0)
 	if _struck and _t < step_time + strike_time:
 		hitbox.strike(DamageInfo.create(damage, _direction * knockback, enemy))

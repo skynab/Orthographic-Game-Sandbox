@@ -19,7 +19,7 @@ func enter(_msg: Dictionary) -> void:
 	_volley = 0
 	_direction = enemy.direction_to_target() if enemy.has_target() else enemy.facing
 	enemy.show_telegraph(_direction, 9.0, 0.12)
-	AudioManager.play_sfx(&"telegraph", -4.0, 0.8)
+	AudioManager.play_sfx_at(&"telegraph", enemy.global_position, -4.0, 0.8)
 
 
 func exit() -> void:
@@ -47,7 +47,7 @@ func physics_update(delta: float) -> void:
 
 
 func _fire(offset: float) -> void:
-	AudioManager.play_sfx(&"enemy_shot", 0.0, 0.7)
+	AudioManager.play_sfx_at(&"enemy_shot", enemy.global_position, 0.0, 0.7)
 	var origin := enemy.global_position + Vector3.UP * 1.4 + _direction * 1.4
 	for i in shots:
 		var k := (float(i) + offset) / float(shots - 1) if shots > 1 else 0.5

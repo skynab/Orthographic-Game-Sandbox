@@ -213,8 +213,8 @@ It prints a line per check and ends with `PLAYTHROUGH OK` (exit code 0), or
 Depot's ending. `tests/road_chase.tscn` covers the roof gun and road chases, and
 `tests/freight.tscn` the freight boards and deliveries, `tests/day_night.tscn`
 the road clock, lighting and headlights, `tests/winch.tscn` the winch
-crossings, `tests/portraits.tscn` the painted portraits, and `tests/roadside.tscn`
-the people road events put by the road. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+crossings, `tests/portraits.tscn` the painted portraits, `tests/roadside.tscn`
+the people road events put by the road, and `tests/audio.tscn` positional sound. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 
@@ -307,7 +307,11 @@ Everything is an exported value in the inspector:
   scenes in `scenes/props/`.
 - **Audio** (`scripts/audio/`): `ChipSynth` renders tones; `SfxBank` (effect
   recipes) and `MusicComposer` (chord progressions and styles) build on it. Levels
-  pick music with a `music_track` property on their root.
+  pick music with a `music_track` property on their root. Sounds that happen
+  somewhere in the world go through `AudioManager.play_sfx_at(id, position)`, which
+  pans them toward their side of the screen and quietens them off-screen; the
+  player's and the Crawler's own sounds, the UI and story beats stay centred
+  (`play_sfx`).
 - **The Pump Station** (`scenes/world/zones/`, `scripts/world/`, `scripts/enemies/boss/`):
   - `PipePuzzle` is the valve puzzle.
   - `FlagDoor` is a door driven by story flags.

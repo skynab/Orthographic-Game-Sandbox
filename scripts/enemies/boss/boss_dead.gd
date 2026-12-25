@@ -13,7 +13,7 @@ func enter(_msg: Dictionary) -> void:
 	enemy.hide_telegraph()
 	ring.visible = false
 	enemy.hurtbox.set_deferred(&"monitorable", false)
-	AudioManager.play_sfx(&"boss_down", 2.0, 1.0, 0.0)
+	AudioManager.play_sfx_at(&"boss_down", enemy.global_position, 2.0, 1.0, 0.0)
 	model.glow = 1.0
 	for other in get_tree().get_nodes_in_group("enemy"):
 		if other != enemy and other is Enemy:
@@ -30,7 +30,7 @@ func physics_update(delta: float) -> void:
 		Burst.spawn(spot, Color(1.0, 0.7, 0.3), 8, 7.0, 0.16, 0.5)
 		Burst.spawn(spot, Color(0.3, 0.28, 0.3), 6, 6.0, 0.22, 0.9)
 		GameFeel.shake(4.0)
-		AudioManager.play_sfx(&"impact", 0.0, 0.6)
+		AudioManager.play_sfx_at(&"impact", enemy.global_position, 0.0, 0.6)
 	enemy.visual.scale = Vector3.ONE * (1.0 - 0.6 * clampf((_t - (duration - 0.6)) / 0.6, 0.0, 1.0))
 	if _t >= duration:
 		enemy.queue_free()

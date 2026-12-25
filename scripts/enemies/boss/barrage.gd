@@ -22,7 +22,7 @@ func enter(_msg: Dictionary) -> void:
 	_fired = 0
 	_count = shells_per_phase[clampi(phase() - 1, 0, shells_per_phase.size() - 1)]
 	model.glow = 1.0
-	AudioManager.play_sfx(&"telegraph", -3.0, 0.5)
+	AudioManager.play_sfx_at(&"telegraph", enemy.global_position, -3.0, 0.5)
 
 
 func exit() -> void:
@@ -59,5 +59,5 @@ func _lob() -> void:
 	var parent: Node = SceneLoader.current_level if SceneLoader.current_level else enemy.get_parent()
 	parent.add_child(shell)
 	shell.global_position = Vector3(spot.x, enemy.global_position.y, spot.z)
-	AudioManager.play_sfx(&"thump", -2.0, 0.8)
+	AudioManager.play_sfx_at(&"thump", enemy.global_position, -2.0, 0.8)
 	GameFeel.shake(1.5)

@@ -68,7 +68,7 @@ func take_hit(amount: int) -> bool:
 	health -= amount
 	GameFeel.flash(_visual, Color.WHITE, 0.08)
 	Burst.spawn(global_position + Vector3.UP * 1.0, Color(1.0, 0.78, 0.3), 5, 5.0, 0.1, 0.3)
-	AudioManager.play_sfx(&"enemy_hurt", -4.0, 1.2)
+	AudioManager.play_sfx_at(&"enemy_hurt", global_position, -4.0, 1.2)
 	if health <= 0:
 		_wreck()
 		return true
@@ -156,12 +156,12 @@ func _advance_mode() -> void:
 				mode = Mode.WIND_UP
 				_timer = wind_up_time * Settings.windup_scale()
 				_set_lamp(true)
-				AudioManager.play_sfx(&"telegraph", -8.0, 1.3)
+				AudioManager.play_sfx_at(&"telegraph", global_position, -8.0, 1.3)
 		Mode.WIND_UP:
 			if _timer <= 0.0:
 				mode = Mode.SWERVE
 				_timer = swerve_time
-				AudioManager.play_sfx(&"lunge", -6.0, 1.4)
+				AudioManager.play_sfx_at(&"lunge", global_position, -6.0, 1.4)
 		Mode.SWERVE:
 			if _timer <= 0.0:
 				_recover()
@@ -197,7 +197,7 @@ func _check_contact() -> void:
 		speed *= 0.2
 		global_position += away * 1.2
 		GameFeel.shake(4.0)
-		AudioManager.play_sfx(&"crash", -2.0, 1.2)
+		AudioManager.play_sfx_at(&"crash", global_position, -2.0, 1.2)
 		var plow := GameState.upgrade_bonus(&"ram_free") > 0.0
 		take_hit(99 if plow else 2)
 		if not plow:
@@ -210,7 +210,7 @@ func _check_contact() -> void:
 		Freight.jolt()
 		target.velocity += -away * 5.0
 		GameFeel.shake(4.0)
-		AudioManager.play_sfx(&"crash", 0.0)
+		AudioManager.play_sfx_at(&"crash", global_position, 0.0)
 	speed *= 0.5
 	global_position += away * 0.6
 	_recover()
@@ -243,7 +243,7 @@ func _wreck() -> void:
 	Burst.spawn(at, RUST, 10, 7.0, 0.16, 0.7)
 	Burst.spawn(at, DARK, 6, 5.0, 0.2, 0.7)
 	Burst.spawn(at, Color(1.0, 0.6, 0.25), 6, 6.0, 0.12, 0.3, 6.0)
-	AudioManager.play_sfx(&"enemy_die", 0.0, 0.8)
+	AudioManager.play_sfx_at(&"enemy_die", global_position, 0.0, 0.8)
 	GameFeel.shake(3.0)
 	wrecked.emit(self)
 	# The burnt-out chassis tumbles to a stop, then goes.

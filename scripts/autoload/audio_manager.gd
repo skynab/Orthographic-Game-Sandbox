@@ -6,6 +6,9 @@ extends Node
 ##   their root; play_music() crossfades. A track that isn't ready yet starts as
 ##   soon as it is.
 ## - Dialogue voice blips, and the Crawler's looping engine hum.
+## - Positional sound: play_sfx_at(&"slam", where) pans a sound toward the side
+##   of the screen it happens on and quietens it the further off-screen it is.
+##   Each pooled player has its own bus with a panner, sending to SFX.
 
 const POOL_SIZE := 12
 const BLIP_RATE := 22050
@@ -13,6 +16,14 @@ const BLIP_SECONDS := 0.045
 const BLIP_HZ := 520.0
 const MUSIC_DB := -9.0
 const CACHE_DIR := "user://audio_cache"
+## How far a sound at the screen's edge pans (1 = all the way to one speaker).
+const PAN_STRENGTH := 0.7
+## Quieter toward the edge of the screen, by this much at the edge.
+const EDGE_DB := -3.0
+## And by this much per screen-width beyond it.
+const OFFSCREEN_DB_PER_SCREEN := -18.0
+## Sounds this quiet aren't played at all.
+const SILENT_DB := -40.0
 
 ## Count of blips played (handy for tests and debugging).
 var blips_played := 0
@@ -27,6 +38,8 @@ const AMBIENCE_DB := -16.0
 var current_track := &""
 
 var _players: Array[AudioStreamPlayer] = []
+var _panners: Array[AudioEffectPanner] = []
+var _last_slot: Dictionary = {}
 var _blip_player: AudioStreamPlayer
 var _music_a: AudioStreamPlayer
 var _music_b: AudioStreamPlayer
@@ -40,7 +53,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
-		player.bus = &"SFX"
+		player.bus = _pan_bus(i)
 		add_child(player)
 		_players.append(player)
 	_blip_player = AudioStreamPlayer.new()
@@ -97,16 +110,77 @@ func _exit_tree() -> void:
 
 ## Play a sound effect by name, with a little random pitch so repeats don't drone.
 func play_sfx(id: StringName, volume_db: float = 0.0, pitch: float = 1.0, variance: float = 0.05) -> void:
+	_play(id, volume_db, 0.0, pitch, variance)
+
+
+## Play a sound effect that happens at `where` in the world: panned toward its
+## side of the screen, and quieter (or not played) the further off-screen it is.
+func play_sfx_at(id: StringName, where: Vector3, volume_db: float = 0.0, pitch: float = 1.0, variance: float = 0.05) -> void:
+	var placed := placement(where)
+	if volume_db + placed.y <= SILENT_DB:
+		return
+	_play(id, volume_db + placed.y, placed.x, pitch, variance)
+
+
+## Where a sound at `where` sits: x is its pan (-1 left to 1 right), y its
+## change in volume (dB). Centred and unchanged when there's no game camera.
+func placement(where: Vector3) -> Vector2:
+	var camera := get_tree().get_first_node_in_group("pixel_camera") as Camera3D
+	if camera == null or not camera.is_inside_tree():
+		return Vector2.ZERO
+	var size := Vector2(camera.get_viewport().get_visible_rect().size)
+	if size.x <= 0.0 or size.y <= 0.0:
+		return Vector2.ZERO
+	var screen := camera.unproject_position(where)
+	# -1..1 across the screen each way; beyond 1 is off-screen.
+	var n := Vector2(screen.x / size.x * 2.0 - 1.0, screen.y / size.y * 2.0 - 1.0)
+	var edge := maxf(absf(n.x), absf(n.y))
+	var db := EDGE_DB * minf(edge, 1.0) * minf(edge, 1.0)
+	if edge > 1.0:
+		db += OFFSCREEN_DB_PER_SCREEN * (edge - 1.0) * 0.5
+	return Vector2(clampf(n.x, -1.0, 1.0) * PAN_STRENGTH, db)
+
+
+## The pan of the sound playing on pool slot `index` (for tests).
+func pan_of(index: int) -> float:
+	return _panners[index].pan
+
+
+## The pool slot most recently started with `id`, or -1.
+func last_slot(id: StringName) -> int:
+	return _last_slot.get(id, -1)
+
+
+
+func _play(id: StringName, volume_db: float, pan: float, pitch: float, variance: float) -> void:
 	var stream: AudioStream = sfx.get(id)
 	if stream == null:
 		return
-	for player in _players:
+	for i in _players.size():
+		var player := _players[i]
 		if not player.playing:
 			player.stream = stream
 			player.volume_db = volume_db
 			player.pitch_scale = pitch * randf_range(1.0 - variance, 1.0 + variance)
+			_panners[i].pan = pan
 			player.play()
+			_last_slot[id] = i
 			return
+
+
+## A bus for pool slot `index`: a panner, sending to SFX (so the effects
+## volume still applies).
+func _pan_bus(index: int) -> StringName:
+	var bus_name := StringName("SFX_Pan%d" % index)
+	var bus := AudioServer.get_bus_index(bus_name)
+	if bus == -1:
+		AudioServer.add_bus()
+		bus = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(bus, bus_name)
+		AudioServer.set_bus_send(bus, &"SFX")
+		AudioServer.add_bus_effect(bus, AudioEffectPanner.new())
+	_panners.append(AudioServer.get_bus_effect(bus, 0) as AudioEffectPanner)
+	return bus_name
 
 
 ## A voice blip at `pitch` (1.0 = default). Each blip cuts off the previous one.

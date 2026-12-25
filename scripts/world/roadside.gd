@@ -97,7 +97,7 @@ func snap_chains() -> void:
 	if chains_snapped:
 		return
 	chains_snapped = true
-	AudioManager.play_sfx(&"clank", -2.0, 0.8)
+	AudioManager.play_sfx_at(&"clank", global_position, -2.0, 0.8)
 	GameFeel.shake(3.0)
 	for child in _chains.get_children():
 		var post := child as Node3D

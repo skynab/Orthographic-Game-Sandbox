@@ -50,7 +50,7 @@ func turn(cell: Vector2i) -> void:
 		return
 	tile.turns = (int(tile.turns) + 1) % 4
 	(tile.pivot as Node3D).rotation_degrees.y = -90.0 * tile.turns
-	AudioManager.play_sfx(&"valve")
+	AudioManager.play_sfx_at(&"valve", (tile.pivot as Node3D).global_position)
 	_update_flow()
 
 
@@ -93,7 +93,7 @@ func _update_flow() -> void:
 		is_solved = true
 		GameState.set_flag(StringName(String(solved_flag) + "_layout"), _turns_string())
 		GameState.set_flag(solved_flag)
-		AudioManager.play_sfx(&"solved", 0.0, 1.0, 0.0)
+		AudioManager.play_sfx_at(&"solved", global_position, 0.0, 1.0, 0.0)
 		EventBus.toast.emit("Pressure restored")
 		solved.emit()
 	for cell in _tiles:

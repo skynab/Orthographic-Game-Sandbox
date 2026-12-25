@@ -448,7 +448,7 @@ What's in, by the plan's list:
 Known gaps:
 - **Content:** the zone is shorter than planned. Road-event characters existed only
   in dialogue, and portraits were placeholders. Both were fixed in Phase 7.
-- **Audio:** the music is simple loops, and there's no positional audio.
+- **Audio:** the music is simple loops. (Positional sound came in Phase 7.)
 - **A boss death that didn't reproduce:** in one recorded run the boss died with no
   logged cause. It never happened again, and the full-slice test checks for it.
 
@@ -713,6 +713,18 @@ Known gaps:
   - Nothing in a scene collides, so it never blocks the road. Only one is up at a
     time, and each fades once you're 45 m away. Storms bring nobody, and the
     Reach uses the same scenes.
+
+- **Positional sound** (11 checks, `tests/audio.tscn`):
+  - `AudioManager.play_sfx_at(id, position)` pans a sound toward the side of the
+    screen it happens on (up to 70% over) and quietens it toward the edge (3 dB)
+    and beyond it (9 dB more per screen-width off). Sounds too far off to hear
+    aren't played, which keeps the 12-voice pool free.
+  - Each pooled player has its own bus with a panner, sending to SFX, so the
+    effects volume still applies.
+  - Enemies, bosses, raiders, shots, mortar shells, doors, the valve puzzle, the
+    winch and the roadside chains use it. The courier's and the Crawler's own
+    sounds (always mid-screen), the UI, and story beats such as Marrow Gate opening
+    stay centred.
 
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 

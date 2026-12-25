@@ -12,7 +12,7 @@ var _done := false
 func enter(_msg: Dictionary) -> void:
 	_t = 0.0
 	_done = false
-	AudioManager.play_sfx(&"roar", 0.0, 1.2, 0.0)
+	AudioManager.play_sfx_at(&"roar", enemy.global_position, 0.0, 1.2, 0.0)
 	model.glow = 1.0
 
 

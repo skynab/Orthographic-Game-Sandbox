@@ -18,7 +18,7 @@ func enter(_msg: Dictionary) -> void:
 	ring.visible = true
 	(ring.get_child(0) as MeshInstance3D).material_override = Settings.warning_material()
 	ring.scale = Vector3.ONE * radius
-	AudioManager.play_sfx(&"telegraph", -2.0, 0.6)
+	AudioManager.play_sfx_at(&"telegraph", enemy.global_position, -2.0, 0.6)
 
 
 func exit() -> void:
@@ -39,7 +39,7 @@ func physics_update(delta: float) -> void:
 			model.lift = 0.0
 			ring.visible = false
 			GameFeel.set_tint(enemy.visual, Color(0, 0, 0, 0))
-			AudioManager.play_sfx(&"slam", 2.0, 1.0, 0.0)
+			AudioManager.play_sfx_at(&"slam", enemy.global_position, 2.0, 1.0, 0.0)
 			GameFeel.shake(8.0)
 			GameFeel.hitstop(0.06)
 			slam_hitbox.begin()

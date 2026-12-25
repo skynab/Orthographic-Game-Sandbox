@@ -59,7 +59,7 @@ func enter(_msg: Dictionary) -> void:
 	_fan.visible = true
 	_fan.rotation.y = Player.yaw_of(_direction)
 	(_fan.material_override as StandardMaterial3D).albedo_color = Settings.warning_color(Color(1.0, 0.3, 0.22, 0.4))
-	AudioManager.play_sfx(&"telegraph", -2.0, 0.65)
+	AudioManager.play_sfx_at(&"telegraph", enemy.global_position, -2.0, 0.65)
 
 
 func exit() -> void:
@@ -84,7 +84,7 @@ func physics_update(delta: float) -> void:
 			_t = 0.0
 			_fan.visible = false
 			GameFeel.set_tint(enemy.visual, Color(0, 0, 0, 0))
-			AudioManager.play_sfx(&"swing", 4.0, 0.5)
+			AudioManager.play_sfx_at(&"swing", enemy.global_position, 4.0, 0.5)
 		return
 	_swing(lerpf(-1.0, 1.0, clampf(_t / swing_time, 0.0, 1.0)))
 	if _t >= swing_time * 0.5 and _t - delta < swing_time * 0.5:
@@ -101,7 +101,7 @@ func _swing(amount: float) -> void:
 
 func _strike() -> void:
 	GameFeel.shake(5.0)
-	AudioManager.play_sfx(&"slam", 0.0, 1.4)
+	AudioManager.play_sfx_at(&"slam", enemy.global_position, 0.0, 1.4)
 	var player := enemy.target as Player
 	if player == null or not enemy.has_target():
 		return

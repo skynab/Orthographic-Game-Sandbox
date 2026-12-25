@@ -24,7 +24,7 @@ func open() -> void:
 	if is_open:
 		return
 	is_open = true
-	AudioManager.play_sfx(&"rumble", -2.0, 1.0, 0.0)
+	AudioManager.play_sfx(&"rumble", -2.0, 1.0, 0.0)  # a story beat: heard in full wherever it is
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, "position:y", _closed_y - open_depth, open_time) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)

@@ -48,4 +48,4 @@ func _lob() -> void:
 	parent.add_child(shell)
 	shell.global_position = Vector3(spot.x, enemy.global_position.y, spot.z)
 	enemy.visual.scale = Vector3(1.08, 0.88, 1.08)
-	AudioManager.play_sfx(&"thump", -4.0)
+	AudioManager.play_sfx_at(&"thump", enemy.global_position, -4.0)

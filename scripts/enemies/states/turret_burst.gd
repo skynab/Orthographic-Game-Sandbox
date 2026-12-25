@@ -54,4 +54,4 @@ func _fire() -> void:
 	var model := enemy.visual.get_node_or_null("Model")
 	if model is TurretModel:
 		model.recoil()
-	AudioManager.play_sfx(&"enemy_shot", -6.0, 1.25)
+	AudioManager.play_sfx_at(&"enemy_shot", enemy.global_position, -6.0, 1.25)

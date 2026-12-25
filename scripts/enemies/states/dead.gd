@@ -7,7 +7,7 @@ extends EnemyState
 func enter(_msg: Dictionary) -> void:
 	enemy.super_armor = true
 	enemy.hide_telegraph()
-	AudioManager.play_sfx(&"enemy_die", -2.0)
+	AudioManager.play_sfx_at(&"enemy_die", enemy.global_position, -2.0)
 	# Scrap flies: rusty bits and dark bits.
 	Burst.spawn(enemy.global_position + Vector3.UP * 0.6, Color(0.6, 0.36, 0.22), 6, 6.0, 0.18, 0.8)
 	Burst.spawn(enemy.global_position + Vector3.UP * 0.6, Color(0.22, 0.2, 0.22), 5, 5.0, 0.15, 0.8)

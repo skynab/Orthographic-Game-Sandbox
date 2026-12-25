@@ -9,7 +9,7 @@ var _t := 0.0
 func enter(_msg: Dictionary) -> void:
 	_t = 0.0
 	enemy.is_invulnerable = false
-	AudioManager.play_sfx(&"roar", 2.0, 1.0, 0.0)
+	AudioManager.play_sfx_at(&"roar", enemy.global_position, 2.0, 1.0, 0.0)
 	GameFeel.shake(6.0)
 	model.glow = 1.0
 

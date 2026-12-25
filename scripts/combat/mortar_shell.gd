@@ -45,7 +45,7 @@ func _ready() -> void:
 	_shell.material_override = ToonMaterials.get_material(Color(0.22, 0.22, 0.2))
 	_shell.visible = false
 	add_child(_shell)
-	AudioManager.play_sfx(&"whistle", -8.0)
+	AudioManager.play_sfx_at(&"whistle", global_position, -8.0)
 
 
 func _disc(r: float, y: float, color: Color) -> MeshInstance3D:
@@ -112,7 +112,7 @@ func _explode() -> void:
 	_flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_flash.position.y = 0.4
 	add_child(_flash)
-	AudioManager.play_sfx(&"slam", -3.0, 1.3)
+	AudioManager.play_sfx_at(&"slam", global_position, -3.0, 1.3)
 	GameFeel.shake(3.5)
 	var shape := SphereShape3D.new()
 	shape.radius = radius

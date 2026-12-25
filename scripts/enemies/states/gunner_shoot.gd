@@ -31,7 +31,7 @@ func enter(msg: Dictionary) -> void:
 		shot.launch(muzzle.global_position, shot_direction * projectile_speed, info,
 				Layers.WORLD | Layers.PLAYER_HURTBOX)
 	enemy.visual.scale = Vector3(1.1, 0.9, 1.1)
-	AudioManager.play_sfx(&"enemy_shot", -3.0)
+	AudioManager.play_sfx_at(&"enemy_shot", enemy.global_position, -3.0)
 
 
 func physics_update(delta: float) -> void:

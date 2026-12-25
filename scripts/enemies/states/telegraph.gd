@@ -21,7 +21,7 @@ func enter(_msg: Dictionary) -> void:
 	_direction = enemy.direction_to_target() if enemy.has_target() else enemy.facing
 	enemy.face(_direction, 0.0, true)
 	enemy.show_telegraph(_direction, marker_length, marker_width)
-	AudioManager.play_sfx(&"telegraph", -6.0)
+	AudioManager.play_sfx_at(&"telegraph", enemy.global_position, -6.0)
 
 
 func exit() -> void:

@@ -38,7 +38,7 @@ func _refresh() -> void:
 	if want == is_open:
 		return
 	is_open = want
-	AudioManager.play_sfx(&"door", -2.0, 1.0 if want else 0.85, 0.0)
+	AudioManager.play_sfx_at(&"door", global_position, -2.0, 1.0 if want else 0.85, 0.0)
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)

@@ -10,5 +10,5 @@ func physics_update(delta: float) -> void:
 	if not enemy.has_target() or enemy.passive:
 		return
 	if enemy.distance_to_target() <= notice_range and enemy.has_line_of_sight():
-		AudioManager.play_sfx(&"telegraph", -10.0, 0.8)
+		AudioManager.play_sfx_at(&"telegraph", enemy.global_position, -10.0, 0.8)
 		machine.transition_to(&"Chase")

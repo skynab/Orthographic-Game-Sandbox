@@ -221,10 +221,10 @@ func blocks_hit(info: DamageInfo) -> bool:
 		return false
 	if info.heavy:
 		_guard_broken_until = _clock + guard_break_time
-		AudioManager.play_sfx(&"clank", 2.0, 0.7)
+		AudioManager.play_sfx_at(&"clank", global_position, 2.0, 0.7)
 		GameFeel.shake(2.5)
 		return false  # the finisher lands, and the guard drops
-	AudioManager.play_sfx(&"clank")
+	AudioManager.play_sfx_at(&"clank", global_position)
 	GameFeel.flash(visual, Color(1.0, 0.75, 0.35, 0.8), 0.05)
 	var attacker := info.source as CharacterBody3D
 	if attacker and attacker.is_in_group("player"):
@@ -238,7 +238,7 @@ func _on_hit(info: DamageInfo) -> void:
 		state_machine.transition_to(&"Stagger", {"info": info})
 	GameFeel.flash(visual, Color(1, 1, 1, 1), 0.07)
 	if not health.is_dead():
-		AudioManager.play_sfx(&"enemy_hurt", -2.0)
+		AudioManager.play_sfx_at(&"enemy_hurt", global_position, -2.0)
 
 
 func _on_died() -> void:

@@ -63,7 +63,7 @@ func haul(crawler: Crawler, side: int) -> void:
 	crawler.begin_haul()
 	crawler.heading = Player.yaw_of(across)
 	crawler.rotation.y = crawler.heading
-	AudioManager.play_sfx(&"rumble", -6.0, 1.4)
+	AudioManager.play_sfx_at(&"rumble", crawler.global_position, -6.0, 1.4)
 	GameFeel.rumble(0.3, 0.3)
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(crawler, "global_position", Vector3(start.x, crawler.global_position.y, start.z), 0.4)
