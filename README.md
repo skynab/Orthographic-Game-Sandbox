@@ -110,6 +110,9 @@ first time you need them.
    - **Tread marks:** the Dustway's open ground is grassland, and the Crawler's back
      wheels leave two red tracks behind it wherever it drives (not through water).
      They fade out after about half a minute. Raider buggies leave pale ones.
+     The ground shapes them: roads only show skids and hard braking, sand takes
+     wide, soft ruts that blow over quickly, rubble leaves broken tracks, and the
+     Reach's mud holds deep ones twice as long. A dust storm wears them all away.
    - **Road events:** things happen every few hundred metres: a hitchhiker, ambushes
      (ram through, or get out and fight), a stranded trader, and dust storms.
    - **The wreck:** a wrecked green truck by the road is worth stopping for.

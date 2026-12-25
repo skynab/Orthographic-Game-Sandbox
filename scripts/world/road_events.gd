@@ -99,6 +99,10 @@ func chase_active() -> bool:
 	return chase != null and is_instance_valid(chase) and chase.is_running()
 
 
+func storm_active() -> bool:
+	return storm_left > 0.0
+
+
 ## While a storm blows, the Crawler burns this much more fuel.
 func fuel_multiplier() -> float:
 	return 1.5 if storm_left > 0.0 else 1.0

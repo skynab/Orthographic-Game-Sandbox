@@ -1,7 +1,9 @@
 // The tracks the Crawler leaves on the ground (TreadMarks). Banded light as in
 // toon.gdshader, so they dim with the ground at dusk and show in the
-// headlights. Each mark is a MultiMesh instance whose birth time is in
-// INSTANCE_CUSTOM.r; it fades out over the last `fade_time` of `lifetime`.
+// headlights. Each mark is a MultiMesh instance with its birth time in
+// INSTANCE_CUSTOM.r, its share of `lifetime` in .g and its strength (a share
+// of the colour's alpha) in .b; it fades out over the last `fade_time` of its
+// life (both scaled by .g).
 shader_type spatial;
 render_mode depth_draw_never;
 
@@ -16,7 +18,8 @@ varying float life_alpha;
 
 void vertex() {
 	float age = now - INSTANCE_CUSTOM.r;
-	life_alpha = clamp((lifetime - age) / fade_time, 0.0, 1.0);
+	float life = lifetime * INSTANCE_CUSTOM.g;
+	life_alpha = clamp((life - age) / (fade_time * INSTANCE_CUSTOM.g), 0.0, 1.0) * INSTANCE_CUSTOM.b;
 }
 
 void fragment() {

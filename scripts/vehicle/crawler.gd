@@ -52,6 +52,10 @@ extends CharacterBody3D
 @export var tread_width := 0.4
 ## Metres a wheel rolls between track segments.
 @export var tread_spacing := 0.5
+## Skidding (the only marks a road takes): sliding sideways faster than this
+## (m/s), braking hard above `skid_brake_speed`, or the handbrake at speed.
+@export var skid_slip := 2.0
+@export var skid_brake_speed := 5.0
 
 @export_group("Headlights")
 @export var headlight_range := 16.0
@@ -101,6 +105,7 @@ var _stopped_time := 0.0
 var _repair_announced := false
 var _engine: AudioStreamPlayer
 var _treads: TreadLayer
+var _handbrake := false
 
 
 func _ready() -> void:
@@ -186,6 +191,7 @@ func _physics_process(delta: float) -> void:
 	throttle = Input.get_action_strength("accelerate") - Input.get_action_strength("brake") if in_control else 0.0
 	steer = Input.get_axis("steer_left", "steer_right") if in_control else 0.0
 	var handbrake := in_control and Input.is_action_pressed("handbrake")
+	_handbrake = handbrake
 
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	var fwd := _forward()
@@ -328,15 +334,24 @@ func _field_repair(delta: float) -> void:
 		GameState.crawler_hull = minf(GameState.crawler_hull + field_repair_rate * delta, limit)
 
 
-## Two tracks from the back wheels (TreadLayer). None on ground that takes no
-## marks (water) or in the air.
+## Sliding sideways, braking hard or handbraking at speed: what marks a road.
+func is_skidding() -> bool:
+	return absf(lateral_speed) > skid_slip \
+			or (throttle < -0.5 and forward_speed > skid_brake_speed) \
+			or (_handbrake and absf(forward_speed) > 3.0)
+
+
+## Two tracks from the back wheels (TreadLayer), shaped by the ground. None on
+## ground that takes no marks (water), in the air, or on a road unless skidding.
 func _lay_tracks(ground: Dictionary) -> void:
 	if _treads == null:
 		_treads = TreadLayer.new(tread_color, tread_width, tread_spacing)
 	var wheels: Array[Vector3] = []
 	for wheel: Vector2 in TREAD_WHEELS:
 		wheels.append(global_position + _right() * wheel.x - _forward() * wheel.y)
-	_treads.lay(get_parent(), wheels, ground.get("marks", true) and is_on_floor())
+	var style := Terrain.track_style(ground)
+	var rolling: bool = ground.get("marks", true) and is_on_floor() and (not style.skids_only or is_skidding())
+	_treads.lay(get_parent(), wheels, rolling, style)
 
 
 ## The level's tread marks in the Crawler's colour, if any have been laid yet.

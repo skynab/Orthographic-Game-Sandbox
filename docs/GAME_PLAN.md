@@ -740,7 +740,7 @@ Known gaps:
     about 8 seconds on the background thread, the track a level is waiting for
     first, and caches from older versions are deleted.
 
-- **Tread marks** (21 checks, `tests/tread_marks.tscn`): the Dustway's open
+- **Tread marks** (36 checks, `tests/tread_marks.tscn`): the Dustway's open
   ground is green grassland now (its "dirt" terrain shows as Grass on the HUD,
   and kicks up green-brown dust), and the Crawler leaves red tracks on it:
   - Each back wheel lays a strip every half metre it rolls, joined end to end,
@@ -755,6 +755,14 @@ Known gaps:
     strip across it.
   - Colour, width and spacing are exports on the Crawler (`tread_color`,
     `tread_width`, `tread_spacing`).
+  - **The ground shapes them** (a `tracks` entry per ground in `Terrain`): each
+    mark carries its own lifetime and strength. Roads take only skids (sliding
+    sideways, the handbrake at speed, braking hard): thin, faint and short-lived.
+    Sand takes ruts half as wide again that last half as long. Rubble leaves
+    broken tracks (40% of strips left out). Mud holds wider tracks twice as long.
+    The tracks stay red everywhere.
+  - **Dust storms** age every mark four times as fast while they blow.
+  - Raider buggies mark roads only when they swerve in to ram.
 
 - **Fresh Tracks, Tobin's side job** (44 checks, `tests/fresh_tracks.tscn`): a
   job about reading tracks, built on the tread marks.

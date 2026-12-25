@@ -6,7 +6,8 @@ extends CharacterBody3D
 ## on the other side. Roof-gun bolts wear its plating down (`health`).
 ## Caught by the Crawler's nose at speed it takes a beating, and the ram plow
 ## wrecks it outright. When the chase ends, any left break off and leave.
-## Its back wheels leave pale tracks (TreadMarks.RAIDER_COLOR).
+## Its back wheels leave pale tracks (TreadMarks.RAIDER_COLOR); on a road,
+## only when it swerves in to ram.
 
 signal wrecked(raider: Raider)
 
@@ -126,7 +127,9 @@ func _lay_tracks() -> void:
 	for wheel: Vector2 in TREAD_WHEELS:
 		wheels.append(to_global(Vector3(wheel.x, 0.0, wheel.y)))
 	var ground := Terrain.get_params(Terrain.sample_at(get_world_3d(), global_position))
-	_treads.lay(get_parent(), wheels, ground.get("marks", true) and is_on_floor())
+	var style := Terrain.track_style(ground)
+	var rolling: bool = ground.get("marks", true) and is_on_floor() and (not style.skids_only or mode == Mode.SWERVE)
+	_treads.lay(get_parent(), wheels, rolling, style)
 
 
 func _goal() -> Vector3:
