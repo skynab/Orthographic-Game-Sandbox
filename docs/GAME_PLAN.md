@@ -448,7 +448,8 @@ What's in, by the plan's list:
 Known gaps:
 - **Content:** the zone is shorter than planned. Road-event characters existed only
   in dialogue, and portraits were placeholders. Both were fixed in Phase 7.
-- **Audio:** the music is simple loops. (Positional sound came in Phase 7.)
+- **Audio:** the music was simple 8-bar loops, with no positional sound. Both
+  were fixed in Phase 7.
 - **A boss death that didn't reproduce:** in one recorded run the boss died with no
   logged cause. It never happened again, and the full-slice test checks for it.
 
@@ -725,6 +726,19 @@ Known gaps:
     winch and the roadside chains use it. The courier's and the Crawler's own
     sounds (always mid-screen), the UI, and story beats such as Marrow Gate opening
     stay centred.
+
+- **Music in song form** (8 more checks in `tests/audio.tscn`): every track was
+  one 8-bar loop (13 to 27 seconds). Now each is a 32-bar song, 51 seconds (the
+  boss) to 107 (the ending), before it loops:
+  - **A:** the progression, with a melodic phrase and its answer.
+  - **A2:** the phrase again with a new answer, and the arpeggio runs downward.
+  - **B:** a bridge up a fourth, with drums a step thinner, held bass and a slow
+    countermelody. It ends on the progression's last two bars to lead home.
+  - **A3:** the melody an octave up in a thinner voice.
+  - A drum fill (a snare roll, or toms in the quiet tracks) closes each section.
+  - Tracks are brought down to peak at 0.95 instead of clipping. Rendering takes
+    about 8 seconds on the background thread, the track a level is waiting for
+    first, and caches from older versions are deleted.
 
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 

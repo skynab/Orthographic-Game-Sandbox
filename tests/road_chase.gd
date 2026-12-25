@@ -186,13 +186,21 @@ func _run() -> void:
 
 	# Aim: a gamepad with the stick at rest swings to the nearest raider.
 	InputMode.using_gamepad = true
-	await _frames(2)
 	var gun := crawler.roof_gun
+	# The gun swings smoothly and the raiders keep moving: give it a moment to settle.
+	var on_target := func() -> bool:
+		var target := gun.nearest_raider()
+		if target == null:
+			return false
+		var to_target := target.global_position - gun.muzzle_position()
+		to_target.y = 0.0
+		return gun.aim_direction.dot(to_target.normalized()) > 0.98
+	await _wait_until(on_target, 30)
+	_check("on a gamepad the gun swings to the nearest raider", on_target.call())
+	InputMode.using_gamepad = false
 	var nearest := gun.nearest_raider()
 	var to_nearest := nearest.global_position - gun.muzzle_position() if nearest else Vector3.FORWARD
 	to_nearest.y = 0.0
-	_check("on a gamepad the gun swings to the nearest raider", nearest != null and gun.aim_direction.dot(to_nearest.normalized()) > 0.98)
-	InputMode.using_gamepad = false
 
 	# A miss is a miss.
 	var away := -to_nearest.normalized()

@@ -47,6 +47,8 @@ var _music: Dictionary = {}
 var _render_thread: Thread
 var _abort_render := false
 var _music_mutex := Mutex.new()
+## current_track, for the render thread (read under the mutex).
+var _wanted_track := &""
 
 
 func _ready() -> void:
@@ -196,6 +198,9 @@ func play_music(track: StringName, fade: float = 1.2) -> void:
 	if track == current_track:
 		return
 	current_track = track
+	_music_mutex.lock()
+	_wanted_track = track
+	_music_mutex.unlock()
 	_crossfade(fade)
 
 
@@ -252,9 +257,17 @@ func current_ambience() -> StringName:
 ## Background thread: render (or load from cache) every track.
 func _render_music() -> void:
 	DirAccess.make_dir_recursive_absolute(CACHE_DIR)
-	for track in MusicComposer.track_names():
+	_clear_old_cache()
+	var left: Array = MusicComposer.track_names()
+	while not left.is_empty():
 		if _abort_render:
 			return
+		# Whatever's wanted now goes first (a level may be waiting on it).
+		_music_mutex.lock()
+		var wanted := _wanted_track
+		_music_mutex.unlock()
+		var track: StringName = wanted if wanted in left else left[0]
+		left.erase(track)
 		var path := "%s/%s_v%d.pcm" % [CACHE_DIR, track, MusicComposer.VERSION]
 		var data: PackedByteArray
 		if FileAccess.file_exists(path):
@@ -265,6 +278,14 @@ func _render_music() -> void:
 			if file:
 				file.store_buffer(data)
 		_on_track_rendered.call_deferred(track, data)
+
+
+## Caches from older versions of the music are never read again.
+func _clear_old_cache() -> void:
+	var current := "_v%d.pcm" % MusicComposer.VERSION
+	for file in DirAccess.get_files_at(CACHE_DIR):
+		if file.ends_with(".pcm") and not file.ends_with(current):
+			DirAccess.remove_absolute(CACHE_DIR.path_join(file))
 
 
 func _on_track_rendered(track: StringName, data: PackedByteArray) -> void:

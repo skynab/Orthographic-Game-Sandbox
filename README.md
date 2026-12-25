@@ -119,7 +119,9 @@ Everything you see and hear is generated in code: low-poly models built at
 runtime, and chiptune music, sound effects and ambient beds (wind, water)
 synthesized at startup. There are no
 art or audio files. The music is rendered once on a background thread and cached
-in `user://audio_cache`.
+in `user://audio_cache` (about 8 seconds for all nine tracks, the one a level is
+waiting for first). Each track is a 32-bar song, about one to two minutes,
+before it loops.
 
 | Action | Keyboard + mouse | Gamepad |
 |---|---|---|
@@ -214,7 +216,8 @@ Depot's ending. `tests/road_chase.tscn` covers the roof gun and road chases, and
 `tests/freight.tscn` the freight boards and deliveries, `tests/day_night.tscn`
 the road clock, lighting and headlights, `tests/winch.tscn` the winch
 crossings, `tests/portraits.tscn` the painted portraits, `tests/roadside.tscn`
-the people road events put by the road, and `tests/audio.tscn` positional sound. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+the people road events put by the road, and `tests/audio.tscn` positional sound
+and the music's song form. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

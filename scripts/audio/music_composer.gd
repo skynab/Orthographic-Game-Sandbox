@@ -18,6 +18,8 @@ const VERSION := 2
 const STEPS_PER_BAR := 16
 const BARS_PER_SECTION := 8
 const FORM := ["A", "A2", "B", "A3"]
+## The loudest a track may peak (1.0 clips).
+const PEAK := 0.95
 
 ## name -> definition. Chords: [root midi note, "maj" | "min" | "dom"], one per bar.
 const TRACKS := {
@@ -106,6 +108,14 @@ static func render(track: StringName) -> PackedFloat32Array:
 		_play_lead(buf, bar0, step, events, String(def.lead), section)
 	# The loop must be exactly the song length.
 	buf.resize(int(bars * STEPS_PER_BAR * step * ChipSynth.RATE))
+	# Where the voices pile up, bring the whole track down rather than clip.
+	var peak := 0.0
+	for v in buf:
+		peak = maxf(peak, absf(v))
+	if peak > PEAK:
+		var gain := PEAK / peak
+		for i in buf.size():
+			buf[i] *= gain
 	return buf
 
 
@@ -206,7 +216,7 @@ static func _drums(buf: PackedFloat32Array, t0: float, step: float, style: Strin
 	for k in kicks:
 		ChipSynth.add_tone(buf, t0 + k * step, 0.14, I, 150.0, 42.0, 0.55, 0.001, 0.05)
 	for k in snares:
-		var roll := 0.6 + 0.1 * (k - 12) if fill and k >= 12 else 1.0
+		var roll: float = 0.6 + 0.1 * (k - 12) if fill and k >= 12 else 1.0
 		ChipSynth.add_tone(buf, t0 + k * step, 0.16, N, 6000.0, 5000.0, 0.28 * roll, 0.001, 0.05, 0.5, 3 + k)
 		ChipSynth.add_tone(buf, t0 + k * step, 0.08, T, 220.0, 170.0, 0.18, 0.001, 0.04)
 	for k in hats:
