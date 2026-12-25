@@ -109,7 +109,7 @@ static func extract(level: Node) -> Dictionary:
 			var stop := child as PointOfInterest
 			if stop:
 				data.stops.append({"name": stop.display_name, "pos": Vector2(stop.position.x, stop.position.z),
-						"appear_flag": stop.appear_flag, "exit_spawn": stop.exit_spawn, "zone_scene": stop.zone_scene})
+						"appear_flag": stop.appear_flag, "gone_flag": stop.gone_flag, "exit_spawn": stop.exit_spawn, "zone_scene": stop.zone_scene})
 	var winches := level.get_node_or_null("WinchCrossings")
 	if winches:
 		for child in winches.get_children():
@@ -165,7 +165,7 @@ func _draw() -> void:
 		draw_circle(a, 1.5, HUD_FREIGHT if winch else DIM_LABEL)
 		draw_circle(b, 1.5, HUD_FREIGHT if winch else DIM_LABEL)
 	for stop: Dictionary in _data.stops:
-		if stop.appear_flag != &"" and not GameState.is_flag_set(stop.appear_flag):
+		if not PointOfInterest.is_present_for(stop.appear_flag, stop.get("gone_flag", &"")):
 			continue
 		var at: Vector2 = to_screen.call(stop.pos)
 		var visited: bool = stop.exit_spawn != "" and GameState.is_flag_set(StringName("visited_" + String(stop.exit_spawn)))

@@ -9,6 +9,8 @@ extends MultiMeshInstance3D
 const SHADER := preload("res://shaders/tread_marks.gdshader")
 ## The Crawler's tracks.
 const CRAWLER_COLOR := Color(0.78, 0.13, 0.11, 0.85)
+## Wrecker buggies' tracks: pale, so they read apart from the Crawler's.
+const RAIDER_COLOR := Color(0.93, 0.89, 0.74, 0.85)
 
 ## Most marks alive at once. At top speed both tracks lay about 80 a second,
 ## so this outlasts `lifetime`.

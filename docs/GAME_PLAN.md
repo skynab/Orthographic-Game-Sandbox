@@ -756,6 +756,35 @@ Known gaps:
   - Colour, width and spacing are exports on the Crawler (`tread_color`,
     `tread_width`, `tread_spacing`).
 
+- **Fresh Tracks, Tobin's side job** (44 checks, `tests/fresh_tracks.tscn`): a
+  job about reading tracks, built on the tread marks.
+  - **The ask:** once the gate's open, Tobin says Wreckers robbed his supply cart.
+    It lies in the ditch on the main road east of the junction, a stop with no
+    zone (`PointOfInterest` can now start a conversation, and `gone_flag` takes
+    it off the map once you've looked).
+  - **The trail:** `RaiderTrail` lays two pale tracks along a route of points,
+    smoothed into curves with a little wander, as a Wrecker buggy's wheels would.
+    They don't fade, and they show while the job's under way. At night the
+    toon-lit marks show up in the headlights.
+  - **The fork:** the loaded buggy's tracks are wider. Where the two buggies
+    split, a crew member (or the narrator) points out the deeper set. The lighter
+    set is a decoy that ends at an empty buggy with 15 scrap.
+  - **The camp:** hidden until you drive up on it. Its scenery (tents, buggy,
+    lamp mast) only exists once the job's known: `FlagVisibility` can now switch
+    off what's under it, collision and all. Nearing it plays a line and puts the
+    Wrecker Camp stop on the map (`ChatterTrigger.require_flag`, and its
+    `once_flag` is the stop's `appear_flag`).
+  - **The fight** (`scenes/world/zones/wrecker_camp.tscn`): Kettle (a brute, with a
+    health bar once he's seen you), two gunners, two rushers and a turret among
+    sandbags and tents. Cleared, it stays cleared. Then Tobin's crates and the
+    spotlight on the mast can be taken, plus a fuel drum (20 scrap) and a
+    first-aid box.
+  - **The rewards:** Tobin pays 50 scrap for his stock, or 75 if you push (he likes
+    you less). The spotlight perk mounts a lamp on the cab roof that lights a
+    cone of ground well past the headlights at night. Tobin gets an epilogue line.
+  - **Raiders' own tracks:** buggies in a road chase leave pale tracks
+    (`TreadLayer`, shared with the Crawler; marks of one colour share one
+    `TreadMarks` per level). None on water.
 
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 

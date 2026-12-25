@@ -53,6 +53,14 @@ extends CharacterBody3D
 ## Metres a wheel rolls between track segments.
 @export var tread_spacing := 0.5
 
+@export_group("Headlights")
+@export var headlight_range := 16.0
+## The Wreckers' spotlight (a perk from Tobin's job), on the cab roof: mounted
+## high and aimed farther ahead than the headlights, so it lights the ground
+## well beyond them.
+@export var spotlight_range := 24.0
+@export var spotlight_pitch := -25.0
+
 @export_group("Camera")
 @export var look_ahead_scale := 0.45
 @export var max_look_ahead := 9.0
@@ -86,6 +94,8 @@ var _dust_timer := 0.0
 var _rumble_timer := 0.0
 var _headlights: Array[SpotLight3D] = []
 var _lamps: Array[MeshInstance3D] = []
+var _spotlight: SpotLight3D
+var _spotlight_lamp: MeshInstance3D
 var _reach_shape := SphereShape3D.new()
 var _stopped_time := 0.0
 var _repair_announced := false
@@ -397,7 +407,7 @@ func _build_headlights() -> void:
 		light.position = Vector3(lamp.position.x * 0.8, 2.4, lamp.position.z + 0.2)
 		light.rotation_degrees = Vector3(-38, 0, 0)
 		light.light_color = Color(1.0, 0.9, 0.68)
-		light.spot_range = 16.0
+		light.spot_range = headlight_range
 		light.spot_angle = 30.0
 		light.spot_attenuation = 0.0  # no 1/d falloff, just the range edge
 		light.spot_angle_attenuation = 0.5
@@ -405,6 +415,23 @@ func _build_headlights() -> void:
 		light.visible = false
 		_body.add_child(light)
 		_headlights.append(light)
+	# The spotlight, shown once it's fitted.
+	_spotlight_lamp = ToonMaterials.box(_body, Vector3(0.5, 0.32, 0.36), Vector3(0.5, 2.38, -1.25), Color(0.13, 0.12, 0.13))
+	_spotlight_lamp.name = "SpotlightLamp"
+	var glass := ToonMaterials.box(_spotlight_lamp, Vector3(0.4, 0.22, 0.04), Vector3(0, 0, -0.2), Color(1.0, 0.86, 0.4))
+	_lamps.append(glass)
+	_spotlight = SpotLight3D.new()
+	_spotlight.name = "Spotlight"
+	_spotlight.position = Vector3(0.0, 4.2, -1.0)
+	_spotlight.rotation_degrees = Vector3(spotlight_pitch, 0, 0)
+	_spotlight.light_color = Color(1.0, 0.94, 0.78)
+	_spotlight.spot_range = spotlight_range
+	_spotlight.spot_angle = 26.0
+	_spotlight.spot_attenuation = 0.0
+	_spotlight.spot_angle_attenuation = 0.3
+	_spotlight.shadow_enabled = false
+	_spotlight.visible = false
+	_body.add_child(_spotlight)
 	_update_headlights()
 
 
@@ -412,11 +439,25 @@ func headlights_on() -> bool:
 	return not _headlights.is_empty() and _headlights[0].visible
 
 
+## How far the lit lights reach (m): the headlights, or the spotlight once fitted.
+func headlights_reach() -> float:
+	var reach := 0.0
+	for light: SpotLight3D in _headlights + [_spotlight]:
+		if light and light.visible:
+			reach = maxf(reach, light.spot_range)
+	return reach
+
+
 func _update_headlights() -> void:
 	var dark := DayCycle.darkness()
 	for light in _headlights:
 		light.visible = dark > 0.05
 		light.light_energy = 2.6 * dark
+	var fitted := GameState.has_perk(&"spotlight")
+	if _spotlight:
+		_spotlight_lamp.visible = fitted
+		_spotlight.visible = fitted and dark > 0.05
+		_spotlight.light_energy = 3.0 * dark
 	for lamp in _lamps:
 		lamp.set_instance_shader_parameter(&"tint", Color(1.0, 0.92, 0.65, dark * 0.9))
 

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tobin_stock"
+display_name = "Tobin's stock"
+description = "Crates stamped with Tobin's mark: valves, bandages, gun cells. Taken back from the Wreckers."
+color = Color(0.72, 0.56, 0.32, 1)

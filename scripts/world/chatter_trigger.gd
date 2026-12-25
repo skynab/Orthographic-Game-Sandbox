@@ -8,6 +8,8 @@ extends Area3D
 @export var section := ""
 ## Set once it has played, so it never repeats (defaults to "heard_<section>").
 @export var once_flag := &""
+## Only while this flag is set (a job under way), if given.
+@export var require_flag := &""
 
 var _pending := false
 
@@ -23,7 +25,7 @@ func _ready() -> void:
 
 
 func _on_body_entered(_body: Node3D) -> void:
-	if not GameState.is_flag_set(once_flag):
+	if not GameState.is_flag_set(once_flag) and (require_flag == &"" or GameState.is_flag_set(require_flag)):
 		_pending = true
 
 

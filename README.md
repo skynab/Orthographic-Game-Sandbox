@@ -49,6 +49,15 @@ first time you need them.
      a toll gate at the Cut, and every ambush on the road is his. Pay him (Sable
      won't like it), fight him and his crew, or, if Sable trusts you enough, let her
      talk him down. Fight or talk, the ambushes stop.
+   - **Tobin: Fresh Tracks.** Once the gate's open, ask Tobin why he looks worried.
+     Wreckers robbed his supply cart on the main road east of the junction. Look at
+     the cart, then follow the Wreckers' pale tyre tracks across the grass (at
+     night they show up in the headlights). Where they fork, keep to the deeper,
+     wider set; the lighter one is a decoy that ends at an empty buggy with a
+     little scrap. The camp isn't on the map until you drive up on it. Beat
+     Kettle's crew there, take back Tobin's crates (he pays 50 scrap, or 75 if
+     you push your luck), and take their spotlight: a roof lamp that lights the
+     ground well past the headlights.
 6. **Juno's garage.** Ask Juno at Marrow Gate to upgrade the Crawler and her
    garage screen opens: fifteen upgrades in six branches (Drive, Hull, Fuel,
    Workshop, Arms, Rig), up to three tiers each.
@@ -100,7 +109,7 @@ first time you need them.
      hull.
    - **Tread marks:** the Dustway's open ground is grassland, and the Crawler's back
      wheels leave two red tracks behind it wherever it drives (not through water).
-     They fade out after about half a minute.
+     They fade out after about half a minute. Raider buggies leave pale ones.
    - **Road events:** things happen every few hundred metres: a hitchhiker, ambushes
      (ram through, or get out and fight), a stranded trader, and dust storms.
    - **The wreck:** a wrecked green truck by the road is worth stopping for.
@@ -116,7 +125,8 @@ first time you need them.
 
 **F2** cycles levels: the outpost, the overworld, the Pump Station, the arena, the
 movement course, the original render test room, the Tern, the Cut, the Spillway, the
-Reach, Lowmarket, the Drowned Light and the Dredge Yard. **F3** shows a debug readout.
+Reach, Lowmarket, the Drowned Light, the Dredge Yard and the Wrecker Camp. **F3** shows a
+debug readout.
 
 Everything you see and hear is generated in code: low-poly models built at
 runtime, and chiptune music, sound effects and ambient beds (wind, water)
@@ -220,8 +230,9 @@ Depot's ending. `tests/road_chase.tscn` covers the roof gun and road chases, and
 the road clock, lighting and headlights, `tests/winch.tscn` the winch
 crossings, `tests/portraits.tscn` the painted portraits, `tests/roadside.tscn`
 the people road events put by the road, `tests/audio.tscn` positional sound
-and the music's song form, and `tests/tread_marks.tscn` the green ground and the
-Crawler's tread marks. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+and the music's song form, `tests/tread_marks.tscn` the green ground and the
+Crawler's tread marks, and `tests/fresh_tracks.tscn` Tobin's job: the Wreckers'
+trail, their camp and the spotlight. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

@@ -1,5 +1,5 @@
-# Side-job zones: the Tern on the salt flats (Juno's job) and Rook's toll at
-# the Cut (Sable's job).
+# Side-job zones: the Tern on the salt flats (Juno's job), Rook's toll at
+# the Cut (Sable's job), and Tobin's job: the Wreckers' trail and camp.
 
 # --- The Tern -----------------------------------------------------------------------
 
@@ -97,3 +97,95 @@ if in_crew("sable")
 	Sable: You did what had to be done. Thanks, courier.
 else
 	Dispatch: Word on the radio says the Cut is clear. Nice work, courier.
+
+# --- Fresh Tracks: Tobin's cart, the Wreckers' trail and their camp ---------------
+
+~ trail_cart
+Tobin's cart lies on its side in the ditch. The crates are gone, and someone has cut the harness for fun.
+Tyre tracks churn the verge: two Wrecker buggies, pale with road dust. They leave the road heading north.
+if in_crew("sable")
+	Sable: Wrecker tyres, all right. Fresh, too. The wind hasn't touched them.
+elif in_crew("juno")
+	Juno: Two sets of tracks. One rides lower than the other. That's the one with the crates.
+elif in_crew("marten")
+	Marten: Wreckers. They do this on the north road too. The tracks will take you to them, if you let them.
+do set_flag("trail_cart_seen")
+if quest_stage("fresh_tracks") == 0
+	do set_quest_stage("fresh_tracks", 1)
+
+~ trail_fork
+if in_crew("sable")
+	Sable: They split up here. The deep tracks go north. The light ones are a decoy.
+elif in_crew("juno")
+	Juno: The tracks fork. The deeper set was carrying something heavy. Follow those.
+elif in_crew("marten")
+	Marten: Fork. One buggy's sunk deeper than the other. Loaded, I'd say.
+else
+	The tracks fork here. One set sinks deeper into the grass than the other.
+
+~ trail_decoy
+if has_flag("trail_decoy_searched")
+	The buggy's stripped bare. The deep tracks went north from the fork.
+	=> END
+A Wrecker buggy sits nose down in a ditch, out of fuel. Nobody's in it.
+In the back: two empty fuel cans and a sack of scrap someone forgot.
+do set_flag("trail_decoy_searched")
+do give_scrap(15)
+The light tracks end here. The loaded buggy must have gone north from the fork.
+Sable: A decoy. Old trick. I used to drive the decoy. [if in_crew("sable")]
+
+~ camp_found
+do set_flag("trail_cart_seen")
+if quest_stage("fresh_tracks") < 2
+	do set_quest_stage("fresh_tracks", 2)
+if in_crew("sable")
+	Sable: Tents, smoke, a lamp mast. That's a Wrecker camp. The tracks go straight in.
+elif in_crew("juno")
+	Juno: There's a camp in those rocks. Tents and a big lamp. The tracks go right to it.
+else
+	Tents behind the rocks, and a tall lamp mast. The tracks run straight into the camp.
+
+~ camp_arrive
+if in_crew("sable")
+	Sable: Kettle's crew. Wreckers from over the causeway, and the worst of them.
+	Sable: Mind the turret by the lamp. Tobin's crates will be by the big tent.
+else
+	Voices carry over the rocks. Someone has stacked crates by the biggest tent and put a gun on them.
+
+~ camp_cleared
+if in_crew("juno")
+	Juno: That's the last of them. Let's get Tobin's crates and go.
+elif in_crew("sable")
+	Sable: Kettle won't be back. Grab the crates.
+else
+	The camp goes quiet. Tobin's crates are stacked by the big tent.
+
+~ camp_stash
+if has_flag("camp_looted")
+	Empty pallets, and a Wrecker's lunch nobody's coming back for.
+	=> END
+if not has_flag("camp_cleared")
+	Not with Wreckers still shooting at you.
+	=> END
+Crates stamped with Tobin's mark, lashed under a tarp: valves, bandages, gun cells. All there.
+do give_item("tobin_stock")
+do set_flag("camp_looted")
+if quest_stage("fresh_tracks") < 3
+	do set_quest_stage("fresh_tracks", 3)
+You haul them back to the Crawler.
+
+~ camp_spotlight
+if has_perk("spotlight")
+	Just the bare mast now.
+	=> END
+if not has_flag("camp_cleared")
+	Not with Wreckers still shooting at you.
+	=> END
+A big spotlight sits on top of a scaffold mast, wired to a buggy battery. That's how they hunted at night.
+- Take it for the Crawler.
+	do grant_perk("spotlight")
+	if in_crew("juno")
+		Juno: Give it here. I'll bolt it over the cab and wire it to the headlights.
+	else
+		You bolt it over the Crawler's cab and splice it into the headlights. It'll do.
+- Leave it.

@@ -123,5 +123,6 @@ Rook never rebuilt his toll. Sable visits the Cut sometimes, and doesn't say why
 Sable left at the Spillway. They say she rides with the water convoys now, keeping them honest. [if has_flag("sable_left")]
 Nobody saw the hitchhiker with the crossbow again. [if not in_crew("sable") and not has_flag("sable_left")]
 Hollis opened a fuel stop at the junction. Couriers who help with axles drink free. [if affinity("hollis") > 0]
+Tobin hired a guard for his supply cart. The guard is mostly a hat. [if is_quest_done("fresh_tracks")]
 Tobin is still selling med-kits. They are still mostly sterile.
 And the Crawler still pulls left.

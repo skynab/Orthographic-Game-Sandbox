@@ -168,6 +168,7 @@ const PERKS := {
 	&"open_road": "The Cut is clear: no more ambushes on the road",
 	&"charts": "Nell's charts: the Reach's shallows burn far less fuel",
 	&"wreckers": "The Wreckers have scattered: no more ambushes in the Reach",
+	&"spotlight": "The Wreckers' spotlight: the Crawler's headlights reach much farther",
 }
 
 
