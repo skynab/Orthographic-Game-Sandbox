@@ -794,6 +794,21 @@ Known gaps:
     (`TreadLayer`, shared with the Crawler; marks of one colour share one
     `TreadMarks` per level). None on water.
 
+- **Paint jobs** (30 checks, `tests/paint.tscn`): Juno's garage has a second
+  page, Paint (the map button or a click on its tab switches pages, and Juno's
+  menu has "Can you paint the Crawler?", which opens straight onto it).
+  - Seven schemes (`CrawlerPaint.SCHEMES`), each a hull, cab and trim colour,
+    some with a stripe over the cab, along the top and down both flanks: Courier
+    Ochre (the old colours), Salt Flat, River Blue, Dusk Orange, Night Run (black
+    with a red stripe), the Tern (teal and cream with a tern on the cab roof and
+    doors, free once Juno's job is done) and Wrecker Rust (after Tobin's job).
+  - A first coat costs 15 to 30 scrap; switching back to one you've had is free.
+    The page shows a side view of the Crawler in the scheme in focus.
+  - The scheme is the flag `paint` (saved with the game). A `CrawlerPaint` node
+    under each Crawler model (on the road and parked in zones) repaints it as
+    soon as the flag changes. The Status page names it.
+  - The tread marks stay red whatever the paint.
+
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,

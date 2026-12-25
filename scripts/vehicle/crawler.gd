@@ -115,6 +115,7 @@ func _ready() -> void:
 	add_to_group("interactor")
 	heading = rotation.y
 	ToonMaterials.add_keep_warm(self)
+	model.add_child(CrawlerPaint.new())
 	roof_gun = RoofGun.new()
 	roof_gun.name = "RoofGun"
 	roof_gun.position = Vector3(0, 2.2, -0.8)

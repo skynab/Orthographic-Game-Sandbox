@@ -64,7 +64,7 @@ Expressions are Godot expressions (`and`, `or`, `not`, `==`, `>=`, ...).
 | `give_fuel(30)`, `refuel()`, `repair()` | Add fuel, fill the tank, patch the hull to full (free). |
 | `refuel_cost()`, `repair_cost()`, `pay_for_refuel()`, `pay_for_repair()` | Juno's prices; the `pay_for_` versions return false if you can't afford it. |
 | `upgrade_level("tank")`, `upgrade_cost("tank")`, `upgrade_maxed("tank")`, `upgrade_label("tank")`, `buy_upgrade("tank")` | Crawler upgrades (ids from `data/vehicle_parts`). `buy_upgrade` returns false if it's maxed, locked or unaffordable. |
-| `open_garage("juno_menu")` | Open Juno's garage screen once the conversation closes. When it's closed, the conversation starts again at the given section (same file), if one is given. |
+| `open_garage("juno_menu")`, `open_garage("juno_menu", "paint")` | Open Juno's garage screen once the conversation closes, on its Upgrades page (or its Paint page). When it's closed, the conversation starts again at the given section (same file), if one is given. |
 | `start_quest("marten")`, `set_quest_stage("marten", 1)`, `complete_quest("marten")`, `quest_stage("marten")` | Jobs (ids from `data/quests`). The stage is -1 if not started. |
 | `in_crew("juno")`, `recruit("juno")` | The crew. |
 | `end_game("towns")` | End the story with an ending from `GameState.ENDINGS` (`depot`, `towns`, `free_road`). The epilogue plays once the conversation closes. |

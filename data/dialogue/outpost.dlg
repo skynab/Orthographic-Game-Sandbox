@@ -125,6 +125,9 @@ else
 - Can you upgrade the Crawler?
 	Juno: Let's see what we can bolt on. You've got {scrap} scrap.
 	do open_garage("juno_menu")
+- Can you paint the Crawler?
+	Juno: Pick a colour. I've got the tins, you've got {scrap} scrap.
+	do open_garage("juno_menu", "paint")
 - Want to come with me? [if has_flag("gate_open") and not in_crew("juno")]
 	Juno: Off this pump? Out on the road?
 	Juno: ...Yeah. Yeah! I'll patch the hull whenever we stop. Let me grab my tools.

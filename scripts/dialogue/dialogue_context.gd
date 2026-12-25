@@ -124,8 +124,8 @@ func upgrade_label(upgrade: String) -> String:
 
 ## Open Juno's garage screen once this conversation closes; afterwards the
 ## conversation picks up again at `return_section` (in the same file), if given.
-func open_garage(return_section: String = "") -> void:
-	EventBus.garage_requested.emit(return_section)
+func open_garage(return_section: String = "", page: String = "upgrades") -> void:
+	EventBus.garage_requested.emit(return_section, page)
 
 
 func buy_upgrade(upgrade: String) -> bool:

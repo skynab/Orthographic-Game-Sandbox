@@ -240,14 +240,14 @@ func _run() -> void:
 	guard = 0
 	while Dialogue.is_active and guard < 40:
 		if Dialogue._runner.is_waiting_for_choice():
-			await _press_times(JOY_BUTTON_DPAD_UP, 6)
-			var options_now: PackedStringArray = box._choice_texts if "_choice_texts" in box else PackedStringArray()
-			var downs := 0
-			for i in 6:
-				if Dialogue._runner._option_texts()[min(i, Dialogue._runner._option_texts().size() - 1)].begins_with("Can you upgrade"):
-					downs = i
+			# Choices wrap round: step down from the one selected to "Can you upgrade".
+			var texts := Dialogue._runner._option_texts()
+			var target := 0
+			for i in texts.size():
+				if texts[i].begins_with("Can you upgrade"):
+					target = i
 					break
-			await _press_times(JOY_BUTTON_DPAD_DOWN, downs)
+			await _press_times(JOY_BUTTON_DPAD_DOWN, posmod(target - int(box._selected), texts.size()))
 		await _pad(JOY_BUTTON_A)
 		guard += 1
 	await _frames(4)

@@ -62,6 +62,12 @@ first time you need them.
    garage screen opens: fifteen upgrades in six branches (Drive, Hull, Fuel,
    Workshop, Arms, Rig), up to three tiers each.
    - Each tier needs the one above it.
+   - **Paint jobs:** the garage's Paint page (Tab or Back/View switches pages, or
+     ask Juno to paint the Crawler) has seven schemes, with a side view of the
+     Crawler in each. A first coat costs 15 to 30 scrap; going back to one you've
+     had is free. Two are rewards: the Tern's teal and cream with a tern on the cab
+     (free, after Juno's job) and Wrecker rust (after Tobin's). The tread marks
+     stay red whatever the paint.
    - The top Drive, Hull and Workshop upgrades also need a salvage part. There's a
      crate of salvage at the Old Test Track, one at the Pump Station and one at the
      Tern.
@@ -234,8 +240,8 @@ the road clock, lighting and headlights, `tests/winch.tscn` the winch
 crossings, `tests/portraits.tscn` the painted portraits, `tests/roadside.tscn`
 the people road events put by the road, `tests/audio.tscn` positional sound
 and the music's song form, `tests/tread_marks.tscn` the green ground and the
-Crawler's tread marks, and `tests/fresh_tracks.tscn` Tobin's job: the Wreckers'
-trail, their camp and the spotlight. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+Crawler's tread marks, `tests/fresh_tracks.tscn` Tobin's job: the Wreckers'
+trail, their camp and the spotlight, and `tests/paint.tscn` the paint jobs. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 
