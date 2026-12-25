@@ -213,7 +213,8 @@ It prints a line per check and ends with `PLAYTHROUGH OK` (exit code 0), or
 Depot's ending. `tests/road_chase.tscn` covers the roof gun and road chases, and
 `tests/freight.tscn` the freight boards and deliveries, `tests/day_night.tscn`
 the road clock, lighting and headlights, `tests/winch.tscn` the winch
-crossings, and `tests/portraits.tscn` the painted portraits. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+crossings, `tests/portraits.tscn` the painted portraits, and `tests/roadside.tscn`
+the people road events put by the road. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

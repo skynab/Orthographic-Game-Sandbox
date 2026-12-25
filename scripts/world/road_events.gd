@@ -7,6 +7,7 @@ extends Node
 ## - then a random pick of: an ambush (ram through, or get out and fight),
 ##   a stranded trader, or a dust storm (fog and heavier fuel use for a while);
 ##   at night, ambushes come more often
+## The people in an event stand by the road while it plays (Roadside).
 ## An ambush fight travels to the ambush zone and returns here afterwards. With
 ## the roof gun fitted, an ambush can be a road chase instead (RoadChase); no
 ## other event rolls while one runs.
@@ -29,6 +30,8 @@ var distance_left := 0.0
 var storm_left := 0.0
 ## The road chase under way, if any.
 var chase: RoadChase
+## Who's by the road for the event playing now (Roadside), if anyone.
+var roadside: Roadside
 
 var _rng := RandomNumberGenerator.new()
 
@@ -67,7 +70,17 @@ func trigger(event: String) -> void:
 		_set_fog(0.022)
 		Dialogue.play_ambient(dialogue_file, "event_storm")
 		return
+	_stage(event, crawler as Crawler)
 	Dialogue.start(dialogue_file, "event_" + event, crawler)
+
+
+## Put the event's people by the road. One scene at a time: the last one goes.
+func _stage(event: String, crawler: Crawler) -> void:
+	if roadside and is_instance_valid(roadside):
+		roadside.queue_free()
+	roadside = Roadside.stage(event, crawler)
+	if roadside:
+		get_parent().add_child(roadside)
 
 
 ## Start a road chase behind the Crawler now.

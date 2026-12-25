@@ -446,9 +446,8 @@ What's in, by the plan's list:
     or gamepad wording.
 
 Known gaps:
-- **Content:** the zone is shorter than planned. Road-event characters exist only
-  in dialogue (no model by the road). Portraits were placeholders (painted pixel
-  portraits came in Phase 7).
+- **Content:** the zone is shorter than planned. Road-event characters existed only
+  in dialogue, and portraits were placeholders. Both were fixed in Phase 7.
 - **Audio:** the music is simple loops, and there's no positional audio.
 - **A boss death that didn't reproduce:** in one recorded run the boss died with no
   logged cause. It never happened again, and the full-slice test checks for it.
@@ -699,6 +698,21 @@ Known gaps:
     from 34 to 37 pixels), so the pixels stay square. Each takes about 2 ms to
     paint, and the cast is painted while the title screen is up, so the first
     conversation doesn't hitch. A texture in `portrait` still overrides.
+
+- **People by the road** (20 checks, `tests/roadside.tscn`): road events used to
+  be text only. Now `Roadside` stages the scene beside where the Crawler will coast
+  to a stop (predicted to within a few centimetres), on clear ground in sight of
+  it:
+  - **Sable** stands thumb out. Take her on and she walks over and climbs aboard;
+    turn her down and she stays by the road.
+  - **Hollis** sits on a crate by his cart, a wheel off its broken axle. Help him
+    and the wheel goes back on and the cart stands level.
+  - **An ambush** strings two chains across the road ahead between posts, with
+    car doors on the shoulders and three hooded scrappers behind them. Floor it
+    and they dive clear; the chains snap and the posts fall as you drive through.
+  - Nothing in a scene collides, so it never blocks the road. Only one is up at a
+    time, and each fades once you're 45 m away. Storms bring nobody, and the
+    Reach uses the same scenes.
 
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 

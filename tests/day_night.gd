@@ -139,6 +139,7 @@ func _run() -> void:
 	var counts := {}
 	for h in [12.0, 23.0]:
 		GameState.clock_hours = h
+		events._rng.seed = 7  # the same rolls by day and by night, so it can't flake
 		var ambushes := 0
 		for i in 2000:
 			if events._pick() == "ambush":
