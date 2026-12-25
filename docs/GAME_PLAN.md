@@ -886,6 +886,9 @@ Known gaps:
 
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 
+Next: a third region, the Ashway, north of the Cut. The proposal and the
+decisions it needs are in [REGION_ASHWAY.md](REGION_ASHWAY.md).
+
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
   multiple endings driven by flags and affinity, settings/accessibility (remapping,
   screen shake toggle, text speed), and export builds (Windows first, Steam Deck check).
