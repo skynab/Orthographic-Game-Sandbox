@@ -35,6 +35,7 @@ var _context := DialogueContext.new()
 
 func _ready() -> void:
 	_load_cast()
+	_paint_cast.call_deferred()
 
 
 func start(path: String, title: String = "start", talking_to: Node3D = null) -> bool:
@@ -153,6 +154,14 @@ func _describe(event: Dictionary) -> Dictionary:
 	var data := character(event.speaker)
 	var shown_name: String = data.display_name if data else String(event.speaker).capitalize()
 	return {"speaker": event.speaker, "name": shown_name, "text": event.text, "character": data}
+
+
+## Paint every portrait while the title screen is up (about 40 ms all told),
+## so the first conversation doesn't hitch.
+func _paint_cast() -> void:
+	for data: CharacterData in _cast.values():
+		if data.portrait == null:
+			PortraitPainter.texture(data, PortraitPainter.Frame.IDLE)
 
 
 func _load_cast() -> void:

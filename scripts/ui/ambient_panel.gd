@@ -5,7 +5,7 @@ extends Control
 
 const CHARS_PER_SECOND := 40.0
 const PANEL_RECT := Rect2(398, 30, 234, 50)
-const PORTRAIT_SIZE := 34.0
+const PORTRAIT_SIZE := 37.0
 
 var _panel: Panel
 var _portrait: Portrait
@@ -76,7 +76,7 @@ func _build() -> void:
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
 	_portrait = Portrait.new()
-	_portrait.position = Vector2(6, 8)
+	_portrait.position = Vector2(6, 6)
 	_portrait.size = Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_child(_portrait)

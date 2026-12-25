@@ -212,8 +212,8 @@ It prints a line per check and ends with `PLAYTHROUGH OK` (exit code 0), or
 `tests/edge_cases.tscn` covers dying in every fight zone (and mid-boss), and the
 Depot's ending. `tests/road_chase.tscn` covers the roof gun and road chases, and
 `tests/freight.tscn` the freight boards and deliveries, `tests/day_night.tscn`
-the road clock, lighting and headlights, and `tests/winch.tscn` the winch
-crossings. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+the road clock, lighting and headlights, `tests/winch.tscn` the winch
+crossings, and `tests/portraits.tscn` the painted portraits. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 
@@ -245,6 +245,12 @@ advance and finish jobs with `do start_quest("id")`, `do set_quest_stage("id", 1
 Conversations are plain-text `.dlg` files in `data/dialogue/`. Characters (name,
 colours, portrait, voice pitch) are `.tres` files in `data/characters/`. The syntax is
 in [docs/DIALOGUE.md](docs/DIALOGUE.md).
+
+Portraits are painted in code by `PortraitPainter` from each character's file: the
+hat their model wears, plus the Portrait group (hair style and colour, beard, brows,
+age lines, a scar, an earring). They're 37×37 pixels, shown at 2× in the dialog box
+and 1× in the corner panel, and they talk and blink. Set `portrait` to a texture to
+use drawn art instead.
 
 ## Tuning
 

@@ -447,7 +447,8 @@ What's in, by the plan's list:
 
 Known gaps:
 - **Content:** the zone is shorter than planned. Road-event characters exist only
-  in dialogue (no model by the road). Portraits are still placeholders.
+  in dialogue (no model by the road). Portraits were placeholders (painted pixel
+  portraits came in Phase 7).
 - **Audio:** the music is simple loops, and there's no positional audio.
 - **A boss death that didn't reproduce:** in one recorded run the boss died with no
   logged cause. It never happened again, and the full-slice test checks for it.
@@ -683,6 +684,21 @@ Known gaps:
     150 m that way, against 280 m by the bridge.
   - Without the winch the post says what it's for. No winching mid-chase. The
     map draws the crossings, solid orange once you have a winch.
+
+- **Painted portraits** (21 checks, `tests/portraits.tscn`), replacing the
+  placeholder faces:
+  - `PortraitPainter` paints each character as 37×37 pixel art from their data:
+    the hat their model wears (brim, cap, hood, goggles, headset, beanie), a scarf
+    and backpack straps, plus new Portrait fields for hair style and colour, beard,
+    brows (level, stern, raised), age lines, a scar and an earring. The background
+    is their accent colour with a pool of light, and the figure is outlined and
+    rim-lit.
+  - Four frames each: the mouth moves while a line types out, and faces blink
+    every few seconds. Dispatch is a radio set whose grille and lamp light up.
+  - The dialog box shows them at exactly 2× and the corner panel at 1× (it grew
+    from 34 to 37 pixels), so the pixels stay square. Each takes about 2 ms to
+    paint, and the cast is painted while the title screen is up, so the first
+    conversation doesn't hitch. A texture in `portrait` still overrides.
 
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 
