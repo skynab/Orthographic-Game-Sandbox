@@ -13,6 +13,9 @@ uniform float now = 0.0;
 uniform float lifetime = 30.0;
 uniform float fade_time = 8.0;
 uniform int bands : hint_range(2, 6) = 3;
+// 0: tyre tread (a solid stripe and a fainter one per strip). 1: a boot print
+// (a sole at the front, a heel at the back, the strip's +Z end leading).
+uniform int pattern = 0;
 
 varying float life_alpha;
 
@@ -23,10 +26,18 @@ void vertex() {
 }
 
 void fragment() {
-	// Tread blocks: each segment is a solid stripe and a fainter one.
-	float tread = UV.y < 0.5 ? 1.0 : 0.6;
+	float shape;
+	if (pattern == 1) {
+		// UV.y runs from the back of the strip (0) to the front (1).
+		float sole = length(vec2((UV.x - 0.5) / 0.48, (UV.y - 0.66) / 0.33));
+		float heel = length(vec2((UV.x - 0.5) / 0.4, (UV.y - 0.17) / 0.16));
+		shape = (sole <= 1.0 || heel <= 1.0) ? 1.0 : 0.0;
+	} else {
+		// Tread blocks: each segment is a solid stripe and a fainter one.
+		shape = UV.y < 0.5 ? 1.0 : 0.6;
+	}
 	ALBEDO = mark_color.rgb;
-	ALPHA = mark_color.a * tread * life_alpha;
+	ALPHA = mark_color.a * shape * life_alpha;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	METALLIC = 0.0;

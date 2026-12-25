@@ -4,7 +4,9 @@ extends CharacterBody3D
 ## lives in the states under StateMachine (Move, Dash, Aim, Melee, Heal, Hurt, Dead).
 ##
 ## Tick order each physics frame: poll the input buffer -> run the current
-## state (sets horizontal velocity) -> gravity -> move_and_slide.
+## state (sets horizontal velocity) -> gravity -> move_and_slide -> footprints.
+## Walking leaves boot prints, left and right in turn; a dash leaves a scuff.
+## Both fade like the Crawler's tracks (TreadMarks).
 
 @export_group("Run")
 @export var move_speed := 6.5
@@ -37,6 +39,16 @@ extends CharacterBody3D
 ## Radius around the player in which Interactables can be used.
 @export var interact_reach := 1.0
 
+@export_group("Footprints")
+## Metres between prints (one foot, then the other).
+@export var stride := 0.85
+## A print's width and length (m).
+@export var print_size := Vector2(0.22, 0.4)
+## Seconds before a print has faded away.
+@export var print_life := 15.0
+## Each foot sits this far either side of the line you walk (m).
+@export var foot_spacing := 0.13
+
 @onready var visual: Node3D = $Visual
 @onready var model: Humanoid = $Visual/Model
 @onready var aim_line: Node3D = $AimLine
@@ -56,6 +68,15 @@ var is_invulnerable := false
 var _base_max_health := 5
 ## Flat unit vectors on the ground plane.
 var facing := Vector3.FORWARD
+
+var _prints: TreadMarks
+var _scuffs: TreadMarks
+var _print_from := Vector3.INF
+## Where the last print was laid: prints point the way you walked since.
+var _last_print := Vector3.INF
+var _walked := 0.0
+var _left_foot := false
+var _dash_from: Variant = null
 var aim_direction := Vector3.FORWARD
 
 var ammo := 0.0
@@ -102,6 +123,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= _gravity * delta
 	move_and_slide()
+	_lay_prints()
 	visual.scale = visual.scale.lerp(Vector3.ONE, 1.0 - exp(-12.0 * delta))
 	# Blink during mercy invulnerability.
 	var blinking := health.is_invulnerable() and not health.is_dead()
@@ -110,6 +132,66 @@ func _physics_process(delta: float) -> void:
 		GameState.player_health = health.health
 		GameState.player_ammo = ammo
 		GameState.player_medkits = medkits
+
+
+## Boot prints every `stride` metres walked, left foot then right; a dash
+## leaves one scuff along its path instead. A jump (arriving somewhere) lays
+## nothing.
+func _lay_prints() -> void:
+	var level := get_parent()
+	var here := global_position
+	var moved := Vector3(here.x - _print_from.x, 0.0, here.z - _print_from.z)
+	_print_from = here
+	if level == null or moved.length() > 2.0:
+		_walked = 0.0
+		_dash_from = null
+		_last_print = here
+		return
+	if state_machine.current_name() == &"Dash":
+		if _dash_from == null and is_on_floor():
+			_dash_from = here
+		_walked = 0.0
+		return
+	if _dash_from != null:
+		_scuff(level, _dash_from, here)
+		_dash_from = null
+		_last_print = here
+	if not is_on_floor() or moved.length() < 0.001:
+		return
+	_walked += moved.length()
+	if _walked < stride:
+		return
+	_walked -= stride
+	_left_foot = not _left_foot
+	# The way you walked over the stride, not this frame's wobble (sliding along a wall, turning).
+	var since := Vector3(here.x - _last_print.x, 0.0, here.z - _last_print.z)
+	var along := since.normalized() if since.length() > 0.2 and since.length() < stride * 3.0 else moved.normalized()
+	_last_print = here
+	var foot := here + Vector3.UP.cross(along) * foot_spacing * (-1.0 if _left_foot else 1.0)
+	footprints().add_segment(foot - along * print_size.y * 0.5, foot + along * print_size.y * 0.5, print_size.x)
+
+
+## The level's boot prints (made on first use).
+func footprints() -> TreadMarks:
+	if not is_instance_valid(_prints):
+		_prints = TreadMarks.for_level(get_parent(), TreadMarks.FOOTPRINT_COLOR, print_life)
+		_prints.pattern = TreadMarks.Pattern.BOOT
+		_prints.lift = 0.03
+	return _prints
+
+
+## The level's dash scuffs, if any (for tests).
+func scuffs() -> TreadMarks:
+	return _scuffs if is_instance_valid(_scuffs) else null
+
+
+func _scuff(level: Node, from: Vector3, to: Vector3) -> void:
+	if Vector2(to.x - from.x, to.z - from.z).length() < 0.6:
+		return
+	if not is_instance_valid(_scuffs):
+		_scuffs = TreadMarks.for_level(level, TreadMarks.SCUFF_COLOR, print_life * 0.7)
+		_scuffs.lift = 0.03
+	_scuffs.add_segment(from, to, 0.34)
 
 
 ## Which way the player faces, as a yaw (for saving).

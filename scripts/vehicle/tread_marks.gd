@@ -13,6 +13,12 @@ const SHADER := preload("res://shaders/tread_marks.gdshader")
 const CRAWLER_COLOR := Color(0.78, 0.13, 0.11, 0.85)
 ## Wrecker buggies' tracks: pale, so they read apart from the Crawler's.
 const RAIDER_COLOR := Color(0.93, 0.89, 0.74, 0.85)
+## The courier's boot prints, and the scuffs a dash leaves: darker than
+## whatever floor they're on.
+const FOOTPRINT_COLOR := Color(0.08, 0.06, 0.05, 0.6)
+const SCUFF_COLOR := Color(0.1, 0.08, 0.06, 0.4)
+
+enum Pattern { TREAD, BOOT }
 
 ## Most marks alive at once. At top speed both tracks lay about 80 a second,
 ## so this outlasts `lifetime`.
@@ -23,6 +29,11 @@ const RAIDER_COLOR := Color(0.93, 0.89, 0.74, 0.85)
 ## Height above the Crawler's floor, so marks sit on the roads, causeways and
 ## bridge decks too (all of them lower than this).
 @export var lift := 0.14
+## What each strip looks like (the shader's `pattern`).
+@export var pattern := Pattern.TREAD:
+	set(value):
+		pattern = value
+		_material.set_shader_parameter(&"pattern", int(value))
 
 var color := CRAWLER_COLOR
 
@@ -51,6 +62,7 @@ func _ready() -> void:
 	_material.shader = SHADER
 	_material.set_shader_parameter(&"mark_color", color)
 	_material.set_shader_parameter(&"lifetime", lifetime)
+	_material.set_shader_parameter(&"pattern", int(pattern))
 	material_override = _material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Marks spread over the whole map: skip culling (and AABB upkeep).

@@ -176,6 +176,10 @@ before it loops.
 | Map (straight to the pause menu's Map page) | M or Tab | Back / View |
 | Toggle pixel snap (debug) | F1 | |
 
+On foot, the courier leaves boot prints (left, right, pointing the way you walked)
+and a dash leaves a scuff along the ground. They fade after a few seconds, like
+the Crawler's tracks.
+
 **How the fight works:**
 - **Dash:** you can't be hurt mid-dash and you pass through enemies. Press dash again
   just as a dash ends to chain up to 3.
@@ -252,8 +256,8 @@ the people road events put by the road, `tests/audio.tscn` positional sound
 and the music's song form, `tests/tread_marks.tscn` the green ground and the
 Crawler's tread marks, `tests/fresh_tracks.tscn` Tobin's job: the Wreckers'
 trail, their camp and the spotlight, `tests/paint.tscn` the paint jobs, and
-`tests/damage.tscn` the hull's damage on the Crawler, and `tests/camp.tscn` night
-camps. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+`tests/damage.tscn` the hull's damage on the Crawler, `tests/camp.tscn` night
+camps, and `tests/footprints.tscn` the courier's footprints. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

@@ -846,6 +846,17 @@ Known gaps:
   - New dialogue helpers: `camp_nights()`, `story_ready()`, `tell_story()`,
     `sleep_until_dawn()`.
 
+- **Footprints** (17 checks, `tests/footprints.tscn`): on foot, the courier
+  leaves a boot print every 0.85 m walked, left and right in turn (0.13 m either
+  side of the line you walk), each pointing the way you walked over that stride,
+  so sliding along a wall doesn't twist them. A dash leaves one scuff along its
+  path instead, and a jump (arriving somewhere) lays nothing.
+  - Prints reuse `TreadMarks`: the shader got a boot pattern (a sole and a heel)
+    beside the tyre tread. They're near-black at 60% so they darken any floor,
+    sit 3 cm up, and fade over 15 seconds (scuffs fainter, and sooner).
+  - Sizes and spacing are Player exports (`stride`, `print_size`, `print_life`,
+    `foot_spacing`).
+
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
