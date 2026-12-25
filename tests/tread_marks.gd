@@ -116,7 +116,7 @@ func _run() -> void:
 	_check("the Dustway's open ground is green", _is_green(ground_color), str(ground_color))
 	_check("and so is the pause map's background", _is_green(MapView.extract(_level()).background))
 	_check("the HUD calls it grass", Terrain.get_params(Terrain.DEFAULT).name == "Grass")
-	_check("no tracks before the Crawler moves", crawler.tread_marks() == null)
+	_check("no tracks before the Crawler moves", crawler.tread_marks() == null or crawler.tread_marks().mark_count() == 0)
 
 	# --- Red tracks --------------------------------------------------------------------------------------
 	await _teleport(GRASS_SPOT, 0.0)
@@ -226,7 +226,7 @@ func _run() -> void:
 	await _arrive(REACH)
 	_quiet_road()
 	crawler = _crawler()
-	_check("a new map starts with no tracks", crawler.tread_marks() == null)
+	_check("a new map starts with no tracks", crawler.tread_marks() == null or crawler.tread_marks().mark_count() == 0)
 	var water := false
 	for spot in [Vector3(-70, 0, -45), Vector3(105, 0, 70), Vector3(-105, 0, 62), Vector3(70, 0, -80)]:
 		crawler.arrive_at(Transform3D(Basis(), spot))

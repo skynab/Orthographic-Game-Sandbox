@@ -265,7 +265,9 @@ window, so leave out `--headless`:
 & "path\to\Godot_v4.6.2-stable_win64_console.exe" --path . res://tests/perf.tscn
 ```
 
-Exported builds leave `tests/` out.
+The tests keep their saves in `user://test_saves` and their settings in
+`user://test_settings.cfg`, so running them never touches your own save slots or
+options. Exported builds leave `tests/` out.
 
 ## Adding content
 

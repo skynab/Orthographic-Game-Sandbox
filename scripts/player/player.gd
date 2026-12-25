@@ -112,6 +112,8 @@ func _ready() -> void:
 	hurtbox.hit.connect(_on_hit)
 	health.died.connect(_on_died)
 	EventBus.dialog_started.connect(_on_dialog_started)
+	# Set the prints up now, behind the level's fade-in (see TreadMarks).
+	_ready_marks.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -171,7 +173,13 @@ func _lay_prints() -> void:
 	footprints().add_segment(foot - along * print_size.y * 0.5, foot + along * print_size.y * 0.5, print_size.x)
 
 
-## The level's boot prints (made on first use).
+func _ready_marks() -> void:
+	if is_inside_tree() and get_parent():
+		footprints()
+		_get_scuffs(get_parent())
+
+
+## The level's boot prints.
 func footprints() -> TreadMarks:
 	if not is_instance_valid(_prints):
 		_prints = TreadMarks.for_level(get_parent(), TreadMarks.FOOTPRINT_COLOR, print_life)
@@ -186,12 +194,15 @@ func scuffs() -> TreadMarks:
 
 
 func _scuff(level: Node, from: Vector3, to: Vector3) -> void:
-	if Vector2(to.x - from.x, to.z - from.z).length() < 0.6:
-		return
+	if Vector2(to.x - from.x, to.z - from.z).length() >= 0.6:
+		_get_scuffs(level).add_segment(from, to, 0.34)
+
+
+func _get_scuffs(level: Node) -> TreadMarks:
 	if not is_instance_valid(_scuffs):
 		_scuffs = TreadMarks.for_level(level, TreadMarks.SCUFF_COLOR, print_life * 0.7)
 		_scuffs.lift = 0.03
-	_scuffs.add_segment(from, to, 0.34)
+	return _scuffs
 
 
 ## Which way the player faces, as a yaw (for saving).

@@ -121,7 +121,7 @@ func _run() -> void:
 	SceneLoader.change_level_to_file(TERN, "arrival")
 	await _arrive(TERN)
 	player = _player()
-	_check("a new level starts clean", not is_instance_valid(player._prints))
+	_check("a new level starts clean", not is_instance_valid(player._prints) or player._prints.mark_count() == 0)
 	await _walk(&"move_up", 60)
 	_check("and prints there too", player.footprints().mark_count() > 3 and player.footprints().get_parent() == _level())
 	_finish()

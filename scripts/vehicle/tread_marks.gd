@@ -68,6 +68,12 @@ func _ready() -> void:
 	# Marks spread over the whole map: skip culling (and AABB upkeep).
 	custom_aabb = AABB(Vector3(-2000, -50, -2000), Vector3(4000, 100, 4000))
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	# Draw one invisible strip from the start, so the renderer sets the marks up
+	# now (while the level loads) instead of on the first footprint, which
+	# cost a 40 ms frame. The first real mark takes its place.
+	multimesh.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3(0.01, 1.0, 0.01)), Vector3(0, -40, 0)))
+	multimesh.set_instance_custom_data(0, Color(0.0, 1.0, 0.0, 0.0))
+	multimesh.visible_instance_count = 1
 
 
 ## The marks of `color` in `level` that fade after `fade_after` seconds, made
@@ -116,7 +122,7 @@ func add_segment(from: Vector3, to: Vector3, width: float, strength: float = 1.0
 	_next = (_next + 1) % capacity
 	if _count < capacity:
 		_count += 1
-		multimesh.visible_instance_count = _count
+		multimesh.visible_instance_count = maxi(_count, 1)
 
 
 ## How many marks have been laid and not yet overwritten (for tests).

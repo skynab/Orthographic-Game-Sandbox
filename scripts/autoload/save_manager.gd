@@ -7,19 +7,34 @@ extends Node
 ## Autosaves whenever SceneLoader.travel() arrives somewhere. Main also saves
 ## when the window is closed. There are SLOTS save slots; everything saves to
 ## and loads from `current_slot` unless a slot is given.
+## A test run (a scene under res://tests/) saves under user://test_saves
+## instead, so running the tests never touches the player's own games.
 
 const SAVE_DIR := "user://saves"
+const TEST_SAVE_DIR := "user://test_saves"
 const VERSION := 1
 const SLOTS := 3
 
 ## The slot this game saves into (picked on the title screen).
 var current_slot := 0
+## Where saves go: SAVE_DIR, or TEST_SAVE_DIR in a test run.
+var save_dir := SAVE_DIR
 
 signal saved(slot: int)
 signal loaded(slot: int)
 
 
+## Running one of the test scenes (res://tests/...), not the game.
+static func is_test_run() -> bool:
+	for arg in OS.get_cmdline_args():
+		if arg.begins_with("res://tests/"):
+			return true
+	return false
+
+
 func _ready() -> void:
+	if is_test_run():
+		save_dir = TEST_SAVE_DIR
 	EventBus.arrived.connect(func(_level: Node) -> void: save_game())
 
 
@@ -33,7 +48,7 @@ func save_game(slot: int = -1) -> Error:
 		"state": GameState.to_dict(),
 		"location": location,
 	}
-	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	DirAccess.make_dir_recursive_absolute(save_dir)
 	var file := FileAccess.open(_slot_path(slot), FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
@@ -121,4 +136,4 @@ func summary(slot: int) -> String:
 
 
 func _slot_path(slot: int) -> String:
-	return "%s/slot_%d.json" % [SAVE_DIR, current_slot if slot < 0 else slot]
+	return "%s/slot_%d.json" % [save_dir, current_slot if slot < 0 else slot]

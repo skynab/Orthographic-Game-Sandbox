@@ -133,6 +133,7 @@ func _ready() -> void:
 	camp_spot.prompt_height = 3.4
 	camp_spot.interacted.connect(func(_by: Node) -> void: NightCamp.begin(self))
 	add_child(camp_spot)  # no shape: never found by the reach query, only offered below
+	_ready_treads.call_deferred()
 	roof_gun = RoofGun.new()
 	roof_gun.name = "RoofGun"
 	roof_gun.position = Vector3(0, 2.2, -0.8)
@@ -357,6 +358,15 @@ func _field_repair(delta: float) -> void:
 			_repair_announced = true
 			EventBus.toast.emit("Juno is patching the hull")
 		GameState.crawler_hull = minf(GameState.crawler_hull + field_repair_rate * delta, limit)
+
+
+## Set the tracks up now, behind the level's fade-in (see TreadMarks).
+func _ready_treads() -> void:
+	if not is_inside_tree() or get_parent() == null:
+		return
+	if _treads == null:
+		_treads = TreadLayer.new(tread_color, tread_width, tread_spacing)
+	_treads.marks = TreadMarks.for_level(get_parent(), tread_color)
 
 
 ## Sliding sideways, braking hard or handbraking at speed: what marks a road.

@@ -4,10 +4,13 @@ extends Node
 ## reduced flashing, text speed, fullscreen, and control rebinding.
 ## Control labels for prompts and hints come from here too, so they follow
 ## whatever the player has bound.
+## A test run (a scene under res://tests/) uses user://test_settings.cfg, so the
+## tests start from the defaults and never change the player's own settings.
 
 signal changed
 
 const PATH := "user://settings.cfg"
+const TEST_PATH := "user://test_settings.cfg"
 const TEXT_SPEEDS := [0.5, 1.0, 2.0, 100.0]
 const TEXT_SPEED_NAMES := ["Slow", "Normal", "Fast", "Instant"]
 const SHAKE_LEVELS := [0.0, 0.5, 1.0]
@@ -127,12 +130,12 @@ func save_settings() -> void:
 		var events := InputMap.action_get_events(action)
 		if events != _default_events[action]:
 			config.set_value("controls", String(action), events.map(_event_to_dict))
-	config.save(PATH)
+	config.save(_path())
 
 
 func load_settings() -> void:
 	var config := ConfigFile.new()
-	if config.load(PATH) == OK:
+	if config.load(_path()) == OK:
 		master_volume = config.get_value("audio", "master", master_volume)
 		music_volume = config.get_value("audio", "music", music_volume)
 		sfx_volume = config.get_value("audio", "sfx", sfx_volume)
@@ -286,3 +289,11 @@ func _set_bus_volume(bus_name: StringName, volume: float) -> void:
 	if index >= 0:
 		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(volume, 0.0001)))
 		AudioServer.set_bus_mute(index, volume <= 0.001)
+
+
+## Where settings live: PATH, or TEST_PATH in a test run.
+func _path() -> String:
+	for arg in OS.get_cmdline_args():
+		if arg.begins_with("res://tests/"):
+			return TEST_PATH
+	return PATH

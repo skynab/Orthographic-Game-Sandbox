@@ -857,6 +857,20 @@ Known gaps:
   - Sizes and spacing are Player exports (`stride`, `print_size`, `print_life`,
     `foot_spacing`).
 
+- **A polish pass** on the new systems:
+  - **Tests keep to themselves:** every test that travelled autosaved into the
+    player's slot 1, and some deleted it when they finished. Test runs (a scene
+    under `res://tests/`) now save under `user://test_saves` and use
+    `user://test_settings.cfg`.
+  - **No hitch on the first footprint:** the frame-rate sweep caught a 42 ms
+    frame the first time the courier left a print (the outpost's worst frame went
+    from 56 fps before footprints to 23). Each `TreadMarks` now draws one
+    invisible strip from the start, and the courier, the Crawler and raider
+    buggies set theirs up as they arrive, behind the fade. The outpost's worst
+    frame is back above 40 fps, and every level averages 60.
+  - Driving a wrecked Crawler in black smoke at full tilt holds 60 fps (16.7 ms
+    average, 20.7 ms worst).
+
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,

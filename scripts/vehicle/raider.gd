@@ -64,6 +64,10 @@ func _ready() -> void:
 	add_child(shape)
 	_build_model()
 	rotation.y = heading
+	# Set its tracks up as it spawns (behind the Crawler), not on its first mark.
+	(func() -> void:
+		if is_inside_tree() and get_parent():
+			_treads.marks = TreadMarks.for_level(get_parent(), TreadMarks.RAIDER_COLOR)).call_deferred()
 
 
 ## Wear its plating down by `amount`. True if that wrecked it.
