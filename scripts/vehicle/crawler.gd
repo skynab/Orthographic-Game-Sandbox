@@ -46,9 +46,19 @@ extends CharacterBody3D
 ## ...when going slower than this.
 @export var interact_max_speed := 4.0
 
+@export_group("Tread marks")
+## The tracks the back wheels leave on the ground (TreadMarks). Alpha = strength.
+@export var tread_color := TreadMarks.CRAWLER_COLOR
+@export var tread_width := 0.4
+## Metres a wheel rolls between track segments.
+@export var tread_spacing := 0.5
+
 @export_group("Camera")
 @export var look_ahead_scale := 0.45
 @export var max_look_ahead := 9.0
+
+## Where the tracks start: the back wheels, left and right (local x, z).
+const TREAD_WHEELS := [Vector2(-1.1, 1.2), Vector2(1.1, 1.2)]
 
 @onready var model: Node3D = $Model
 @onready var _body: Node3D = $Model/Body
@@ -80,6 +90,7 @@ var _reach_shape := SphereShape3D.new()
 var _stopped_time := 0.0
 var _repair_announced := false
 var _engine: AudioStreamPlayer
+var _treads: TreadLayer
 
 
 func _ready() -> void:
@@ -197,6 +208,7 @@ func _physics_process(delta: float) -> void:
 	_check_impacts(pushed)
 	_burn_fuel(ground, global_position.distance_to(before), delta)
 	_field_repair(delta)
+	_lay_tracks(ground)
 	_animate(ground, delta)
 	_update_focus()
 
@@ -306,20 +318,24 @@ func _field_repair(delta: float) -> void:
 		GameState.crawler_hull = minf(GameState.crawler_hull + field_repair_rate * delta, limit)
 
 
+## Two tracks from the back wheels (TreadLayer). None on ground that takes no
+## marks (water) or in the air.
+func _lay_tracks(ground: Dictionary) -> void:
+	if _treads == null:
+		_treads = TreadLayer.new(tread_color, tread_width, tread_spacing)
+	var wheels: Array[Vector3] = []
+	for wheel: Vector2 in TREAD_WHEELS:
+		wheels.append(global_position + _right() * wheel.x - _forward() * wheel.y)
+	_treads.lay(get_parent(), wheels, ground.get("marks", true) and is_on_floor())
+
+
+## The level's tread marks in the Crawler's colour, if any have been laid yet.
+func tread_marks() -> TreadMarks:
+	return _treads.marks if _treads and is_instance_valid(_treads.marks) else null
+
+
 func _sample_terrain() -> StringName:
-	var query := PhysicsPointQueryParameters3D.new()
-	query.position = global_position + Vector3.UP * 0.5
-	query.collision_mask = Layers.TERRAIN
-	query.collide_with_areas = true
-	query.collide_with_bodies = false
-	var best := Terrain.DEFAULT
-	var best_priority := -INF
-	for result in get_world_3d().direct_space_state.intersect_point(query, 8):
-		var zone := result.collider as TerrainZone
-		if zone and zone.zone_priority > best_priority:
-			best_priority = zone.zone_priority
-			best = zone.terrain
-	return best
+	return Terrain.sample_at(get_world_3d(), global_position)
 
 
 func _update_focus() -> void:

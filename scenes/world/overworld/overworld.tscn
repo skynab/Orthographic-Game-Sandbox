@@ -30,7 +30,7 @@ tonemap_mode = 0
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2"]
 render_priority = 0
 shader = ExtResource("e2")
-shader_parameter/albedo = Color(0.6, 0.48, 0.34, 1)
+shader_parameter/albedo = Color(0.32, 0.54, 0.27, 1)
 shader_parameter/world_detail = true
 shader_parameter/detail_texture = ExtResource("ground_noise")
 shader_parameter/detail_strength = 0.16

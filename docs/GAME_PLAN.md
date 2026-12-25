@@ -333,7 +333,7 @@ The overworld runs at a steady 60 fps.
 
 What's in:
 - **The Crawler:** arcade handling (see `scripts/vehicle/crawler.gd`), with terrain
-  zones for road, dirt, sand and rubble.
+  zones for road, dirt (shown as grass), sand and rubble.
 - **Fuel and hull** are kept in `GameState`. At zero the Crawler limps at 3 m/s, so
   you can't get stuck. Juno refuels and patches it for free for now (costs come with
   Phase 5).
@@ -739,6 +739,23 @@ Known gaps:
   - Tracks are brought down to peak at 0.95 instead of clipping. Rendering takes
     about 8 seconds on the background thread, the track a level is waiting for
     first, and caches from older versions are deleted.
+
+- **Tread marks** (21 checks, `tests/tread_marks.tscn`): the Dustway's open
+  ground is green grassland now (its "dirt" terrain shows as Grass on the HUD,
+  and kicks up green-brown dust), and the Crawler leaves red tracks on it:
+  - Each back wheel lays a strip every half metre it rolls, joined end to end,
+    so the two tracks follow turns and handbrake slides. Each segment has a solid
+    stripe and a fainter one, for a tread pattern.
+  - `TreadMarks` is one MultiMesh in the level (4096 strips in a ring buffer), so
+    a long drive overwrites the oldest marks instead of adding nodes. Its shader
+    bands the light like the toon shader, so the tracks dim at dusk and show in
+    the headlights. They fade out over the last 8 of their 30 seconds.
+  - Water (the Reach's shallows, `"marks": false` in `Terrain`) takes no marks,
+    and a jump (arriving, the winch) starts the tracks afresh instead of drawing a
+    strip across it.
+  - Colour, width and spacing are exports on the Crawler (`tread_color`,
+    `tread_width`, `tread_spacing`).
+
 
 Still to do: a check on a real Steam Deck (including how the rumble feels).
 

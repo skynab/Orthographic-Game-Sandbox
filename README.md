@@ -98,6 +98,9 @@ first time you need them.
 8. **On the road.**
    - **Fuel and hull:** watch both. Sand drinks fuel, and rubble and rocks dent the
      hull.
+   - **Tread marks:** the Dustway's open ground is grassland, and the Crawler's back
+     wheels leave two red tracks behind it wherever it drives (not through water).
+     They fade out after about half a minute.
    - **Road events:** things happen every few hundred metres: a hitchhiker, ambushes
      (ram through, or get out and fight), a stranded trader, and dust storms.
    - **The wreck:** a wrecked green truck by the road is worth stopping for.
@@ -216,8 +219,9 @@ Depot's ending. `tests/road_chase.tscn` covers the roof gun and road chases, and
 `tests/freight.tscn` the freight boards and deliveries, `tests/day_night.tscn`
 the road clock, lighting and headlights, `tests/winch.tscn` the winch
 crossings, `tests/portraits.tscn` the painted portraits, `tests/roadside.tscn`
-the people road events put by the road, and `tests/audio.tscn` positional sound
-and the music's song form. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+the people road events put by the road, `tests/audio.tscn` positional sound
+and the music's song form, and `tests/tread_marks.tscn` the green ground and the
+Crawler's tread marks. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 
