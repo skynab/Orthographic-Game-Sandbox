@@ -116,7 +116,16 @@ first time you need them.
      - packs of scrap rats
 
      Beating it ends the ambushes in the Reach.
-8. **On the road.**
+8. **The Ashway** (in progress). Once Rook's toll is settled (paid, talked down
+   or beaten), a stop opens between the Cut's cliffs: the old highway north into
+   hills that burned long ago, up to the Depot's Upper Works. It's green
+   regrowth now, with grey ash fields that are slow, drink fuel and hold deep
+   tracks. The highway switchbacks up between rocky ridges (scree gaps make rough
+   short cuts), past Depot pylons, a fire lookout, Kiln's brick chimneys in the
+   west and the dry aqueduct, to the dam at the top. So far it's the map: the
+   town, the Works and its jobs are next (see
+   [docs/REGION_ASHWAY.md](docs/REGION_ASHWAY.md)).
+9. **On the road.**
    - **Fuel and hull:** watch both. Sand drinks fuel, and rubble and rocks dent the
      hull. You can see the hull on the Crawler itself: under three quarters it's
      scuffed and dented, under half the bumper hangs crooked, a panel flaps, loose
@@ -137,15 +146,15 @@ first time you need them.
      drive straight to any stop you've visited on this map. It costs the fuel the
      drive would, and nothing happens on the way.
    - **Old Test Track:** still there if you want the movement course.
-9. **Saving.** There are three save slots: pick one when you start a new game,
+10. **Saving.** There are three save slots: pick one when you start a new game,
    or load one from the title. The game saves on its own whenever you arrive somewhere and when you
    close the window, and you can save from the pause menu. Continue puts you back
    exactly where you were.
 
 **F2** cycles levels: the outpost, the overworld, the Pump Station, the arena, the
 movement course, the original render test room, the Tern, the Cut, the Spillway, the
-Reach, Lowmarket, the Drowned Light, the Dredge Yard, the Wrecker Camp and a night
-camp. **F3** shows a debug readout.
+Reach, Lowmarket, the Drowned Light, the Dredge Yard, the Wrecker Camp, a night
+camp and the Ashway. **F3** shows a debug readout.
 
 Everything you see and hear is generated in code: low-poly models built at
 runtime, and chiptune music, sound effects and ambient beds (wind, water)
@@ -260,7 +269,8 @@ and the music's song form, `tests/tread_marks.tscn` the green ground and the
 Crawler's tread marks, `tests/fresh_tracks.tscn` Tobin's job: the Wreckers'
 trail, their camp and the spotlight, `tests/paint.tscn` the paint jobs, and
 `tests/damage.tscn` the hull's damage on the Crawler, `tests/camp.tscn` night
-camps, and `tests/footprints.tscn` the courier's footprints. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+camps, `tests/footprints.tscn` the courier's footprints, and `tests/ashway.tscn`
+the Ashway map. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

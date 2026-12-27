@@ -133,16 +133,22 @@ func _is_stop_on_map(stop_name: String) -> bool:
 	return stop != null and stop.is_in_group("poi") and stop.visible
 
 
-## Something solid (props, rocks, walls) within `radius` of `at`, a little off the ground.
+## Something solid standing within `radius` of `at` (props, rocks, walls).
+## Rays straight down, at the point and four around it: a solid's top is hit
+## wherever the ray lands (a shape query misses a sphere wholly inside a thick
+## obstacle, because level geometry is hollow).
 func _solid_at(at: Vector3, radius: float) -> bool:
-	var shape := SphereShape3D.new()
-	shape.radius = radius
-	var params := PhysicsShapeQueryParameters3D.new()
-	params.shape = shape
-	params.transform = Transform3D(Basis(), at + Vector3.UP * (radius + 0.3))
-	params.collision_mask = Layers.WORLD
-	params.collide_with_bodies = true
-	return not _level().get_world_3d().direct_space_state.intersect_shape(params, 1).is_empty()
+	var space: PhysicsDirectSpaceState3D = _level().get_world_3d().direct_space_state
+	for offset: Vector3 in [Vector3.ZERO, Vector3(radius, 0, 0), Vector3(-radius, 0, 0), Vector3(0, 0, radius), Vector3(0, 0, -radius)]:
+		var from: Vector3 = Vector3(at.x, 12.0, at.z) + offset
+		var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 12.0, Layers.WORLD)
+		var crawler := _crawler()
+		if crawler:
+			ray.exclude = [crawler.get_rid()]
+		var hit: Dictionary = space.intersect_ray(ray)
+		if not hit.is_empty() and (hit.position as Vector3).y > 0.3:
+			return true
+	return false
 
 
 func _run() -> void:

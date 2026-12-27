@@ -76,16 +76,19 @@ func _park(at: Vector3, yaw: float = 0.0) -> void:
 	await _frames(5)
 
 
-## Something solid near `at` (props, rocks, ridges), a little off the ground.
+## Something solid standing within `radius` of `at` (props, rocks, ridges).
+## Rays straight down, at the point and four around it: a solid's top is hit
+## wherever the ray lands. (A shape query misses a sphere sitting wholly inside
+## a thick ridge, because level geometry is hollow.)
 func _solid_at(at: Vector3, radius: float) -> bool:
-	var shape := SphereShape3D.new()
-	shape.radius = radius
-	var params := PhysicsShapeQueryParameters3D.new()
-	params.shape = shape
-	params.transform = Transform3D(Basis(), Vector3(at.x, radius + 0.3, at.z))
-	params.collision_mask = Layers.WORLD
-	params.exclude = [_crawler().get_rid()]
-	return not _level().get_world_3d().direct_space_state.intersect_shape(params, 1).is_empty()
+	var space: PhysicsDirectSpaceState3D = _level().get_world_3d().direct_space_state
+	for offset: Vector3 in [Vector3.ZERO, Vector3(radius, 0, 0), Vector3(-radius, 0, 0), Vector3(0, 0, radius), Vector3(0, 0, -radius)]:
+		var from: Vector3 = Vector3(at.x, 12.0, at.z) + offset
+		var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 12.0, Layers.WORLD, [_crawler().get_rid()])
+		var hit: Dictionary = space.intersect_ray(ray)
+		if not hit.is_empty() and (hit.position as Vector3).y > 0.3:
+			return true
+	return false
 
 
 func _albedo(node: Node) -> Color:
@@ -168,8 +171,15 @@ func _run() -> void:
 	var dam := ashway.get_node("Landmarks/Dam") as Node3D
 	_check("from the pass at the bottom...", first.distance_to(_stop("AshwayPass").global_position) < 4.0)
 	_check("...to the Upper Works at the top", top.distance_to(dam.global_position) < 15.0, "%.0f m from the dam" % top.distance_to(dam.global_position))
-	var walls := ashway.get_node("Rocks").get_children().filter(func(c: Node) -> bool: return c.name.begins_with("Ridge") and (c as CSGBox3D).use_collision)
-	_check("solid ridges force the switchbacks (%d walls)" % walls.size(), walls.size() >= 12)
+	var ridges_crossed := 0
+	var was_solid := false
+	for i in 201:
+		var at := first.lerp(top, i / 200.0)
+		var solid := _solid_at(at, 0.3)
+		if solid and not was_solid:
+			ridges_crossed += 1
+		was_solid = solid
+	_check("ridges force the switchbacks (straight up crosses %d)" % ridges_crossed, ridges_crossed >= 3)
 	_check("scree gaps make rough short cuts", Terrain.sample_at(ashway.get_world_3d(), Vector3(105, 0, 46)) == &"rubble" and not _solid_at(Vector3(105, 0, 46), 1.6))
 	_check("the branch road west to Kiln", Terrain.sample_at(ashway.get_world_3d(), Vector3(-70, 0, -4)) == &"road")
 
