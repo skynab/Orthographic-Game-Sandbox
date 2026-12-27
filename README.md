@@ -92,7 +92,7 @@ first time you need them.
      the road warm, then blue and dark; the Crawler's headlights come on, stops
      light their lamps, and ambushes come more often. Hubs and zones keep their
      daytime light. The HUD shows the day and time.
-   - **Freight.** The boards at Marrow Gate and Lowmarket post paid deliveries to
+   - **Freight.** The boards at Marrow Gate, Lowmarket and Kiln post paid deliveries to
      stops you've already been to. The deck holds two crates. Stop at a crate's
      stop to deliver it; pay goes by distance, and runs across the causeway pay
      most. Fragile goods pay more, but every crash or ram knocks a fifth off
@@ -122,9 +122,16 @@ first time you need them.
    regrowth now, with grey ash fields that are slow, drink fuel and hold deep
    tracks. The highway switchbacks up between rocky ridges (scree gaps make rough
    short cuts), past Depot pylons, a fire lookout, Kiln's brick chimneys in the
-   west and the dry aqueduct, to the dam at the top. So far it's the map: the
-   town, the Works and its jobs are next (see
-   [docs/REGION_ASHWAY.md](docs/REGION_ASHWAY.md)).
+   west and the dry aqueduct, to the dam at the top.
+   - **Kiln**, the hill town at the end of the branch road west, is built of
+     brick and kilns round a well that's been dry for three summers. **Tamsin**
+     runs it and knows where the water goes: down the highway in the Depot's
+     armoured tanker. **Bram** sells fuel, welding and med-kits. Ask Tamsin for
+     work and she'll point you to **Orrin**, a Depot engineer hiding in the end
+     kiln. Kiln has a freight board, and the other boards send freight there
+     once you've been.
+   - The Works and its jobs come next (see
+     [docs/REGION_ASHWAY.md](docs/REGION_ASHWAY.md)).
 9. **On the road.**
    - **Fuel and hull:** watch both. Sand drinks fuel, and rubble and rocks dent the
      hull. You can see the hull on the Crawler itself: under three quarters it's
@@ -154,7 +161,7 @@ first time you need them.
 **F2** cycles levels: the outpost, the overworld, the Pump Station, the arena, the
 movement course, the original render test room, the Tern, the Cut, the Spillway, the
 Reach, Lowmarket, the Drowned Light, the Dredge Yard, the Wrecker Camp, a night
-camp and the Ashway. **F3** shows a debug readout.
+camp, the Ashway and Kiln. **F3** shows a debug readout.
 
 Everything you see and hear is generated in code: low-poly models built at
 runtime, and chiptune music, sound effects and ambient beds (wind, water)
@@ -269,8 +276,8 @@ and the music's song form, `tests/tread_marks.tscn` the green ground and the
 Crawler's tread marks, `tests/fresh_tracks.tscn` Tobin's job: the Wreckers'
 trail, their camp and the spotlight, `tests/paint.tscn` the paint jobs, and
 `tests/damage.tscn` the hull's damage on the Crawler, `tests/camp.tscn` night
-camps, `tests/footprints.tscn` the courier's footprints, and `tests/ashway.tscn`
-the Ashway map. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+camps, `tests/footprints.tscn` the courier's footprints, `tests/ashway.tscn` the
+Ashway map, and `tests/kiln.tscn` Kiln. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

@@ -906,8 +906,28 @@ Still to do: a check on a real Steam Deck (including how the rumble feels).
   - Tests now find solids with downward rays: a shape query misses a sphere
     sitting wholly inside a thick ridge, because level geometry is hollow.
 
+- **The Ashway, milestone 2: Kiln** (28 checks, `tests/kiln.tscn`). The hill
+  town at the end of the Ashway's branch road (`scenes/world/hubs/kiln.tscn`,
+  generated like the map): a brick square round a well with its lid nailed down,
+  three big kilns with sooty doorways, houses, Bram's open workshop, a freight
+  board, the parked Crawler. Its own tune (`kiln`) and `kiln.dlg`.
+  - **Tamsin** runs Kiln: the dry well, where the water goes (the Depot's
+    armoured tanker), the old aqueduct, and work, which points you to Orrin.
+  - **Bram** sells fuel, welding and med-kits (Juno's prices, like Otto).
+  - **Orrin**, a Depot engineer in Depot grey, hides in the end kiln until
+    Tamsin mentions him (`orrin_known`). Telling him you're a courier with a
+    debt earns his trust (`orrin_trusts`), which sets up the Works job. He hints
+    at the Spillway's sluice "fitting" before an ending and names the seal
+    charge only after one, so going up early spoils nothing.
+  - New characters with painted portraits: Tamsin, Bram, Orrin.
+  - **Freight across three maps:** Kiln is a stop, and runs between maps are
+    priced by way of the Dustway through each map's gateway (the causeway, the
+    pass). The Reach's prices don't change.
+  - The Ashway map gets Kiln's stop and six brick houses.
+
 Next: the rest of the Ashway, milestone by milestone, as planned in
-[REGION_ASHWAY.md](REGION_ASHWAY.md). Kiln, the hub, comes next.
+[REGION_ASHWAY.md](REGION_ASHWAY.md): the checkpoint road event, then the
+Works.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
   multiple endings driven by flags and affinity, settings/accessibility (remapping,

@@ -1,0 +1,136 @@
+# Kiln, the hill town on the Ashway (milestone 2 of docs/REGION_ASHWAY.md).
+# Tamsin runs it, Bram keeps the fuel and the welder, and Orrin, a Depot
+# engineer, hides in the end kiln until Tamsin tells you about him. The job up
+# to the Works comes with the Works itself (milestone 4); for now the town sets
+# it up: the dry well, the Tanker, the aqueduct, and Orrin's trust.
+
+~ kiln_arrive
+Kiln: brick, chimneys, and a well with a lid nailed on. A dozen faces watch the Crawler pull in.
+Juno: Look at those kilns. You could fire anything in there. [if in_crew("juno")]
+Sable: Nobody's smiling. That's either the ash or us. [if in_crew("sable")]
+
+~ tamsin
+if not has_flag("met_tamsin")
+	do set_flag("met_tamsin")
+	Tamsin: A courier. Up the Ashway, on purpose. Either you're lost or you're Depot.
+	- Neither. Just a courier.
+		Tamsin: Then you're the first. Welcome to Kiln. Mind the bricks, they're older than you.
+	- Lost, a bit.
+		Tamsin: Everybody up here is. Welcome to Kiln.
+else
+	Tamsin: Still here? Good. Kiln likes a new face. It doesn't get many.
+=> tamsin_menu
+
+~ tamsin_menu
+- What is this place?
+	Tamsin: Kiln. We fired the bricks for half the Dustway, back when the Dustway was worth building.
+	Tamsin: Now we fire whatever burns, and we wait for rain.
+	=> tamsin_menu
+- Why is the well covered?
+	do set_flag("kiln_well_known")
+	Tamsin: Because it's dry, and a dry well is bad for morale. Three summers now.
+	Tamsin: The reservoir's right up the hill. You can see it from the chimneys. Not a drop comes down.
+	=> tamsin_menu
+- Where does the water go? [if has_flag("kiln_well_known")]
+	do set_flag("knows_tanker")
+	Tamsin: Down the highway, in the Depot's tanker. A great armoured thing. It goes past twice a week and doesn't slow down.
+	Tamsin: There's an old aqueduct from the Works to here. Dry as the well. The Depot shut its gate before I was born.
+	=> tamsin_menu
+- Got any work?
+	if has_flag("orrin_trusts")
+		Tamsin: Orrin says he can open the aqueduct gate. I believe about half of it. When he's ready, so are we.
+	else
+		do set_flag("orrin_known")
+		Tamsin: Maybe. There's a man in the end kiln who says he kept the valves at the Works. He won't talk to me.
+		Tamsin: Try him. He's jumpy. Don't make any sudden deliveries.
+	=> tamsin_menu
+- See you.
+	Tamsin: Don't drink anything we haven't boiled.
+
+~ kiln_well
+if has_flag("kiln_well_known")
+	The lid's nailed down tight. Somebody has chalked a tally on it: three summers' worth of marks.
+else
+	A stone well with its lid nailed down. Tamsin would know why.
+
+~ bram
+if not has_flag("met_bram")
+	do set_flag("met_bram")
+	Bram: Bram. Fuel, welding, bandages. Mostly the welding.
+else
+	Bram: Back again. What's broken?
+=> bram_menu
+
+~ bram_menu
+- Fill her up ({refuel_cost()} scrap). [if fuel_percent() < 100]
+	if pay_for_refuel()
+		Bram: Full. Ash in the filter, but full.
+	else
+		Bram: Scrap first, fuel second. That's the order.
+	=> bram_menu
+- Patch the hull ({repair_cost()} scrap). [if hull_percent() < 100]
+	if pay_for_repair()
+		Bram: Welded. Ugly, but welded.
+	else
+		Bram: That's {repair_cost()} scrap. You've got {scrap}.
+	=> bram_menu
+- Med-kit (15 scrap). You have {medkits()}. [if medkits() < 3]
+	if buy_medkit(15)
+		Bram: Boiled bandages. The best kind.
+	else
+		Bram: Fifteen. I don't haggle, I weld.
+	=> bram_menu
+- Heard anything?
+	if has_flag("knows_tanker")
+		Bram: The Tanker came down on Tuesday with two gun cars. They shot my sign. For practice, I think.
+	else
+		Bram: The highway's quiet. Up here, that's never good.
+	=> bram_menu
+- That's all.
+	Bram: Mind the ash. It gets in everything.
+
+~ orrin
+if has_flag("orrin_trusts")
+	Orrin: The Works' valves are on a ring main. I'm drawing it out for you. When it's done, I'll show you.
+	=> END
+if not has_flag("orrin_met")
+	do set_flag("orrin_met")
+	Orrin sits at the back of a cold kiln with a notebook full of pipe drawings. He's still wearing Depot grey.
+	Orrin: I don't work for them any more. Whatever they told you.
+else
+	Orrin: You again.
+- Nobody told me anything.
+	Orrin: Then why are you here?
+	=> orrin_why
+- Tamsin says you know the Works.
+	=> orrin_why
+- The Depot sent me. [if not has_flag("orrin_lied")]
+	do set_flag("orrin_lied")
+	Orrin: ...Then you've had a wasted drive. Go away.
+- Never mind.
+
+~ orrin_why
+Orrin: I kept the Works' valves for six years. I know where every drop goes.
+Orrin: Last year they had me measure the Spillway's sluice, down to the millimetre. For a fitting, they said. I didn't ask what kind. [if not has_flag("ending_depot") and not has_flag("ending_towns") and not has_flag("ending_free_road")]
+Orrin: Last year they had me measure the Spillway's sluice for that seal charge. I didn't ask what it was for. I should have. [if has_flag("ending_depot") or has_flag("ending_towns") or has_flag("ending_free_road")]
+- Why did you leave?
+	Orrin: Because the hill towns can see the reservoir from their roofs, and they're drinking ash.
+	=> orrin_why_more
+- Could you open the aqueduct?
+	Orrin: The gate at the Works? Maybe. With the right hands, on the right night.
+	=> orrin_why_more
+- I'm not Depot. I'm a courier with a debt.
+	=> orrin_trust
+
+~ orrin_why_more
+- I'm not Depot. I'm a courier with a debt.
+	=> orrin_trust
+- I'll come back.
+	Orrin: I'll be here. Nobody looks in the end kiln.
+
+~ orrin_trust
+do set_flag("orrin_trusts")
+do add_affinity("orrin", 1)
+Orrin: ...A debt. Yes. That I believe. They own everybody, one way or another.
+Orrin: All right. Give me time, and I'll draw you the Works.
+Sable: Depot grey and a notebook. I'll be watching you, engineer. [if in_crew("sable")]

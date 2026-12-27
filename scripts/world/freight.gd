@@ -1,6 +1,6 @@
 class_name Freight
-## Courier freight: paid contracts from the freight boards at Marrow Gate and
-## Lowmarket. Take a crate (the Crawler's deck holds CAPACITY), drive it to
+## Courier freight: paid contracts from the freight boards at Marrow Gate,
+## Lowmarket and Kiln. Take a crate (the Crawler's deck holds CAPACITY), drive it to
 ## its stop and stop there to deliver it. Pay goes by distance; fragile goods
 ## pay more, but every hard knock (a crash, a raider's ram) costs a fifth of
 ## their value. Only stops you've already been to are offered.
@@ -15,8 +15,9 @@ const MIN_CONDITION := 0.4
 const JOLT := 0.2
 const FRAGILE_PAY := 1.6
 
-## Stops freight can go to: name, map ("dustway" / "reach") and map position.
-## The causeways are where the two maps join (for pricing cross-map runs).
+## Stops freight can go to: name, map ("dustway" / "reach" / "ashway") and map
+## position. GATEWAYS are where the other maps join the Dustway (for pricing
+## runs between maps).
 const STOPS := {
 	&"marrow_gate": {"name": "Marrow Gate", "map": "dustway", "at": Vector2(-130, 58)},
 	&"rust_pit": {"name": "Rust Pit", "map": "dustway", "at": Vector2(109, -60)},
@@ -28,8 +29,14 @@ const STOPS := {
 	&"lowmarket": {"name": "Lowmarket", "map": "reach", "at": Vector2(-20, 46)},
 	&"drowned_light": {"name": "The Drowned Light", "map": "reach", "at": Vector2(108, -48)},
 	&"dredge_yard": {"name": "The Dredge Yard", "map": "reach", "at": Vector2(46, 84)},
+	&"kiln": {"name": "Kiln", "map": "ashway", "at": Vector2(-90, -5)},
 }
-const CAUSEWAY := {"dustway": Vector2(176, -8), "reach": Vector2(-144, -2)}
+## map -> [where it joins the Dustway, on the Dustway; the same place on that map]:
+## the Reach by the causeway, the Ashway by the pass north of the Cut.
+const GATEWAYS := {
+	"reach": [Vector2(176, -8), Vector2(-144, -2)],
+	"ashway": [Vector2(30, -118), Vector2(-10, 96)],
+}
 ## [goods, fragile]
 const GOODS := [
 	["Seed stock", false], ["Water filters", false], ["Medicine", false], ["Mail sacks", false],
@@ -75,17 +82,28 @@ static func make_offer(hub: StringName, to: StringName) -> Dictionary:
 	return {"goods": goods[0], "to": String(to), "pay": pay, "fragile": fragile}
 
 
-## Base pay from `from` to `to`: by straight-line distance, through the
-## causeway if they're on different maps.
+## Base pay from `from` to `to`: by distance (route_length()).
 static func pay_for(from: StringName, to: StringName) -> int:
+	return 5 + roundi(route_length(from, to) * 0.06)
+
+
+## How far `from` is from `to`: straight across one map, or by way of the
+## Dustway between maps (every other map joins it at its gateway).
+static func route_length(from: StringName, to: StringName) -> float:
 	var a: Dictionary = STOPS[from]
 	var b: Dictionary = STOPS[to]
-	var distance := 0.0
+	var start: Vector2 = a.at
+	var end: Vector2 = b.at
 	if a.map == b.map:
-		distance = (a.at as Vector2).distance_to(b.at)
-	else:
-		distance = (a.at as Vector2).distance_to(CAUSEWAY[a.map]) + (CAUSEWAY[b.map] as Vector2).distance_to(b.at)
-	return 5 + roundi(distance * 0.06)
+		return start.distance_to(end)
+	var total := 0.0
+	if a.map != "dustway":
+		total += start.distance_to(GATEWAYS[a.map][1])
+		start = GATEWAYS[a.map][0]
+	if b.map != "dustway":
+		total += (GATEWAYS[b.map][1] as Vector2).distance_to(end)
+		end = GATEWAYS[b.map][0]
+	return total + start.distance_to(end)
 
 
 static func stop_name(id: Variant) -> String:
