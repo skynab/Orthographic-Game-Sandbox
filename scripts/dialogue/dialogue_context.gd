@@ -209,6 +209,24 @@ func ram_through() -> int:
 	return damage
 
 
+## Checkpoint (the Ashway): the barrier lifts once the conversation closes.
+func open_checkpoint() -> void:
+	GameState.set_flag(&"checkpoint_open")
+
+
+## Checkpoint: you mean to ram it (with the plow, so it costs no hull). The
+## barrier snaps as you drive through, and a Depot patrol gives chase.
+func ram_checkpoint() -> void:
+	GameState.set_flag(&"checkpoint_ram")
+
+
+## Checkpoint: turn the Crawler round and go back the way you came.
+func turn_back() -> void:
+	var crawler := (Engine.get_main_loop() as SceneTree).get_first_node_in_group("crawler") as Crawler
+	if crawler:
+		crawler.turn_around()
+
+
 ## Ambush: get out and fight (RoadEvents travels once the conversation ends).
 func fight_ambush() -> void:
 	GameState.set_flag(&"ambush_pending")

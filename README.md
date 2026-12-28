@@ -130,6 +130,14 @@ first time you need them.
      work and she'll point you to **Orrin**, a Depot engineer hiding in the end
      kiln. Kiln has a freight board, and the other boards send freight there
      once you've been.
+   - **Depot checkpoints** stand where ambushes would on the Ashway's road: a
+     striped barrier, a guard hut and two guards in Depot grey. Pay the 20-scrap
+     toll, let Sable bluff you through (if she trusts you), ram it with the plow,
+     or turn back. Drive through it down and it snaps: that costs hull without
+     the plow, and a Depot patrol comes after you.
+   - **At night, Depot searchlights** on masts beside the highway sweep the
+     road. Get caught in the light and a patrol of grey buggies gives chase;
+     outrun them, or shoot them with the roof gun.
    - The Works and its jobs come next (see
      [docs/REGION_ASHWAY.md](docs/REGION_ASHWAY.md)).
 9. **On the road.**
@@ -277,7 +285,8 @@ Crawler's tread marks, `tests/fresh_tracks.tscn` Tobin's job: the Wreckers'
 trail, their camp and the spotlight, `tests/paint.tscn` the paint jobs, and
 `tests/damage.tscn` the hull's damage on the Crawler, `tests/camp.tscn` night
 camps, `tests/footprints.tscn` the courier's footprints, `tests/ashway.tscn` the
-Ashway map, and `tests/kiln.tscn` Kiln. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
+Ashway map, `tests/kiln.tscn` Kiln, and `tests/checkpoint.tscn` the Ashway's
+checkpoints and searchlights. `tests/gamepad.tscn` drives every menu with gamepad buttons only,
 as on a Steam Deck. `tests/perf.tscn` is a frame-rate sweep of every level. It needs a
 window, so leave out `--headless`:
 

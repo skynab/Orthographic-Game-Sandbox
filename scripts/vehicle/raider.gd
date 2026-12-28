@@ -30,6 +30,12 @@ const DARK := Color(0.13, 0.12, 0.13)
 const STEEL := Color(0.45, 0.44, 0.46)
 const LAMP_IDLE := Color(0.5, 0.42, 0.25)
 const LAMP_LIT := Color(1.0, 0.85, 0.35)
+## Paint by livery: [body, frame, flag]. "wrecker" (rust, a red rag) or "depot"
+## (Depot patrols on the Ashway: grey, a blue pennant).
+const LIVERIES := {
+	"wrecker": [RUST, DARK, Color(0.8, 0.2, 0.16)],
+	"depot": [Color(0.56, 0.58, 0.6), Color(0.16, 0.18, 0.22), Color(0.24, 0.42, 0.72)],
+}
 ## The back wheels (local x, z), where its tracks start.
 const TREAD_WHEELS := [Vector2(-0.78, 0.75), Vector2(0.78, 0.75)]
 
@@ -40,6 +46,8 @@ var heading := 0.0
 var speed := 0.0
 var target: Crawler
 var is_wrecked := false
+## Whose buggy: a key of LIVERIES (set before it's added).
+var livery := "wrecker"
 
 var _timer := 0.0
 var _contact_cooldown := 0.0
@@ -260,8 +268,8 @@ func _wreck() -> void:
 	collision_layer = 0
 	remove_from_group("raider")
 	var at := global_position + Vector3.UP * 0.7
-	Burst.spawn(at, RUST, 10, 7.0, 0.16, 0.7)
-	Burst.spawn(at, DARK, 6, 5.0, 0.2, 0.7)
+	Burst.spawn(at, _paint(0), 10, 7.0, 0.16, 0.7)
+	Burst.spawn(at, _paint(1), 6, 5.0, 0.2, 0.7)
 	Burst.spawn(at, Color(1.0, 0.6, 0.25), 6, 6.0, 0.12, 0.3, 6.0)
 	AudioManager.play_sfx_at(&"enemy_die", global_position, 0.0, 0.8)
 	GameFeel.shake(3.0)
@@ -293,28 +301,32 @@ func _animate(delta: float) -> void:
 	_visual.rotation.z = lerpf(_visual.rotation.z, lean, 1.0 - exp(-8.0 * delta))
 
 
+func _paint(part: int) -> Color:
+	return LIVERIES.get(livery, LIVERIES["wrecker"])[part]
+
+
 func _build_model() -> void:
 	_visual = ToonMaterials.pivot(self, Vector3.ZERO, "Visual")
-	ToonMaterials.box(_visual, Vector3(1.4, 0.32, 2.2), Vector3(0, 0.55, 0), RUST)
-	ToonMaterials.box(_visual, Vector3(1.2, 0.26, 0.9), Vector3(0, 0.82, 0.55), RUST.darkened(0.25))
+	ToonMaterials.box(_visual, Vector3(1.4, 0.32, 2.2), Vector3(0, 0.55, 0), _paint(0))
+	ToonMaterials.box(_visual, Vector3(1.2, 0.26, 0.9), Vector3(0, 0.82, 0.55), _paint(0).darkened(0.25))
 	# Spiked ram bar on the nose.
 	ToonMaterials.box(_visual, Vector3(1.5, 0.22, 0.24), Vector3(0, 0.5, -1.22), STEEL)
 	for x in [-0.5, 0.0, 0.5]:
 		ToonMaterials.box(_visual, Vector3(0.12, 0.12, 0.3), Vector3(x, 0.5, -1.45), STEEL.lightened(0.2))
 	# Roll cage.
 	for x in [-0.55, 0.55]:
-		ToonMaterials.box(_visual, Vector3(0.08, 0.7, 0.08), Vector3(x, 1.05, -0.1), DARK)
-	ToonMaterials.box(_visual, Vector3(1.18, 0.08, 0.08), Vector3(0, 1.4, -0.1), DARK)
+		ToonMaterials.box(_visual, Vector3(0.08, 0.7, 0.08), Vector3(x, 1.05, -0.1), _paint(1))
+	ToonMaterials.box(_visual, Vector3(1.18, 0.08, 0.08), Vector3(0, 1.4, -0.1), _paint(1))
 	# Driver.
 	ToonMaterials.box(_visual, Vector3(0.42, 0.42, 0.36), Vector3(0, 0.98, 0.15), Color(0.32, 0.27, 0.22))
 	ToonMaterials.box(_visual, Vector3(0.28, 0.26, 0.28), Vector3(0, 1.3, 0.12), Color(0.2, 0.18, 0.17))
 	# A red rag on a whip pole, so they read from above.
-	ToonMaterials.box(_visual, Vector3(0.05, 1.3, 0.05), Vector3(-0.55, 1.3, 0.95), DARK)
-	ToonMaterials.box(_visual, Vector3(0.04, 0.3, 0.45), Vector3(-0.55, 1.8, 1.15), Color(0.8, 0.2, 0.16))
+	ToonMaterials.box(_visual, Vector3(0.05, 1.3, 0.05), Vector3(-0.55, 1.3, 0.95), _paint(1))
+	ToonMaterials.box(_visual, Vector3(0.04, 0.3, 0.45), Vector3(-0.55, 1.8, 1.15), _paint(2))
 	for x in [-0.78, 0.78]:
 		for z in [-0.75, 0.75]:
 			var wheel := ToonMaterials.pivot(_visual, Vector3(x, 0.38, z))
-			var tire := ToonMaterials.cylinder(wheel, 0.38, 0.3, Vector3.ZERO, DARK, 8)
+			var tire := ToonMaterials.cylinder(wheel, 0.38, 0.3, Vector3.ZERO, _paint(1), 8)
 			tire.rotation_degrees = Vector3(0, 0, 90)
 			_wheels.append(wheel)
 	_lamp = ToonMaterials.box(_visual, Vector3(0.5, 0.16, 0.1), Vector3(0, 0.78, -1.08), LAMP_IDLE)

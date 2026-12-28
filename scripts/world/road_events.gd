@@ -24,6 +24,11 @@ const STORM_FOG := Color(0.78, 0.66, 0.5)
 @export var ambush_perk := &"open_road"
 ## Raider buggies in a road chase.
 @export var chase_raiders := 3
+## The event that comes up where an ambush would: "ambush" (Wreckers), or
+## "checkpoint" on the Ashway (a Depot barrier across the highway).
+@export var ambush_event := "ambush"
+## Whose buggies chase you here: "wrecker", or "depot" on the Ashway.
+@export var chase_livery := "wrecker"
 
 ## Metres left until the next event.
 var distance_left := 0.0
@@ -62,7 +67,8 @@ func _physics_process(delta: float) -> void:
 		trigger(_pick())
 
 
-## Start a road event now (also handy for testing): "hitchhiker", "ambush", "trader" or "storm".
+## Start a road event now (also handy for testing): "hitchhiker", "ambush",
+## "checkpoint", "trader" or "storm".
 func trigger(event: String) -> void:
 	var crawler := get_tree().get_first_node_in_group("crawler") as Node3D
 	if event == "storm":
@@ -90,6 +96,7 @@ func start_chase() -> RoadChase:
 		return chase
 	chase = RoadChase.new()
 	chase.raider_count = chase_raiders
+	chase.livery = chase_livery
 	add_child(chase)
 	chase.start(crawler)
 	return chase
@@ -111,8 +118,8 @@ func fuel_multiplier() -> float:
 func _pick() -> String:
 	if not GameState.in_crew(&"sable") and not GameState.is_flag_set(&"sable_gone"):
 		return "hitchhiker"
-	var pool := ["ambush", "ambush", "trader", "storm"]
-	if DayCycle.is_night():
+	var pool := [ambush_event, ambush_event, "trader", "storm"]
+	if DayCycle.is_night() and ambush_event == "ambush":
 		pool.append("ambush")  # raiders like the dark
 	if GameState.has_perk(ambush_perk):
 		pool = ["trader", "storm", "trader"]

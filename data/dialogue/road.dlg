@@ -116,6 +116,27 @@ if in_crew("sable")
 	You park the Crawler behind a dune and check your gun.
 	do fight_ambush()
 
+# The Ashway's checkpoints stand where ambushes would (RoadEvents.ambush_event).
+~ event_checkpoint
+A striped barrier across the highway, a hut with a lit window, and two guards in Depot grey. One raises a hand.
+Guard: Depot road. The toll's twenty scrap. Or you can turn round and go home.
+Sable: Smile, courier. They hate it when you smile. [if in_crew("sable")]
+- Pay the toll (20 scrap). [if scrap >= 20]
+	do take_scrap(20)
+	do open_checkpoint()
+	Guard: Road's yours. Drive straight, keep to the highway.
+- Sable, talk us through. [if in_crew("sable") and affinity("sable") >= 3]
+	Sable: Priority freight for the Upper Works. You want to explain the delay to Dispatch? Go on, call it in. I'll wait.
+	Guard: ...Lift it. Lift it! Go on, then.
+	do open_checkpoint()
+	do add_affinity("sable", 1)
+- Ram it. [if upgrade_level("plow") > 0]
+	You drop a gear and line the plow up with the barrier. The guards see it too.
+	do ram_checkpoint()
+- Turn back.
+	do turn_back()
+	Guard: Smart. Mind the ash on the way down.
+
 ~ event_trader
 A trader sits on an upturned crate beside a cart with a broken axle.
 Hollis: Hollis. Fuel merchant, currently a walking one. Buy a can? Twelve scrap for thirty fuel.
@@ -158,6 +179,24 @@ else
 
 ~ chase_stripped
 Dispatch: They've stripped you, courier. Limp to an outpost before they come back.
+
+# Depot patrols on the Ashway (a searchlight spotted you, or you ran a checkpoint).
+~ patrol_start
+if in_crew("juno")
+	Juno: Grey buggies, blue flags. That's Depot! They're not here to wave!
+elif in_crew("sable")
+	Sable: Depot patrol. Two of them. Keep your foot down.
+else
+	Guard: All units, unmarked crawler on the highway. Stop it.
+
+~ patrol_won
+if in_crew("sable")
+	Sable: Two Depot buggies in the ditch. Somebody up there's going to have a bad morning.
+else
+	Two grey buggies lie on their sides in the ash. Whatever they carried is yours now.
+
+~ patrol_stripped
+Guard: That's the toll and the fine, courier. Go home.
 
 ~ event_storm
 Dispatch: Dust storm rolling over your sector, courier. Lights on, and watch your fuel.

@@ -925,9 +925,31 @@ Still to do: a check on a real Steam Deck (including how the rumble feels).
     pass). The Reach's prices don't change.
   - The Ashway map gets Kiln's stop and six brick houses.
 
+- **The Ashway, milestone 3: checkpoints and searchlights** (25 checks,
+  `tests/checkpoint.tscn`).
+  - **Depot checkpoints** come up where ambushes would (`RoadEvents.ambush_event`
+    is "checkpoint" on the Ashway; the Dustway and the Reach keep their
+    ambushes). `Roadside` stages a striped barrier on a pivot, a guard hut with
+    a lit window and the Depot's blue sign, and two guards in Depot grey
+    (a new `guard` character speaks for them). The choices (`event_checkpoint`):
+    pay 20 scrap (the barrier lifts), Sable bluffs you through if her trust is 3
+    or more (+1 trust), ram it if the plow is fitted, or turn back (the Crawler
+    turns round). Driving through the barrier down snaps it: hull lost unless
+    you rammed with the plow, and a Depot patrol gives chase.
+  - **Searchlights** (`SearchlightPost`, five beside the highway, opposite the
+    pylons): dark by day; at night a beam sweeps ±42° along the road, with a
+    faint cone in the air and a pool of light. A Crawler caught in the pool is
+    spotted: a patrol gives chase, and the post rests for two minutes.
+  - **Depot patrols** are road chases in a new livery (`Raider.LIVERIES`): grey
+    buggies with blue pennants, two of them, with their own radio lines
+    (`patrol_*`). A chase now only switches the roof gun's reticle on when the
+    gun is fitted ("Outrun them" otherwise).
+  - A fix: a roadside scene on its way out (replaced by the next event) no
+    longer answers the next conversation's end, which had let it take the
+    barrier-lift meant for the new checkpoint.
+
 Next: the rest of the Ashway, milestone by milestone, as planned in
-[REGION_ASHWAY.md](REGION_ASHWAY.md): the checkpoint road event, then the
-Works.
+[REGION_ASHWAY.md](REGION_ASHWAY.md): the Upper Works.
 
 - More regions and zones, enemy variety, Crawler upgrade tree, crew side quests,
   multiple endings driven by flags and affinity, settings/accessibility (remapping,

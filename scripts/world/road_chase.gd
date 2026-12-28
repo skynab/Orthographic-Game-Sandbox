@@ -24,6 +24,9 @@ const SABLE_INTERVAL := 3.5
 const SABLE_RANGE := 26.0
 
 @export var raider_count := 3
+## Whose buggies: "wrecker" (raiders) or "depot" (Ashway patrols). Picks the
+## buggies' paint and the chase's lines ("chase_*" or "patrol_*").
+var livery := "wrecker"
 
 var raiders: Array[Raider] = []
 var wrecked := 0
@@ -39,7 +42,7 @@ var _sable_spoke := false
 
 func start(on: Crawler) -> void:
 	crawler = on
-	if crawler.roof_gun:
+	if crawler.roof_gun and crawler.roof_gun.level() > 0:
 		crawler.roof_gun.active = true
 	for i in raider_count:
 		var raider := Raider.new()
@@ -48,14 +51,21 @@ func start(on: Crawler) -> void:
 		raider.heading = crawler.heading
 		raider.flank_distance = 5.0 + 2.5 * floorf(i / 2.0)
 		raider.wrecked.connect(_on_wrecked)
+		raider.livery = livery
 		get_parent().add_child(raider)
 		raider.global_position = _spawn_point(i)
 		raider.speed = maxf(crawler.speed(), 12.0)
 		raiders.append(raider)
 	var key := Settings.label(&"vehicle_fire", InputMode.using_gamepad)
-	EventBus.toast.emit("Raiders! [%s] Roof gun" % key)
+	var who := "Depot patrol!" if livery == "depot" else "Raiders!"
+	EventBus.toast.emit("%s [%s] Roof gun" % [who, key] if crawler.roof_gun and crawler.roof_gun.level() > 0 else "%s Outrun them" % who)
 	AudioManager.play_sfx(&"wave_start", -4.0)
-	Dialogue.play_ambient(DIALOGUE, "chase_start")
+	Dialogue.play_ambient(DIALOGUE, _section("start"))
+
+
+## The road.dlg section for `moment` ("start", "won", "stripped") by livery.
+func _section(moment: String) -> String:
+	return ("patrol_" if livery == "depot" else "chase_") + moment
 
 
 func is_running() -> bool:
@@ -147,17 +157,17 @@ func _finish(result: String) -> void:
 			GameState.give_found_scrap(STASH + bounty)
 			EventBus.toast.emit("Raiders broken: their stash and %d bounties" % wrecked)
 			AudioManager.play_sfx(&"wave_clear")
-			Dialogue.play_ambient(DIALOGUE, "chase_won")
+			Dialogue.play_ambient(DIALOGUE, _section("won"))
 		"stripped":
 			var toll := mini(HULL_TOLL, GameState.scrap)
 			GameState.scrap -= toll
 			GameState.give_found_scrap(bounty)
 			EventBus.toast.emit("They strip %d scrap and leave you limping" % toll)
-			Dialogue.play_ambient(DIALOGUE, "chase_stripped")
+			Dialogue.play_ambient(DIALOGUE, _section("stripped"))
 		_:
 			if bounty > 0:
 				GameState.give_found_scrap(bounty)
-			EventBus.toast.emit("Lost them" if result == "lost" else "The raiders break off")
+			EventBus.toast.emit("Lost them" if result == "lost" else ("The patrol breaks off" if livery == "depot" else "The raiders break off"))
 	finished.emit(result)
 	queue_free()
 

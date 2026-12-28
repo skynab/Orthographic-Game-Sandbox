@@ -10,6 +10,10 @@ extends Node3D
 ## - "ambush": chains across the road ahead between two posts, a barricade of
 ##   car doors and three scrappers behind it. Floor it and the scrappers dive
 ##   clear; the chains snap when the Crawler drives through.
+## - "checkpoint" (the Ashway): a striped Depot barrier across the highway, a
+##   guard hut and two guards. Pay (or bluff) and the barrier lifts. Drive
+##   through it down and it snaps: that costs hull (nothing with the ram plow)
+##   and a Depot patrol gives chase.
 ## Nothing here collides, so it never blocks the road. It all fades out once
 ## the Crawler is LEAVE_DISTANCE away.
 
@@ -21,6 +25,10 @@ const CHAIN_AHEAD := 9.0
 const CHAIN_HALF_WIDTH := 5.0
 const SCRAPPER_COAT := Color(0.74, 0.6, 0.28)
 const SCRAPPER_HOOD := Color(0.36, 0.3, 0.2)
+const DEPOT_COAT := Color(0.56, 0.58, 0.6)
+const DEPOT_CAP := Color(0.2, 0.24, 0.32)
+## The checkpoint's barrier: how far it reaches across the road from its post.
+const BOOM_HALF_WIDTH := 4.2
 
 var kind := ""
 var crawler: Crawler
@@ -28,8 +36,13 @@ var crawler: Crawler
 var people: Array[Humanoid] = []
 var chains_snapped := false
 var leaving := false
+## The checkpoint's barrier: lifted (paid or bluffed), or broken (driven through).
+var boom_up := false
+var boom_broken := false
 
 var _chains: Node3D
+var _boom: Node3D
+var _guards: Array[Humanoid] = []
 var _cart_wheel: Node3D
 var _scrappers: Array[Humanoid] = []
 var _fading := false
@@ -39,7 +52,7 @@ var _hollis_before := 0
 ## Build the scene for `event` by `crawler`'s stopping point, or return null
 ## for events with nobody to show (the storm).
 static func stage(event: String, by: Crawler) -> Roadside:
-	if by == null or event not in ["hitchhiker", "trader", "ambush"]:
+	if by == null or event not in ["hitchhiker", "trader", "ambush", "checkpoint"]:
 		return null
 	var scene := Roadside.new()
 	scene.kind = event
@@ -78,6 +91,10 @@ func _ready() -> void:
 			global_position = _ground(stop + forward * CHAIN_AHEAD)
 			rotation.y = crawler.heading
 			_build_barricade()
+		"checkpoint":
+			global_position = _ground(stop + forward * CHAIN_AHEAD)
+			rotation.y = crawler.heading
+			_build_checkpoint()
 	EventBus.dialog_ended.connect(_on_dialog_ended)
 
 
@@ -88,6 +105,10 @@ func _physics_process(_delta: float) -> void:
 		var local := to_local(crawler.global_position)
 		if absf(local.x) < CHAIN_HALF_WIDTH + 1.0 and absf(local.z) < 2.0:
 			snap_chains()
+	if kind == "checkpoint" and not boom_up and not boom_broken and not Dialogue.is_active:
+		var local := to_local(crawler.global_position)
+		if absf(local.x) < BOOM_HALF_WIDTH + 1.0 and absf(local.z) < 2.0:
+			break_boom()
 	if not _fading and global_position.distance_to(crawler.global_position) > LEAVE_DISTANCE:
 		fade_out()
 
@@ -109,6 +130,44 @@ func snap_chains() -> void:
 	_scatter()
 
 
+## Paid, or talked through: the barrier swings up out of the way.
+func lift_boom() -> void:
+	if boom_up or boom_broken:
+		return
+	boom_up = true
+	AudioManager.play_sfx_at(&"door", global_position, -6.0, 1.3)
+	create_tween().tween_property(_boom, "rotation:z", deg_to_rad(80.0), 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Driven through with the barrier down: it snaps, the guards dive clear, and a
+## Depot patrol comes after you. It costs hull unless you chose to ram it (with
+## the plow, free) or the plow is fitted.
+func break_boom() -> void:
+	if boom_broken:
+		return
+	boom_broken = true
+	var rammed := GameState.is_flag_set(&"checkpoint_ram")
+	GameState.set_flag(&"checkpoint_ram", false)
+	GameState.set_flag(&"checkpoint_run", int(GameState.get_flag(&"checkpoint_run", 0)) + 1)
+	var damage := 0 if rammed or GameState.upgrade_bonus(&"ram_free") > 0.0 else maxi(8, 25 - GameState.upgrade_level(&"plating") * 7)
+	if damage > 0:
+		GameState.crawler_hull = maxf(GameState.crawler_hull - damage, 0.0)
+		EventBus.toast.emit("-%d hull" % damage)
+		Freight.jolt()
+	AudioManager.play_sfx_at(&"crash", global_position, -2.0, 1.1)
+	GameFeel.shake(4.0)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(_boom, "rotation:z", deg_to_rad(-20.0), 0.25)
+	tween.tween_property(_boom, "position:y", -0.9, 0.35)
+	for guard in _guards:
+		var away := Vector3(signf(guard.position.x) * 3.5, 0.0, 1.2)
+		tween.tween_property(guard, "position", guard.position + away, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(guard, "rotation:z", -signf(guard.position.x) * 1.4, 0.45)
+	var events := get_tree().get_first_node_in_group("road_events") as RoadEvents
+	if events and not events.chase_active():
+		events.start_chase()
+
+
 func fade_out() -> void:
 	_fading = true
 	var tween := create_tween()
@@ -117,6 +176,8 @@ func fade_out() -> void:
 
 
 func _on_dialog_ended(_id: StringName) -> void:
+	if is_queued_for_deletion():
+		return  # replaced by the next event's scene: that one answers
 	match kind:
 		"hitchhiker":
 			if GameState.in_crew(&"sable"):
@@ -131,6 +192,10 @@ func _on_dialog_ended(_id: StringName) -> void:
 		"ambush":
 			if not GameState.is_flag_set(&"ambush_pending"):
 				_scatter()
+		"checkpoint":
+			if GameState.is_flag_set(&"checkpoint_open"):
+				GameState.set_flag(&"checkpoint_open", false)
+				lift_boom()
 
 
 ## Someone climbs aboard: walk to the Crawler and vanish into it.
@@ -219,6 +284,37 @@ func _build_barricade() -> void:
 		add_child(scrapper)
 		_scrappers.append(scrapper)
 		people.append(scrapper)
+
+
+func _build_checkpoint() -> void:
+	var post_color := Color(0.3, 0.3, 0.32)
+	# The barrier pivots on its left-hand post; red and white stripes.
+	ToonMaterials.box(self, Vector3(0.4, 1.3, 0.4), Vector3(-BOOM_HALF_WIDTH - 0.2, 0.65, 0), post_color)
+	ToonMaterials.box(self, Vector3(0.25, 1.0, 0.25), Vector3(BOOM_HALF_WIDTH + 0.2, 0.5, 0), post_color)
+	_boom = ToonMaterials.pivot(self, Vector3(-BOOM_HALF_WIDTH, 1.1, 0), "Boom")
+	var stripes := 8
+	for i in stripes:
+		var length := BOOM_HALF_WIDTH * 2.0 / stripes
+		ToonMaterials.box(_boom, Vector3(length, 0.18, 0.18), Vector3(length * (i + 0.5), 0, 0), Color(0.85, 0.2, 0.16) if i % 2 == 0 else Color(0.92, 0.9, 0.86))
+	# The guard hut on the right shoulder, with a lit window and the Depot's sign.
+	var hut := ToonMaterials.pivot(self, Vector3(BOOM_HALF_WIDTH + 2.6, 0, -1.2), "Hut")
+	ToonMaterials.box(hut, Vector3(2.0, 2.2, 2.0), Vector3(0, 1.1, 0), Color(0.5, 0.52, 0.54))
+	ToonMaterials.box(hut, Vector3(2.3, 0.2, 2.3), Vector3(0, 2.3, 0), Color(0.24, 0.27, 0.32))
+	var window := ToonMaterials.box(hut, Vector3(1.0, 0.5, 0.05), Vector3(0, 1.4, 1.02), Color(1.0, 0.86, 0.45))
+	window.set_instance_shader_parameter(&"tint", Color(1.0, 0.86, 0.45, 0.6))
+	ToonMaterials.box(hut, Vector3(1.4, 0.5, 0.08), Vector3(0, 2.75, 0.6), Color(0.24, 0.42, 0.72))
+	# Two guards in Depot grey, rifles, facing back down the road at you.
+	for i in 2:
+		var guard := Humanoid.new()
+		guard.coat_color = DEPOT_COAT
+		guard.hat = Humanoid.Hat.CAP
+		guard.hat_color = DEPOT_CAP
+		guard.rifle = true
+		guard.position = Vector3(BOOM_HALF_WIDTH + 1.0, 0, 1.4) if i == 0 else Vector3(-BOOM_HALF_WIDTH - 1.2, 0, 0.8)
+		guard.rotation.y = PI
+		add_child(guard)
+		_guards.append(guard)
+		people.append(guard)
 
 
 # --- Placing -----------------------------------------------------------------

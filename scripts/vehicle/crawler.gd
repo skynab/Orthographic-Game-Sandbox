@@ -180,6 +180,16 @@ func end_haul() -> void:
 	_interact_block_until = _time + 0.4
 
 
+## Face back the way you came, stopped (turning back at a checkpoint).
+func turn_around() -> void:
+	heading = wrapf(heading + PI, -PI, PI)
+	rotation.y = heading
+	velocity = Vector3.ZERO
+	forward_speed = 0.0
+	lateral_speed = 0.0
+	reset_physics_interpolation()
+
+
 func is_limping() -> bool:
 	return GameState.crawler_fuel <= 0.0 or GameState.crawler_hull <= 0.0
 

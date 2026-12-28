@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/carwreck.tscn" id="prop_wreck"]
 [ext_resource type="PackedScene" path="res://scenes/vehicle/crawler.tscn" id="crawler"]
 [ext_resource type="Script" path="res://scripts/world/road_events.gd" id="road_events"]
+[ext_resource type="Script" path="res://scripts/world/searchlight_post.gd" id="searchlight"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -229,6 +230,8 @@ directional_shadow_max_distance = 90.0
 [node name="Chatter" type="Node3D" parent="."]
 
 [node name="Decor" type="Node3D" parent="."]
+
+[node name="Searchlights" type="Node3D" parent="."]
 
 [node name="Grass" type="CSGBox3D" parent="Ground"]
 position = Vector3(0, -0.5, 0)
@@ -1535,6 +1538,31 @@ position = Vector3(12, 8.9, 19)
 size = Vector3(6, 0.4, 6)
 material = SubResource("M_BrickDark")
 
+[node name="Searchlight0" type="Node3D" parent="Searchlights"]
+position = Vector3(17.1, 0, 72.8)
+rotation_degrees = Vector3(0, 13.5, 0)
+script = ExtResource("searchlight")
+
+[node name="Searchlight1" type="Node3D" parent="Searchlights"]
+position = Vector3(-8.1, 0, 18.1)
+rotation_degrees = Vector3(0, 170.8, 0)
+script = ExtResource("searchlight")
+
+[node name="Searchlight2" type="Node3D" parent="Searchlights"]
+position = Vector3(-3.2, 0, 1.8)
+rotation_degrees = Vector3(0, 11.3, 0)
+script = ExtResource("searchlight")
+
+[node name="Searchlight3" type="Node3D" parent="Searchlights"]
+position = Vector3(12.2, 0, -48.9)
+rotation_degrees = Vector3(0, 172.1, 0)
+script = ExtResource("searchlight")
+
+[node name="Searchlight4" type="Node3D" parent="Searchlights"]
+position = Vector3(14.9, 0, -59.0)
+rotation_degrees = Vector3(0, 5.7, 0)
+script = ExtResource("searchlight")
+
 [node name="AshwayPass" type="Node3D" parent="Stops"]
 position = Vector3(-10, 0, 96)
 script = ExtResource("poi")
@@ -2462,3 +2490,6 @@ position = Vector3(-10, 0, 86)
 script = ExtResource("road_events")
 environment = NodePath("../WorldEnvironment")
 ambush_perk = &"ashway_quiet"
+chase_raiders = 2
+ambush_event = "checkpoint"
+chase_livery = "depot"
